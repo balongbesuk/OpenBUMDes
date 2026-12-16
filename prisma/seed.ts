@@ -15,17 +15,23 @@ async function main() {
   console.log("=== STARTING OPENBUMDES DATABASE SEEDING ===")
 
   // 1. Seed Default Users (Admin & Operator)
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD
+  const seedOperatorPassword = process.env.SEED_OPERATOR_PASSWORD
+  if (!seedAdminPassword || seedAdminPassword.length < 12 ||
+      !seedOperatorPassword || seedOperatorPassword.length < 12) {
+    throw new Error("SEED_ADMIN_PASSWORD dan SEED_OPERATOR_PASSWORD wajib diisi (min. 12 karakter) sebelum seeding.")
+  }
   console.log("Seeding default users...")
   const defaultUsers = [
     {
       username: "admin",
-      passwordHash: hashPassword(process.env.SEED_ADMIN_PASSWORD || "admin123"),
+      passwordHash: hashPassword(seedAdminPassword),
       name: "Kepala / Direktur BUMDes",
       role: "ADMIN"
     },
     {
       username: "operator",
-      passwordHash: hashPassword(process.env.SEED_OPERATOR_PASSWORD || "operator123"),
+      passwordHash: hashPassword(seedOperatorPassword),
       name: "Bendahara / Operator Kasir",
       role: "OPERATOR"
     }
@@ -95,9 +101,7 @@ async function main() {
 
   console.log("")
   console.log("=== SEEDING COMPLETED SUCCESSFULLY ===")
-  console.log("Akun Pengguna Bawaan (Default Login):")
-  console.log("1. Administrator : admin / admin123 (Akses Penuh / Direktur)")
-  console.log("2. Operator      : operator / operator123 (Kasir / Bendahara / BKU)")
+  console.log("Akun admin/operator dibuat dari SEED_ADMIN_PASSWORD / SEED_OPERATOR_PASSWORD.")
   console.log("")
 }
 

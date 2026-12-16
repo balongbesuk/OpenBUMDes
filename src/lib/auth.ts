@@ -15,10 +15,10 @@ function getAuthSecret(): string {
     const generated = crypto.randomBytes(32).toString("hex")
     const dir = path.dirname(secretPath)
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
-    fs.writeFileSync(secretPath, generated, "utf-8")
+    fs.writeFileSync(secretPath, generated, { encoding: "utf-8", mode: 0o600 })
     return generated
   } catch {
-    return "bumdes-kepmendes-136-secret-salt-2026"
+    throw new Error("AUTH_SECRET wajib diisi; secret cadangan tidak disediakan.")
   }
 }
 

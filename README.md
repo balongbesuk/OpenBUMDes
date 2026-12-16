@@ -139,17 +139,21 @@ cd OpenBUMDes
 # 2. Pasang dependensi
 npm install
 
-# 3. Setup database & muat data awal (COA Standar Kepmendes 136 & akun default)
+# 3. Atur password akun awal di .env (min. 12 karakter, pilihan sendiri)
+#    SEED_ADMIN_PASSWORD=...
+#    SEED_OPERATOR_PASSWORD=...
+
+# 4. Setup database & muat data awal (COA Standar Kepmendes 136 & akun awal)
 npm run db:setup
 
-# 4. Jalankan aplikasi
+# 5. Jalankan aplikasi
 npm run dev
 ```
 
 Buka peramban (browser) dan akses: 👉 **http://localhost:3000**
 
 > [!NOTE]
-> Perintah `npm run db:setup` otomatis menjalankan migrasi skema database SQLite dan seeder Bagan Akun Standar (COA) beserta akun default.
+> Perintah `npm run db:setup` otomatis menjalankan migrasi skema database SQLite dan seeder Bagan Akun Standar (COA) beserta akun awal. Seeder berhenti bila `SEED_ADMIN_PASSWORD` / `SEED_OPERATOR_PASSWORD` belum diisi (min. 12 karakter) — tidak ada password bawaan.
 
 ---
 
@@ -198,20 +202,27 @@ Aplikasi siap diakses di port `3000` (atau sambungkan ke domain desa via reverse
 
 ---
 
-## 🔑 Akun Pengguna Bawaan (Default Credentials)
+## 🔑 Akun Pengguna Awal
 
-Sistem menyediakan 2 akun login bawaan (juga tersedia tombol **Akses Cepat** pada jendela login):
+Tidak ada password bawaan. Sebelum menjalankan seeder (`npm run db:setup` / `prisma db seed`), isi di `.env`:
+
+```bash
+SEED_ADMIN_PASSWORD=password-pilihan-sendiri
+SEED_OPERATOR_PASSWORD=password-pilihan-sendiri
+```
+
+Masing-masing minimal 12 karakter. Seeder berhenti bila keduanya belum diisi. Login memakai password pilihan sendiri tersebut:
 
 | Peran (Role) | Username | Password | Otoritas & Tanggung Jawab |
 |:---|:---:|:---:|:---|
-| **Administrator** | `admin` | `admin123` | **Akses Penuh:** Pengaturan identitas instansi, pejabat penandatangan, manajemen akun user, kunci periode, integrasi Gemini AI, serta backup, restore, dan reset database. |
-| **Operator** | `operator` | `operator123` | **Kasir & BKU:** Mencatat transaksi kas masuk/keluar, saldo awal kas/bank, cetak kwitansi BKM/BKK, dan meninjau laporan keuangan. |
+| **Administrator** | `admin` | dari `SEED_ADMIN_PASSWORD` | **Akses Penuh:** Pengaturan identitas instansi, pejabat penandatangan, manajemen akun user, kunci periode, integrasi Gemini AI, serta backup, restore, dan reset database. |
+| **Operator** | `operator` | dari `SEED_OPERATOR_PASSWORD` | **Kasir & BKU:** Mencatat transaksi kas masuk/keluar, saldo awal kas/bank, cetak kwitansi BKM/BKK, dan meninjau laporan keuangan. |
 
 ---
 
 ## 📋 Langkah Awal Penggunaan (Setup Instansi)
 
-1. Masuk (*login*) sebagai **Administrator** (`admin` / `admin123`).
+1. Masuk (*login*) sebagai **Administrator** (`admin` dengan password dari `SEED_ADMIN_PASSWORD`).
 2. Masuk ke tab **Pengaturan & AI** pada bilah menu samping:
    * **Identitas Lembaga:** Masukkan Nama BUMDes, Nama Desa, Kecamatan, Kabupaten, Alamat Kantor, dan unggah Logo Resmi.
    * **Pejabat Penandatangan:** Masukkan Nama dan NIP untuk **Direktur**, **Bendahara**, **Penasihat (Kepala Desa)**, dan **Pengawas (Ketua BPD)**.
@@ -233,7 +244,7 @@ OpenBUMDes/
 ├── prisma/
 │   ├── coa_kemendes_136.json   # 130+ daftar akun standar Kepmendes 136/2022
 │   ├── schema.prisma           # Skema tabel database SQLite
-│   └── seed.ts                 # Skrip seeder akun bawaan & COA
+│   └── seed.ts                 # Skrip seeder akun awal & COA
 ├── public/                     # Aset publik statis (logo, favicon)
 ├── src/
 │   ├── app/
