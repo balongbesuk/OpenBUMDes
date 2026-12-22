@@ -2,6 +2,13 @@
 
 All notable changes to OpenBUMDes are documented in this file.
 
+## [1.7.1] - 2026-12-22
+
+### Changed - Operator Tidak Input Dua Kali
+
+* **Kotak Masuk Coretan disembunyikan dari UI**: operator langsung input sekali ke Buku Kas & Jurnal, tidak lagi lewat antrean coretan. Menu operasional menjadi "Laporan Unit & Impor" (Laporan per Unit + Impor Excel). Tabel/API coretan lama dibiarkan dorman agar data lama tidak hilang.
+* **Penyisihan Piutang pindah ke Buku Simpan Pinjam (USP)** sebagai sub-tab "Penyisihan Piutang", sejajar Daftar Anggota, Kartu Pinjaman, dan Rekapitulasi.
+
 ## [1.7.0] - 2026-12-22
 
 ### Added - Operasional Lapangan: Coretan, Unit, Penyisihan, Impor, SHU Tersimpan

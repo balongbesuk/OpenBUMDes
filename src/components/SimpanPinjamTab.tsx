@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { formatRupiah, safePrintElement, getLocalDateString } from "@/lib/utils"
 import ReportHeader from "@/components/ReportHeader"
+import PenyisihanPiutang from "@/components/PenyisihanPiutang"
 import { showAppAlert, showAppConfirm, showAppToast } from "@/components/ui/AppDialog"
 
 interface SimpanPinjamTabProps {
@@ -62,7 +63,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
   })
   const [reconciliation, setReconciliation] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [activeSubTab, setActiveSubTab] = useState<"members" | "loans" | "recap">("members")
+  const [activeSubTab, setActiveSubTab] = useState<"members" | "loans" | "recap" | "penyisihan">("members")
   const [searchQuery, setSearchQuery] = useState("")
   const [memberTypeFilter, setMemberTypeFilter] = useState("ALL")
   const [loanStatusFilter, setLoanStatusFilter] = useState("ALL")
@@ -595,6 +596,17 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               <FileSpreadsheet className="w-3.5 h-3.5" />
               Lembar Rekapitulasi USP
             </button>
+            <button
+              onClick={() => setActiveSubTab("penyisihan")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                activeSubTab === "penyisihan"
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Penyisihan Piutang
+            </button>
           </div>
         </div>
 
@@ -664,6 +676,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               ? "BUKU PEMBANTU SIMPANAN ANGGOTA (USP)"
               : activeSubTab === "loans"
               ? "BUKU PEMBANTU PIUTANG & PINJAMAN ANGGOTA (USP)"
+              : activeSubTab === "penyisihan"
+              ? "PENYISIHAN PIUTANG SIMPAN PINJAM (USP)"
               : "REKAPITULASI UNIT USAHA SIMPAN PINJAM (USP)"
           }
           subtitle={
@@ -671,6 +685,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               ? "Register Simpanan Pokok, Wajib, dan Sukarela Anggota USP BUMDes"
               : activeSubTab === "loans"
               ? "Buku Register Pinjaman, Tingkat Kolektibilitas & Sisa Piutang"
+              : activeSubTab === "penyisihan"
+              ? "Kolektibilitas Piutang dan Jurnal Penyesuaian Penyisihan"
               : "Konsolidasi Saldo Simpanan, Penyaluran Dana, dan Kolektibilitas Pinjaman"
           }
           periodText={`Standar Pengelolaan USP BUMDes • Posisi per ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`}
@@ -943,6 +959,12 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
 
             {/* Signature Block for Print */}
             {renderSignaturesBlock()}
+          </div>
+        )}
+        {/* VIEW 4: PENYISIHAN PIUTANG */}
+        {activeSubTab === "penyisihan" && (
+          <div className="p-6">
+            <PenyisihanPiutang />
           </div>
         )}
       </div>
