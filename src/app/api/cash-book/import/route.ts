@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     if (!rawRows.length) return NextResponse.json({ success: false, error: "Tidak ada baris untuk diimpor." }, { status: 400 })
     if (rawRows.length > 1000) return NextResponse.json({ success: false, error: "Maksimal 1000 baris per impor." }, { status: 400 })
     const rows = rawRows.map((r: any, i: number) => normalizeImportRow(r, i))
-    const codes = [...new Set(rows.flatMap((r: any) => [r.cashAccount, r.contraAccount]).filter(Boolean))]
+    const codes = [...new Set<string>(rows.flatMap((r: any) => [r.cashAccount, r.contraAccount]).filter((c: any): c is string => typeof c === "string" && c.length > 0))]
     const accounts = await db.ledgerAccount.findMany({ where: { code: { in: codes } }, select: { code: true } })
     const known = new Set(accounts.map((a) => a.code))
     const entries = await db.journalEntry.findMany({ include: { lines: true } })
