@@ -26,6 +26,7 @@ import {
   Check
 } from "lucide-react"
 import { formatRupiah } from "@/lib/utils"
+import { parseShuSettings, shuSettingsPayload } from "@/lib/operasional"
 import LpjPrintModal from "@/components/LpjPrintModal"
 
 interface ClosingTabProps {
@@ -56,13 +57,18 @@ export default function ClosingTab({
   const [closingYear, setClosingYear] = useState<string>(selectedYear)
   const [closedBy, setClosedBy] = useState("Bendahara & Direktur BUMDes")
   const [closingNotes, setClosingNotes] = useState("")
-  const [shuRates, setShuRates] = useState({
-    pades: 40,
-    cadangan: 20,
-    pengurus: 20,
-    sosial: 10,
-    pendidikan: 10
-  })
+  const [shuRates, setShuRates] = useState(() => parseShuSettings(settings || {}))
+  const [shuSaving, setShuSaving] = useState(false)
+  useEffect(() => { setShuRates(parseShuSettings(settings || {})) }, [settings?.shu_pades_pct, settings?.shu_cadangan_pct, settings?.shu_pengurus_pct, settings?.shu_sosial_pct, settings?.shu_pendidikan_pct])
+  const handleSaveShuRates = async () => {
+    setShuSaving(true)
+    try {
+      const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(shuSettingsPayload(shuRates)) })
+      const data = await res.json()
+      setStatusMessage(data.success ? { type: "success", text: "Alokasi SHU tersimpan sebagai pengaturan (tanpa tutup buku)." } : { type: "error", text: data.error || "Gagal menyimpan alokasi SHU." })
+      if (data.success) onRefresh()
+    } catch (e: any) { setStatusMessage({ type: "error", text: e.message }) } finally { setShuSaving(false) }
+  }
   const [showConfirmModal, setShowConfirmModal] = useState(false)
   const [closingLoading, setClosingLoading] = useState(false)
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
@@ -883,6 +889,10 @@ export default function ClosingTab({
                   >
                     Total: {totalShuRate}% {totalShuRate === 100 ? "✓" : "(Harus 100%)"}
                   </span>
+                  <button type="button" disabled={totalShuRate !== 100 || shuSaving} onClick={handleSaveShuRates}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs">
+                    <Save className="w-3.5 h-3.5" /> {shuSaving ? "Menyimpan..." : "Simpan Alokasi SHU"}
+                  </button>
                 </div>
 
                 <div className="space-y-3">

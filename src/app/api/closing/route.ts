@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
 import { calculateFinancialReports } from "@/lib/reports"
+import { parseShuSettings, DEFAULT_SHU_RATES } from "@/lib/operasional"
 
 // Helper function to build a full snapshot of 5 financial reports for a given year
 async function generateYearReportsSnapshot(year: number) {
@@ -58,12 +59,14 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const {
-      year,
-      closedBy = session.name || "Pengurus BUMDes",
-      shuRates = { pades: 40, cadangan: 20, pengurus: 20, sosial: 10, pendidikan: 10 },
-      notes = ""
-    } = body
+    const { year, closedBy = session.name || "Pengurus BUMDes", notes = "" } = body
+    let shuRates = body.shuRates
+    if (!shuRates) {
+      const saved = await db.setting.findMany({ where: { key: { startsWith: "shu_" } } })
+      const map: Record<string, string> = {}
+      saved.forEach((x) => { map[x.key] = x.value })
+      shuRates = parseShuSettings(map)
+    }
 
     if (!year) {
       return NextResponse.json({ success: false, error: "Tahun buku harus ditentukan." }, { status: 400 })
@@ -91,11 +94,11 @@ export async function POST(request: Request) {
     const { totalRevenue, totalExpense, netProfit } = snapshot.labaRugi
 
     // 2. Validasi & Hitung Alokasi SHU
-    const padesRate = Math.max(0, Number(shuRates.pades ?? 40))
-    const cadanganRate = Math.max(0, Number(shuRates.cadangan ?? 20))
-    const pengurusRate = Math.max(0, Number(shuRates.pengurus ?? 20))
-    const sosialRate = Math.max(0, Number(shuRates.sosial ?? 10))
-    const pendidikanRate = Math.max(0, Number(shuRates.pendidikan ?? 10))
+    const padesRate = Math.max(0, Number(shuRates.pades ?? DEFAULT_SHU_RATES.pades))
+    const cadanganRate = Math.max(0, Number(shuRates.cadangan ?? DEFAULT_SHU_RATES.cadangan))
+    const pengurusRate = Math.max(0, Number(shuRates.pengurus ?? DEFAULT_SHU_RATES.pengurus))
+    const sosialRate = Math.max(0, Number(shuRates.sosial ?? DEFAULT_SHU_RATES.sosial))
+    const pendidikanRate = Math.max(0, Number(shuRates.pendidikan ?? DEFAULT_SHU_RATES.pendidikan))
     const totalRate = padesRate + cadanganRate + pengurusRate + sosialRate + pendidikanRate
     if (Math.abs(totalRate - 100) > 0.01) {
       return NextResponse.json(

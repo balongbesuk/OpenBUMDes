@@ -71,7 +71,10 @@ async function main() {
   // 3. Seed Default Settings
   console.log("Seeding default settings...")
   const settings = [
+    { key: "shu_pades_pct", value: "25" },
+    { key: "shu_cadangan_pct", value: "25" },
     { key: "shu_pengurus_pct", value: "30" },
+    { key: "shu_pendidikan_pct", value: "10" },
     { key: "shu_pengawas_pct", value: "10" },
     { key: "shu_sosial_pct", value: "10" },
     { key: "shu_modal_pct", value: "25" },

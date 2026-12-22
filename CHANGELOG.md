@@ -2,6 +2,19 @@
 
 All notable changes to OpenBUMDes are documented in this file.
 
+## [1.7.0] - 2026-12-22
+
+### Added - Operasional Lapangan: Coretan, Unit, Penyisihan, Impor, SHU Tersimpan
+
+* **Kotak masuk coretan staf lapangan** (`CoretanInbox`, `/api/coretan`, tab "Coretan, Unit & Impor"): foto kertas/nota + data coretan masuk antrean review (MENUNGGU/KURANG_DATA/DISETUJUI/DITOLAK); belum masuk laporan sebelum disetujui menjadi jurnal BKM/BKK dengan lampiran foto.
+* **Foto scan tersimpan sebagai bukti**: `/scan` dan AI desktop mengunggah foto nota (`/api/cash-book/upload` mode standalone) dan menyimpannya sebagai `attachmentUrl` transaksi.
+* **Laporan per unit usaha** (`/api/reports/unit`): pendapatan, beban, laba, kas masuk/keluar per `unitName`; form transaksi manual kini punya pemilih Unit Usaha.
+* **Penyisihan piutang** (`/api/penyisihan`, `LoanMember.kolektibilitas`): lancar 0,5%, kurang lancar 10%, diragukan 50%, macet 100%; jurnal penyesuaian memorial Dr 6.1.07.01 / Cr 1.1.04.01 sebesar selisih target vs saldo.
+* **Impor Excel/CSV dengan pratinjau** (`/api/cash-book/import`): validasi tanggal/jenis/nominal/COA, peringatan duplikat (tanggal+nominal+rekanan), baris salah/duplikat dilewati; template CSV tersedia di UI.
+* **Alokasi SHU tersimpan 25/25/30/10/10**: pengaturan `shu_*_pct` di Pengaturan & form Tutup Buku (tombol "Simpan Alokasi SHU", tanpa tutup buku); tutup buku memakai pengaturan tersimpan bila persentase tidak dikirim.
+
+> Catatan upgrade: jalankan `npx prisma db push` sekali agar tabel `CoretanInbox` dan kolom `kolektibilitas` terbentuk (data lama tidak berubah).
+
 ## [1.6.6] - 2026-11-21
 
 ### Enhanced - Modern Web Standards, Aksesibilitas Mobile (`/scan`), & UI Antislop

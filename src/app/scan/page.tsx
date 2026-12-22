@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { getLocalDateString } from "@/lib/utils"
+import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
 import {
   Camera,
   FileText,
@@ -328,6 +329,8 @@ export default function MobileScanPage() {
           { accountCode: parsedData.contraAccount, type: "CREDIT", amount: amt }
         ]
 
+      // Foto nota disimpan sebagai lampiran bukti (bukan hanya dibaca AI lalu dibuang)
+      const attachmentUrl = inputMode === "camera" ? await uploadBuktiDataUrl(imagePreview) : null
       const res = await fetch("/api/cash-book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -338,6 +341,7 @@ export default function MobileScanPage() {
           payeeOrPayer: parsedData.payeeOrPayer,
           unitName: parsedData.unitName,
           note: `Dicatat via Mobile Scanner AI (${inputMode === "camera" ? "Kamera Nota" : "Catatan Teks"})`,
+          attachmentUrl,
           lines
         })
       })

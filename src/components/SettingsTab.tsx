@@ -398,6 +398,28 @@ export default function SettingsTab({
               Daftar unit usaha yang dijalankan BUMDes di desa Anda. AI Gemini & sistem transaksi akan otomatis memetakan transaksi ke unit-unit ini.
             </p>
           </div>
+
+          {/* ALOKASI SHU TERSIMPAN (dipakai tutup buku, tanpa harus tutup buku dulu) */}
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Alokasi SHU Tersimpan (%) — total harus 100%</label>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {[
+                ["shu_pades_pct", "PADes", "25"],
+                ["shu_cadangan_pct", "Cadangan Modal", "25"],
+                ["shu_pengurus_pct", "Jasa Pengurus & Pengawas", "30"],
+                ["shu_sosial_pct", "Dana Sosial", "10"],
+                ["shu_pendidikan_pct", "Pendidikan & Pelatihan", "10"],
+              ].map(([name, label, fallback]) => (
+                <div key={name}>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">{label}</label>
+                  <input type="number" min="0" max="100" step="0.01" name={name}
+                    defaultValue={settings[name] || fallback}
+                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef] text-slate-900 font-medium" />
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1">Bawaan 25/25/30/10/10. Tersimpan sebagai pengaturan dan otomatis dipakai di form Tutup Buku.</p>
+          </div>
         </div>
 
         {/* ================= BAGIAN 2: DATA PEJABAT PENANDATANGAN ================= */}

@@ -64,11 +64,13 @@ import SubsidiaryLedgerTab from "@/components/SubsidiaryLedgerTab"
 import InventoryTab from "@/components/InventoryTab"
 import FixedAssetsTab from "@/components/FixedAssetsTab"
 import EisHealthTab from "@/components/EisHealthTab"
+import OperasionalTab from "@/components/OperasionalTab"
 import SimpanPinjamTab from "@/components/SimpanPinjamTab"
 import ReportHeader from "@/components/ReportHeader"
 import { APP_VERSION } from "@/lib/version"
 import { HandCoins } from "lucide-react"
 import { showAppAlert, showAppConfirm, showAppToast } from "@/components/ui/AppDialog"
+import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
 
 const TAB_TITLES: Record<string, string> = {
   dashboard: "Dashboard Kesehatan",
@@ -90,6 +92,7 @@ const TAB_TITLES: Record<string, string> = {
   coa: "Bagan Akun (COA Dinamis)",
   maintenance: "Backup & Pemeliharaan Sistem",
   settings: "Pengaturan & AI",
+  operasional: "Operasional: Coretan, Unit, Penyisihan & Impor",
 }
 
 export default function StislaApp() {
@@ -491,10 +494,12 @@ export default function StislaApp() {
       return
     }
     try {
+      const attachmentUrl = await uploadBuktiDataUrl(receiptImage?.base64)
       const res = await fetch("/api/cash-book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          attachmentUrl,
           proofType: aiResult.proofType,
           date: aiResult.date || getLocalDateString(),
           description: aiResult.description,
@@ -858,6 +863,18 @@ export default function StislaApp() {
                 >
                   <BookOpen className="w-5 h-5 shrink-0" />
                   <span>Buku Kas & Jurnal</span>
+                </button>
+
+                <button
+                  onClick={() => handleNavClick("operasional")}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${
+                    activeTab === "operasional"
+                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  <FileText className="w-5 h-5 shrink-0" />
+                  <span className="text-left leading-tight">Coretan, Unit & Impor</span>
                 </button>
 
                 {currentUser?.role === "ADMIN" && (
@@ -4255,6 +4272,10 @@ export default function StislaApp() {
               <SimpanPinjamTab settings={settings} currentUser={currentUser} />
             )}
 
+            {activeTab === "operasional" && (
+              <OperasionalTab selectedYear={selectedYear} settings={settings} coaList={coaList} onRefresh={() => loadData(selectedYear)} />
+            )}
+
             {/* TAB: EIS / KESEHATAN BUMDES */}
             {activeTab === "eis" && (
               <EisHealthTab settings={settings} />
@@ -4288,6 +4309,7 @@ export default function StislaApp() {
           loadData()
         }}
         coaList={coaList}
+        businessUnits={(settings.business_units || "").split(",").map((x: string) => x.trim()).filter(Boolean)}
       />
 
       {/* ===================== ISOLATED ADD COA MODAL (ZERO LAG) ===================== */}

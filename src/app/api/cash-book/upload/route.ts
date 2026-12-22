@@ -15,10 +15,12 @@ export async function POST(request: Request) {
     }
 
     const formData = await request.formData()
-    const entryId = formData.get("entryId") as string
+    const entryId = (formData.get("entryId") as string) || ""
+    const coretanId = (formData.get("coretanId") as string) || ""
+    const standalone = formData.get("standalone") === "1"
     const file = formData.get("file") as File | null
 
-    if (!entryId) {
+    if (!entryId && !coretanId && !standalone) {
       return NextResponse.json(
         { success: false, error: "ID transaksi tidak ditemukan." },
         { status: 400 }
@@ -54,28 +56,20 @@ export async function POST(request: Request) {
       )
     }
 
-    const existingEntry = await db.journalEntry.findUnique({
-      where: { id: entryId }
-    })
-
-    if (!existingEntry) {
-      return NextResponse.json(
-        { success: false, error: "Data transaksi tidak ditemukan di basis data." },
-        { status: 404 }
-      )
+    const existingEntry = entryId ? await db.journalEntry.findUnique({ where: { id: entryId } }) : null
+    if (entryId && !existingEntry) {
+      return NextResponse.json({ success: false, error: "Data transaksi tidak ditemukan di basis data." }, { status: 404 })
     }
-
-    // Proteksi Tutup Buku Tahunan (UTC)
-    const txYear = new Date(existingEntry.date).getUTCFullYear()
-    const closed = await db.annualClosing.findUnique({ where: { year: txYear } })
-    if (closed?.isLocked) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Unggah bukti ditolak. Tahun pembukuan ${txYear} telah ditutup buku dan berstatus Terkunci.`
-        },
-        { status: 403 }
-      )
+    const existingCoretan = coretanId ? await db.coretanInbox.findUnique({ where: { id: coretanId } }) : null
+    if (coretanId && !existingCoretan) {
+      return NextResponse.json({ success: false, error: "Coretan tidak ditemukan di basis data." }, { status: 404 })
+    }
+    if (existingEntry) {
+      const txYear = new Date(existingEntry.date).getUTCFullYear()
+      const closed = await db.annualClosing.findUnique({ where: { year: txYear } })
+      if (closed?.isLocked) {
+        return NextResponse.json({ success: false, error: `Unggah bukti ditolak. Tahun pembukuan ${txYear} telah ditutup buku dan berstatus Terkunci.` }, { status: 403 })
+      }
     }
 
     const originalName = file.name || "bukti.jpg"
@@ -88,7 +82,7 @@ export async function POST(request: Request) {
       fs.mkdirSync(uploadDir, { recursive: true })
     }
 
-    const fileName = `kwitansi_${entryId}_${Date.now()}${cleanExt}`
+    const fileName = `bukti_${entryId || coretanId || "scan"}_${Date.now()}${cleanExt}`
     const filePath = path.join(uploadDir, fileName)
 
     const buffer = Buffer.from(await file.arrayBuffer())
@@ -97,7 +91,7 @@ export async function POST(request: Request) {
     const publicUrl = `/uploads/${fileName}`
 
     // Hapus berkas lama jika ada di storage/uploads maupun warisan public/uploads
-    if (existingEntry.attachmentUrl && existingEntry.attachmentUrl.startsWith("/uploads/")) {
+    if (existingEntry?.attachmentUrl && existingEntry.attachmentUrl.startsWith("/uploads/")) {
       const oldFileName = path.basename(existingEntry.attachmentUrl)
       if (oldFileName !== fileName) {
         for (const baseDir of [uploadDir, path.join(process.cwd(), "public", "uploads")]) {
@@ -109,13 +103,12 @@ export async function POST(request: Request) {
       }
     }
 
-    await db.journalEntry.update({
-      where: { id: entryId },
-      data: {
-        attachmentUrl: publicUrl,
-        verificationStatus: "SIGNED_UPLOADED"
-      }
-    })
+    if (existingEntry) {
+      await db.journalEntry.update({ where: { id: entryId }, data: { attachmentUrl: publicUrl, verificationStatus: "SIGNED_UPLOADED" } })
+    }
+    if (existingCoretan) {
+      await db.coretanInbox.update({ where: { id: coretanId }, data: { attachmentUrl: publicUrl } })
+    }
 
     return NextResponse.json({
       success: true,

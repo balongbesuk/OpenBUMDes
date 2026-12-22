@@ -335,15 +335,15 @@ async function runSelfChecks() {
 
   // 22. SHU allocation rate sum validation check
   const validateShuRates = (rates) => {
-    const pades = Math.max(0, Number(rates.pades ?? 40))
-    const cadangan = Math.max(0, Number(rates.cadangan ?? 20))
-    const pengurus = Math.max(0, Number(rates.pengurus ?? 20))
+    const pades = Math.max(0, Number(rates.pades ?? 25))
+    const cadangan = Math.max(0, Number(rates.cadangan ?? 25))
+    const pengurus = Math.max(0, Number(rates.pengurus ?? 30))
     const sosial = Math.max(0, Number(rates.sosial ?? 10))
     const pendidikan = Math.max(0, Number(rates.pendidikan ?? 10))
     const total = pades + cadangan + pengurus + sosial + pendidikan
     return Math.abs(total - 100) <= 0.01
   }
-  assert.strictEqual(validateShuRates({ pades: 40, cadangan: 20, pengurus: 20, sosial: 10, pendidikan: 10 }), true, "Standard 40/20/20/10/10 must pass")
+  assert.strictEqual(validateShuRates({ pades: 25, cadangan: 25, pengurus: 30, sosial: 10, pendidikan: 10 }), true, "Standard 25/25/30/10/10 must pass")
   assert.strictEqual(validateShuRates({ pades: 60, cadangan: 60 }), false, "Rates exceeding 100% must fail")
 
   // 23. Closing Date Timezone check (must remain 31 Dec across WIB/WITA/WIT)
@@ -420,6 +420,21 @@ async function runSelfChecks() {
   assert.strictEqual(formatBankPillLabel("1.1.01.07", "Kas di Bank Papua"), "Bank Papua")
   assert.strictEqual(formatBankPillLabel("1.1.01.08", "Kas Rekening Bank Jateng"), "Bank Jateng")
   assert.strictEqual(formatBankPillLabel("1.1.01.04", "Kas di Bank BRI"), "Bank BRI")
+
+
+  // 30. Penyisihan piutang rates (Kepmendes: 0,5/10/50/100)
+  const rates = { LANCAR: 0.5, KURANG_LANCAR: 10, DIRAGUKAN: 50, MACET: 100 }
+  assert.strictEqual(Math.round(10000000 * rates.LANCAR / 100), 50000)
+  assert.strictEqual(Math.round(10000000 * rates.MACET / 100), 10000000)
+  // 31. Import nominal parsing (format Indonesia)
+  const parseNominal = (v) => { const s = String(v).replace(/rp\.?/gi, "").trim(); return Math.round(Number(/^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, "") : s)) }
+  assert.strictEqual(parseNominal("1.500.000"), 1500000)
+  assert.strictEqual(parseNominal("Rp 500000"), 500000)
+  // 32. Unit report aggregation excludes closing/opening journals
+  const unitRows = [{ unitName: "GSG", proofNumber: "BKM/2026/01/0001", lines: [{ accountCode: "4.1.04.03", type: "CREDIT", amount: 500000 }] },
+    { unitName: "GSG", proofNumber: "JP/2026/12/0001", lines: [{ accountCode: "4.1.04.03", type: "DEBIT", amount: 500000 }] }]
+  const gsgRevenue = unitRows.filter((e) => !/^(SA|JP)\//.test(e.proofNumber)).reduce((sum, e) => sum + e.lines[0].amount, 0)
+  assert.strictEqual(gsgRevenue, 500000, "Closing journal must not zero unit revenue")
 
   console.log("✔ All OpenBUMDes self-checks passed successfully!")
 }

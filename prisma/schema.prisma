@@ -66,11 +66,11 @@ model AnnualClosing {
   totalRevenue      Float    @default(0)
   totalExpense      Float    @default(0)
   netProfit         Float    @default(0)
-  padesPercent      Float    @default(40)
+  padesPercent      Float    @default(25)
   padesAmount       Float    @default(0)
-  cadanganPercent   Float    @default(20)
+  cadanganPercent   Float    @default(25)
   cadanganAmount    Float    @default(0)
-  pengurusPercent   Float    @default(20)
+  pengurusPercent   Float    @default(30)
   pengurusAmount    Float    @default(0)
   sosialPercent     Float    @default(10)
   sosialAmount      Float    @default(0)
@@ -164,6 +164,7 @@ model LoanMember {
   bungaPersen      Float             @default(1.5)
   jangkaWaktuBulan Int               @default(12)
   statusPinjaman   String            @default("LUNAS") // "LUNAS", "BERJALAN", "MACET"
+  kolektibilitas   String            @default("LANCAR") // "LANCAR", "KURANG_LANCAR", "DIRAGUKAN", "MACET"
   notes            String?
   createdAt        DateTime          @default(now())
   transactions     LoanTransaction[]
@@ -189,4 +190,29 @@ model LoanTransaction {
   @@index([memberId])
   @@index([date])
   @@index([type])
+}
+
+
+model CoretanInbox {
+  id              String    @id @default(uuid())
+  date            DateTime?
+  proofType       String?   // "BKM" | "BKK"
+  description     String
+  payeeOrPayer    String?
+  unitName        String?
+  amount          Float?
+  cashAccount     String?   @default("1.1.01.01")
+  contraAccount   String?
+  attachmentUrl   String?
+  status          String    @default("MENUNGGU") // MENUNGGU | KURANG_DATA | DISETUJUI | DITOLAK
+  note            String?
+  journalEntryId  String?
+  createdBy       String?
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
 }

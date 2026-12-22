@@ -10,13 +10,15 @@ interface ManualTransactionModalProps {
   onClose: () => void
   onSuccess: () => void
   coaList: Array<{ code: string; name: string }>
+  businessUnits?: string[]
 }
 
 export function ManualTransactionModal({
   isOpen,
   onClose,
   onSuccess,
-  coaList
+  coaList,
+  businessUnits = []
 }: ManualTransactionModalProps) {
   const [form, setForm] = useState({
     date: getLocalDateString(),
@@ -26,7 +28,8 @@ export function ManualTransactionModal({
     cashAccount: "1.1.01.01",
     contraAccount: "6.1.03.01",
     amount: "",
-    cashFlowGroup: "OPERASI"
+    cashFlowGroup: "OPERASI",
+    unitName: "Umum"
   })
   const [coaSearch, setCoaSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState<"ALL" | "EXPENSE" | "REVENUE" | "ASSET">("EXPENSE")
@@ -49,7 +52,8 @@ export function ManualTransactionModal({
         cashAccount: "1.1.01.01",
         contraAccount: "6.1.03.01",
         amount: "",
-        cashFlowGroup: "OPERASI"
+        cashFlowGroup: "OPERASI",
+        unitName: businessUnits[0] || "Umum"
       })
       setCoaSearch("")
       setFilterCategory("EXPENSE")
@@ -131,6 +135,7 @@ export function ManualTransactionModal({
           date: form.date,
           description: form.description,
           payeeOrPayer: form.payeeOrPayer,
+          unitName: form.unitName,
           lines,
           autoRegisterAsset: isAssetAccount ? autoRegisterAsset : false,
           location: assetLocation,
@@ -245,6 +250,13 @@ export function ManualTransactionModal({
               onChange={(e) => setForm((prev) => ({ ...prev, payeeOrPayer: e.target.value }))}
               className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef]"
             />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Unit Usaha</label>
+            <select value={form.unitName} onChange={(e) => setForm((prev) => ({ ...prev, unitName: e.target.value }))} className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]">
+              {[...businessUnits, "Umum"].map((u) => <option key={u} value={u}>{u}</option>)}
+            </select>
           </div>
 
           {/* Akun Kas & Akun Lawan */}
