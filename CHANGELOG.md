@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.7.4
+- Laporan per Unit di HP jadi kartu per unit (tanpa geser samping); rincian transaksi tampil sebagai kartu rapi dengan subtotal, tabel desktop angka rata kanan.
+
 ## v1.7.3
 - Unit usaha bisa diatur per instalasi di Pengaturan (`business_units`); default generik untuk instalasi baru, instalasi lama mengisi unitnya sendiri.
 - Laporan per Unit: ketuk nama unit untuk rincian transaksi di bawahnya (tanggal, bukti, uraian, dari/kepada, nominal) dengan subtotal yang cocok total unit.

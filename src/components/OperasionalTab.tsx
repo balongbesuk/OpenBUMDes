@@ -5,6 +5,31 @@ import { formatRupiah } from "@/lib/utils"
 const btnCls = "px-3 py-2 rounded-xl bg-[#6777ef] hover:bg-[#5868e4] disabled:opacity-50 text-white font-bold text-xs"
 const btnGhost = "px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 font-bold text-xs text-slate-700"
 
+
+const metrics = (r: any) => [["Pendapatan", r.pendapatan], ["Beban", r.beban], ["Laba", r.laba], ["Kas Masuk", r.kasMasuk], ["Kas Keluar", r.kasKeluar]] as const
+function MetricGrid({ r }: { r: any }) {
+  return <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+    {metrics(r).map(([label, v]) => <div key={label} className="min-w-0"><dt className="text-[11px] text-slate-500">{label}</dt><dd className={`font-mono text-xs tabular-nums break-words ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</dd></div>)}
+    <div><dt className="text-[11px] text-slate-500">Transaksi</dt><dd className="text-xs font-semibold">{r.jumlahTransaksi}</dd></div>
+  </dl>
+}
+function Rincian({ r }: { r: any }) {
+  if (!(r.transactions || []).length) return <div className="border border-slate-200 rounded-xl bg-white p-3 text-xs text-slate-500">Belum ada transaksi</div>
+  return <div className="space-y-2">
+    {r.transactions.map((t: any, i: number) => {
+      const amounts = [["Pendapatan", t.pendapatan], ["Beban", t.beban], ["Kas masuk", t.kasMasuk], ["Kas keluar", t.kasKeluar]].filter(([, v]) => v)
+      return <article key={t.proofNumber || i} className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
+        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-slate-500"><span>{String(t.date || "").slice(0, 10)}</span><span className="font-mono break-all">{t.proofNumber}</span></div>
+        <p className="mt-1 font-semibold leading-snug break-words">{t.description}</p>
+        {t.payeeOrPayer && <p className="mt-0.5 text-slate-500 break-words">{t.payeeOrPayer}</p>}
+        {amounts.length ? <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-slate-100 pt-2">{amounts.map(([label, v]: any) => <div key={label} className="min-w-0"><dt className="text-[11px] text-slate-500">{label}</dt><dd className="font-mono tabular-nums break-words">{formatRupiah(v)}</dd></div>)}</dl>
+        : <p className="mt-2 border-t border-slate-100 pt-2 text-slate-500">Non-kas</p>}
+      </article>
+    })}
+    <div className="rounded-xl bg-slate-100 p-3 text-xs"><p className="mb-2 font-bold">Subtotal rincian · {r.jumlahTransaksi} transaksi</p><MetricGrid r={r} /></div>
+  </div>
+}
+
 export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYear: string; settings?: Record<string, string>; coaList?: any[]; onRefresh: () => void }) {
   const [section, setSection] = useState<"unit" | "impor">("unit")
   const [msg, setMsg] = useState<{ type: string; text: string } | null>(null)
@@ -63,31 +88,35 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
       {msg && <div role="status" className={`p-3 rounded-xl text-xs font-medium border ${msg.type === "success" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200"}`}>{msg.text}</div>}
 
       {section === "unit" && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4">
           <h3 className="font-bold text-sm mb-1">Laporan Laba Rugi per Unit Usaha {selectedYear}</h3>
-          <p className="text-[11px] text-slate-500 mb-3">Dari tanda unit pada tiap jurnal. Unit mengikuti Pengaturan unit usaha instalasi ini; nama lama dipetakan ke unit sepadan, tanpa unit masuk unit pertama.</p>
-          <table className="w-full text-xs min-w-[640px]">
-            <thead><tr className="text-left text-slate-500 border-b">{["Unit", "Pendapatan", "Beban", "Laba", "Kas Masuk", "Kas Keluar", "Transaksi"].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
+          <p className="text-[11px] text-slate-500 mb-3">Ketuk nama unit untuk rincian transaksinya. Unit mengikuti Pengaturan unit usaha instalasi ini.</p>
+          {/* Mobile: kartu per unit, tanpa geser samping */}
+          <div className="space-y-3 md:hidden">
+            {(unitData?.rows || []).map((r: any) => (
+              <section key={r.unit} className="rounded-xl border border-slate-200 p-3">
+                <button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-bold text-sm text-[#5868e4]"><span className="min-w-0 break-words">{r.unit}</span><span aria-hidden="true">{openUnit === r.unit ? "▾" : "▸"}</span></button>
+                <MetricGrid r={r} />
+                {openUnit === r.unit && <div className="mt-3 border-t border-slate-100 pt-3"><Rincian r={r} /></div>}
+              </section>
+            ))}
+            {unitData?.total && <section className="rounded-xl bg-slate-50 border border-slate-200 p-3"><h4 className="mb-2 text-sm font-bold">Total</h4><MetricGrid r={unitData.total} /></section>}
+          </div>
+          {/* Desktop: tabel */}
+          <div className="hidden overflow-x-auto md:block">
+          <table className="w-full text-xs">
+            <thead><tr className="text-left text-slate-500 border-b"><th className="py-2 pr-3">Unit</th>{["Pendapatan", "Beban", "Laba", "Kas Masuk", "Kas Keluar"].map((h) => <th key={h} className="py-2 px-3 text-right">{h}</th>)}<th className="py-2 pl-3 text-right">Transaksi</th></tr></thead>
             <tbody>
               {(unitData?.rows || []).map((r: any) => (
                 <React.Fragment key={r.unit}>
-                <tr className="border-b border-slate-100"><td className="py-2 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="text-left font-semibold text-[#5868e4]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td><td className="py-2 pr-3 font-mono">{formatRupiah(r.pendapatan)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.beban)}</td><td className="py-2 pr-3 font-mono font-bold">{formatRupiah(r.laba)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.kasMasuk)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.kasKeluar)}</td><td className="py-2">{r.jumlahTransaksi}</td></tr>
-                {openUnit === r.unit && <tr className="bg-slate-50"><td colSpan={7} className="p-3">
-                  {!(r.transactions || []).length ? <div className="border border-slate-200 rounded-xl bg-white p-3 text-slate-500">Belum ada transaksi</div> :
-                  <div className="space-y-1">{r.transactions.map((t: any, i: number) => (
-                    <div key={t.proofNumber || i} className="flex flex-wrap gap-x-3 gap-y-0.5 border-b border-slate-200 py-1.5">
-                      <span className="text-slate-500">{String(t.date || "").slice(0, 10)}</span><span className="font-mono text-slate-500">{t.proofNumber}</span>
-                      <span className="font-medium">{t.description}</span><span className="text-slate-500">{t.payeeOrPayer}</span>
-                      <span className="ml-auto font-mono text-right">{t.pendapatan ? `Pendapatan ${formatRupiah(t.pendapatan)} ` : ""}{t.beban ? `Beban ${formatRupiah(t.beban)} ` : ""}{t.kasMasuk ? `Kas masuk ${formatRupiah(t.kasMasuk)} ` : ""}{t.kasKeluar ? `Kas keluar ${formatRupiah(t.kasKeluar)}` : ""}{!t.pendapatan && !t.beban && !t.kasMasuk && !t.kasKeluar ? "Non-kas" : ""}</span>
-                    </div>))}
-                    <div className="pt-2 font-bold">Subtotal rincian: Pendapatan {formatRupiah(r.pendapatan)} · Beban {formatRupiah(r.beban)} · Kas masuk {formatRupiah(r.kasMasuk)} · Kas keluar {formatRupiah(r.kasKeluar)} · {r.jumlahTransaksi} transaksi</div>
-                  </div>}
-                </td></tr>}
+                <tr className="border-b border-slate-100"><td className="py-1 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="min-h-11 text-left font-semibold text-[#5868e4]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td>{metrics(r).map(([label, v]) => <td key={label} className={`py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</td>)}<td className="py-2 pl-3 text-right">{r.jumlahTransaksi}</td></tr>
+                {openUnit === r.unit && <tr className="bg-slate-50"><td colSpan={7} className="p-3"><Rincian r={r} /></td></tr>}
                 </React.Fragment>
               ))}
-              {unitData?.total && <tr className="font-bold"><td className="py-2 pr-3">Total</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.pendapatan)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.beban)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.laba)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.kasMasuk)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.kasKeluar)}</td><td className="py-2">{unitData.total.jumlahTransaksi}</td></tr>}
+              {unitData?.total && <tr className="font-bold"><td className="py-2 pr-3">Total</td>{metrics(unitData.total).map(([label, v]) => <td key={label} className="py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap">{formatRupiah(v)}</td>)}<td className="py-2 pl-3 text-right">{unitData.total.jumlahTransaksi}</td></tr>}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
