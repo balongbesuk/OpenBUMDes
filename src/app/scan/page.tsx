@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { getLocalDateString } from "@/lib/utils"
 import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
-import { BUSINESS_UNITS, normalizeUnitName } from "@/lib/operasional"
+import { parseBusinessUnits, normalizeUnitName } from "@/lib/operasional"
 import {
   Camera,
   FileText,
@@ -292,7 +292,7 @@ export default function MobileScanPage() {
         description: d.description || (inputMode === "text" ? textPrompt : "Transaksi via Mobile Scanner"),
         amount: String(d.totalAmount || "0"),
         contraAccount: contra,
-        unitName: normalizeUnitName(d.unitName),
+        unitName: normalizeUnitName(d.unitName, parseBusinessUnits(settings.business_units)),
         cashFlowGroup: d.cashFlowGroup || undefined
       })
     } catch (err: any) {
@@ -965,7 +965,7 @@ export default function MobileScanPage() {
 
               {/* Unit Usaha (Dinamis Seluruh BUMDes Indonesia) */}
               {(() => {
-                const dynamicUnits = [...BUSINESS_UNITS]
+                const dynamicUnits = parseBusinessUnits(settings.business_units)
 
                 return (
                   <div>
@@ -974,7 +974,7 @@ export default function MobileScanPage() {
                     </label>
                     <select
                       id="scan-tx-unit"
-                      value={normalizeUnitName(parsedData.unitName)}
+                      value={normalizeUnitName(parsedData.unitName, dynamicUnits)}
                       onChange={(e) => setParsedData({ ...parsedData, unitName: e.target.value })}
                       className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"
                     >

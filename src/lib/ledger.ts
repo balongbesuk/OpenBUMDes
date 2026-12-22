@@ -1,4 +1,4 @@
-import { normalizeUnitName } from "./operasional"
+import { normalizeUnitName, parseBusinessUnits } from "./operasional"
 export const USP_STANDARD_ACCOUNTS = [
   { code: "1.1.01.01", name: "Kas Tunai", type: "ASSET", normal: "Debit" },
   { code: "1.1.02.01", name: "Piutang Pinjaman Masyarakat", type: "ASSET", normal: "Debit" },
@@ -166,6 +166,7 @@ export async function postJournalEntry(
           proofNumber = `${prefix}${String(maxSeq + 1).padStart(4, "0")}`
         }
 
+        const unitSetting = await tx.setting.findUnique({ where: { key: "business_units" } })
         const entry = await tx.journalEntry.create({
           data: {
             proofNumber: proofNumber!,
@@ -173,7 +174,7 @@ export async function postJournalEntry(
             date,
             description,
             payeeOrPayer,
-            unitName: normalizeUnitName(unitName),
+            unitName: normalizeUnitName(unitName, parseBusinessUnits(unitSetting?.value)),
             note: note || null,
             attachmentUrl: attachmentUrl || null,
             verificationStatus: attachmentUrl ? "SIGNED_UPLOADED" : "DRAFT"

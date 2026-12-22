@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
-import { normalizeImportRow, duplicateKey } from "@/lib/operasional"
+import { normalizeImportRow, duplicateKey, parseBusinessUnits } from "@/lib/operasional"
 import { postJournalEntry } from "@/lib/ledger"
 
 // POST {rows: [...], dryRun?: boolean} — dryRun = preview+validasi+duplikat, tanpa simpan
@@ -13,7 +13,9 @@ export async function POST(request: Request) {
     const rawRows = Array.isArray(body.rows) ? body.rows : []
     if (!rawRows.length) return NextResponse.json({ success: false, error: "Tidak ada baris untuk diimpor." }, { status: 400 })
     if (rawRows.length > 1000) return NextResponse.json({ success: false, error: "Maksimal 1000 baris per impor." }, { status: 400 })
-    const rows = rawRows.map((r: any, i: number) => normalizeImportRow(r, i))
+    const unitSetting = await db.setting.findUnique({ where: { key: "business_units" } })
+    const units = parseBusinessUnits(unitSetting?.value)
+    const rows = rawRows.map((r: any, i: number) => normalizeImportRow(r, i, units))
     const codes = [...new Set<string>(rows.flatMap((r: any) => [r.cashAccount, r.contraAccount]).filter((c: any): c is string => typeof c === "string" && c.length > 0))]
     const accounts = await db.ledgerAccount.findMany({ where: { code: { in: codes } }, select: { code: true } })
     const known = new Set(accounts.map((a) => a.code))

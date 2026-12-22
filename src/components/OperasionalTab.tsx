@@ -10,6 +10,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
   const [msg, setMsg] = useState<{ type: string; text: string } | null>(null)
   const [unitData, setUnitData] = useState<any>(null)
   const [loading, setLoading] = useState(false)
+  const [openUnit, setOpenUnit] = useState<string | null>(null)
   const load = async () => {
     setLoading(true)
     try {
@@ -46,7 +47,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
     } finally { setLoading(false) }
   }
   const downloadTemplate = () => {
-    const csv = "tanggal,jenis,dari/kepada,uraian,nominal,kas/bank,akun lawan,unit\n2026-01-05,Masuk,Penyewa Lapak,Sewa lapak Januari,500000,1.1.01.01,4.1.04.02,LAPAK\n2026-01-06,Keluar,SPBU,Bensin operasional,100000,1.1.01.01,6.1.99.03,BUMDES INDUK\n"
+    const csv = "tanggal,jenis,dari/kepada,uraian,nominal,kas/bank,akun lawan,unit\n2026-01-05,Masuk,Penyewa Lapak,Sewa lapak Januari,500000,1.1.01.01,4.1.04.02,Unit Perdagangan & Toko Desa\n2026-01-06,Keluar,SPBU,Bensin operasional,100000,1.1.01.01,6.1.99.03,Unit Umum\n"
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "template-impor-transaksi.csv"; a.click()
   }
 
@@ -64,12 +65,25 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
       {section === "unit" && (
         <div className="bg-white rounded-2xl border border-slate-200 p-4 overflow-x-auto">
           <h3 className="font-bold text-sm mb-1">Laporan Laba Rugi per Unit Usaha {selectedYear}</h3>
-          <p className="text-[11px] text-slate-500 mb-3">Dari tanda unit pada tiap jurnal. Unit lama dipetakan ke enam unit Excel; tanpa unit masuk BUMDES INDUK.</p>
+          <p className="text-[11px] text-slate-500 mb-3">Dari tanda unit pada tiap jurnal. Unit mengikuti Pengaturan unit usaha instalasi ini; nama lama dipetakan ke unit sepadan, tanpa unit masuk unit pertama.</p>
           <table className="w-full text-xs min-w-[640px]">
             <thead><tr className="text-left text-slate-500 border-b">{["Unit", "Pendapatan", "Beban", "Laba", "Kas Masuk", "Kas Keluar", "Transaksi"].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
             <tbody>
               {(unitData?.rows || []).map((r: any) => (
-                <tr key={r.unit} className="border-b border-slate-100"><td className="py-2 pr-3 font-semibold">{r.unit}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.pendapatan)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.beban)}</td><td className="py-2 pr-3 font-mono font-bold">{formatRupiah(r.laba)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.kasMasuk)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.kasKeluar)}</td><td className="py-2">{r.jumlahTransaksi}</td></tr>
+                <React.Fragment key={r.unit}>
+                <tr className="border-b border-slate-100"><td className="py-2 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="text-left font-semibold text-[#5868e4]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td><td className="py-2 pr-3 font-mono">{formatRupiah(r.pendapatan)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.beban)}</td><td className="py-2 pr-3 font-mono font-bold">{formatRupiah(r.laba)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.kasMasuk)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(r.kasKeluar)}</td><td className="py-2">{r.jumlahTransaksi}</td></tr>
+                {openUnit === r.unit && <tr className="bg-slate-50"><td colSpan={7} className="p-3">
+                  {!(r.transactions || []).length ? <div className="border border-slate-200 rounded-xl bg-white p-3 text-slate-500">Belum ada transaksi</div> :
+                  <div className="space-y-1">{r.transactions.map((t: any, i: number) => (
+                    <div key={t.proofNumber || i} className="flex flex-wrap gap-x-3 gap-y-0.5 border-b border-slate-200 py-1.5">
+                      <span className="text-slate-500">{String(t.date || "").slice(0, 10)}</span><span className="font-mono text-slate-500">{t.proofNumber}</span>
+                      <span className="font-medium">{t.description}</span><span className="text-slate-500">{t.payeeOrPayer}</span>
+                      <span className="ml-auto font-mono text-right">{t.pendapatan ? `Pendapatan ${formatRupiah(t.pendapatan)} ` : ""}{t.beban ? `Beban ${formatRupiah(t.beban)} ` : ""}{t.kasMasuk ? `Kas masuk ${formatRupiah(t.kasMasuk)} ` : ""}{t.kasKeluar ? `Kas keluar ${formatRupiah(t.kasKeluar)}` : ""}{!t.pendapatan && !t.beban && !t.kasMasuk && !t.kasKeluar ? "Non-kas" : ""}</span>
+                    </div>))}
+                    <div className="pt-2 font-bold">Subtotal rincian: Pendapatan {formatRupiah(r.pendapatan)} · Beban {formatRupiah(r.beban)} · Kas masuk {formatRupiah(r.kasMasuk)} · Kas keluar {formatRupiah(r.kasKeluar)} · {r.jumlahTransaksi} transaksi</div>
+                  </div>}
+                </td></tr>}
+                </React.Fragment>
               ))}
               {unitData?.total && <tr className="font-bold"><td className="py-2 pr-3">Total</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.pendapatan)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.beban)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.laba)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.kasMasuk)}</td><td className="py-2 pr-3 font-mono">{formatRupiah(unitData.total.kasKeluar)}</td><td className="py-2">{unitData.total.jumlahTransaksi}</td></tr>}
             </tbody>

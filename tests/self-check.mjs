@@ -445,10 +445,24 @@ runSelfChecks().catch((err) => {
   process.exit(1)
 })
 
-// Unit usaha: enam persis Excel, pemetaan lama, total tidak berubah
+// Unit usaha: default generik, bisa diatur per instalasi; konfigurasi enam
+// unit Excel lama tetap memetakan nama lama dan total tidak berubah
 {
-  const { BUSINESS_UNITS, normalizeUnitName, aggregateUnitReport } = loadProdTsModule("src/lib/operasional.ts")
-  assert.deepEqual([...BUSINESS_UNITS], ["BUMDES INDUK","GEDUNG","SIMPAN PINJAM","LAPAK","REST AREA","PPOB"])
+  const { DEFAULT_BUSINESS_UNITS, parseBusinessUnits, normalizeUnitName, aggregateUnitReport } = loadProdTsModule("src/lib/operasional.ts")
+  assert.ok(!DEFAULT_BUSINESS_UNITS.includes("REST AREA") && !DEFAULT_BUSINESS_UNITS.includes("BUMDES INDUK"))
+  assert.deepEqual(parseBusinessUnits(""), [...DEFAULT_BUSINESS_UNITS])
+  assert.deepEqual(parseBusinessUnits("Unit A, Unit B, unit a"), ["Unit A", "Unit B"])
+  // generik: nama lama masuk unit generik sepadan
+  assert.equal(normalizeUnitName("Sewa Gedung"), "Unit Persewaan & Properti")
+  assert.equal(normalizeUnitName("LAPAK"), "Unit Perdagangan & Toko Desa")
+  assert.equal(normalizeUnitName(""), "Unit Umum")
+  // kustom per instalasi
+  const custom = "Induk, Wisata Bahari, Pengolahan Kopi"
+  assert.equal(normalizeUnitName("Wisata Bahari", custom), "Wisata Bahari")
+  assert.equal(normalizeUnitName("Unit Wisata", custom), "Wisata Bahari")
+  assert.equal(normalizeUnitName("Umum", custom), "Induk")
+  // konfigurasi live enam unit: pemetaan lama persis seperti v1.7.2
+  const enam = "BUMDES INDUK, GEDUNG, SIMPAN PINJAM, LAPAK, REST AREA, PPOB"
   const mapping = {
     "Rest Area":"REST AREA","Sewa Gedung":"GEDUNG","Rest Area / Kios":"REST AREA",
     "RK Unit Gedung Serbaguna":"GEDUNG","Umum":"BUMDES INDUK","Sewa Gedung / PPOB":"PPOB",
@@ -456,14 +470,21 @@ runSelfChecks().catch((err) => {
     "Kantor Umum / Sekretariat":"BUMDES INDUK","Unit Administrasi Umum":"BUMDES INDUK",
     "Unit Toko/Warung":"LAPAK","Unit Simpan Pinjam":"SIMPAN PINJAM","Sampah":"BUMDES INDUK","": "BUMDES INDUK",
   }
-  for (const [lama, baru] of Object.entries(mapping)) assert.equal(normalizeUnitName(lama), baru, `${lama} -> ${baru}`)
+  for (const [lama, baru] of Object.entries(mapping)) assert.equal(normalizeUnitName(lama, enam), baru, `${lama} -> ${baru}`)
   const entries = Object.keys(mapping).map((u, i) => ({ proofNumber: `BKM/2026/01/${i}`, unitName: u,
     lines: [{ accountCode: "4.1.01.01", type: "CREDIT", amount: 1000 + i }, { accountCode: "1.1.01.01", type: "DEBIT", amount: 1000 + i }] }))
-  const { rows, total } = aggregateUnitReport(entries)
-  assert.equal(rows.length, 6)
-  assert.deepEqual(rows.map(r => r.unit), [...BUSINESS_UNITS])
+  const { rows, total } = aggregateUnitReport(entries, enam)
+  assert.deepEqual(rows.map(r => r.unit), parseBusinessUnits(enam))
   const sebelum = entries.reduce((s, e) => s + e.lines[0].amount, 0)
   assert.equal(total.pendapatan, sebelum); assert.equal(total.kasMasuk, sebelum)
   assert.equal(total.jumlahTransaksi, entries.length)
-  console.log("unit mapping ok, total sebelum=sesudah", sebelum)
+  for (const r of rows) { // subtotal rincian cocok baris unit
+    assert.equal(r.transactions.length, r.jumlahTransaksi)
+    assert.equal(r.transactions.reduce((s, t) => s + t.pendapatan, 0), r.pendapatan)
+    assert.equal(r.transactions.reduce((s, t) => s + t.kasMasuk, 0), r.kasMasuk)
+  }
+  // total sama juga di konfigurasi generik/kustom (hanya pengelompokan berubah)
+  assert.equal(aggregateUnitReport(entries).total.pendapatan, sebelum)
+  assert.equal(aggregateUnitReport(entries, custom).total.jumlahTransaksi, entries.length)
+  console.log("unit configurable ok, total sebelum=sesudah", sebelum)
 }

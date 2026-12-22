@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
-import { aggregateUnitReport } from "@/lib/operasional"
+import { aggregateUnitReport, parseBusinessUnits } from "@/lib/operasional"
 
 export async function GET(request: Request) {
   try {
@@ -12,6 +12,8 @@ export async function GET(request: Request) {
       where: { date: { gte: new Date(Date.UTC(year, 0, 1)), lte: new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999)) } },
       include: { lines: true }, orderBy: { date: "asc" },
     })
-    return NextResponse.json({ success: true, data: { year, ...aggregateUnitReport(entries) } })
+    const unitSetting = await db.setting.findUnique({ where: { key: "business_units" } })
+    const units = parseBusinessUnits(unitSetting?.value)
+    return NextResponse.json({ success: true, data: { year, units, ...aggregateUnitReport(entries, units) } })
   } catch (e: any) { return NextResponse.json({ success: false, error: e.message }, { status: 500 }) }
 }

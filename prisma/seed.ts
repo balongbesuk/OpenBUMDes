@@ -89,7 +89,7 @@ async function main() {
     { key: "operator_name", value: "Budi Santoso" },
     { key: "village_head", value: "" },
     { key: "supervisor_name", value: "" },
-    { key: "business_units", value: "BUMDES INDUK, GEDUNG, SIMPAN PINJAM, LAPAK, REST AREA, PPOB" },
+    { key: "business_units", value: "Unit Umum, Unit Simpan Pinjam (USP), Unit Perdagangan & Toko Desa, Unit Persewaan & Properti, Unit Jasa & Pariwisata Desa, Unit Digital & PPOB" },
     { key: "gemini_api_key", value: "" },
     { key: "gemini_model", value: "gemini-3.5-flash" }
   ]

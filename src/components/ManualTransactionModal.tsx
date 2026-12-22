@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react"
 import { X, Loader2, Search, ListOrdered, HelpCircle } from "lucide-react"
 import { showAppAlert } from "@/components/ui/AppDialog"
 import { getLocalDateString } from "@/lib/utils"
-import { BUSINESS_UNITS } from "@/lib/operasional"
+import { parseBusinessUnits } from "@/lib/operasional"
 
 interface ManualTransactionModalProps {
   isOpen: boolean
@@ -21,6 +21,7 @@ export function ManualTransactionModal({
   coaList,
   businessUnits = []
 }: ManualTransactionModalProps) {
+  const units = parseBusinessUnits(businessUnits)
   const [form, setForm] = useState({
     date: getLocalDateString(),
     proofType: "BKK", // Default ke BKK jika mayoritas input pengeluaran
@@ -30,7 +31,7 @@ export function ManualTransactionModal({
     contraAccount: "6.1.03.01",
     amount: "",
     cashFlowGroup: "OPERASI",
-    unitName: BUSINESS_UNITS[0] as string
+    unitName: units[0]
   })
   const [coaSearch, setCoaSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState<"ALL" | "EXPENSE" | "REVENUE" | "ASSET">("EXPENSE")
@@ -54,7 +55,7 @@ export function ManualTransactionModal({
         contraAccount: "6.1.03.01",
         amount: "",
         cashFlowGroup: "OPERASI",
-        unitName: BUSINESS_UNITS[0] as string
+        unitName: units[0]
       })
       setCoaSearch("")
       setFilterCategory("EXPENSE")
@@ -63,7 +64,7 @@ export function ManualTransactionModal({
       setAssetLifeYears("4")
       setError(null)
     }
-  }, [isOpen])
+  }, [isOpen, units.join(",")])
 
   // Handle proof type change: auto adjust filter & default account
   const handleProofTypeChange = (type: string) => {
@@ -256,7 +257,7 @@ export function ManualTransactionModal({
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Unit Usaha</label>
             <select value={form.unitName} onChange={(e) => setForm((prev) => ({ ...prev, unitName: e.target.value }))} className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]">
-              {BUSINESS_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+              {units.map((u) => <option key={u} value={u}>{u}</option>)}
             </select>
           </div>
 

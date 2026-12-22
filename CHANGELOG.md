@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.3
+- Unit usaha bisa diatur per instalasi di Pengaturan (`business_units`); default generik untuk instalasi baru, instalasi lama mengisi unitnya sendiri.
+- Laporan per Unit: ketuk nama unit untuk rincian transaksi di bawahnya (tanggal, bukti, uraian, dari/kepada, nominal) dengan subtotal yang cocok total unit.
+
 ## v1.7.2
 - Unit usaha disesuaikan persis Excel: BUMDES INDUK, GEDUNG, SIMPAN PINJAM, LAPAK, REST AREA, PPOB. Unit lama/dobel dipetakan ke enam itu di laporan dan jurnal baru; dropdown transaksi/scan hanya enam unit.
 
