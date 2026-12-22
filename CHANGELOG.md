@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.2
+- Unit usaha disesuaikan persis Excel: BUMDES INDUK, GEDUNG, SIMPAN PINJAM, LAPAK, REST AREA, PPOB. Unit lama/dobel dipetakan ke enam itu di laporan dan jurnal baru; dropdown transaksi/scan hanya enam unit.
+
+
 All notable changes to OpenBUMDes are documented in this file.
 
 ## [1.7.1] - 2026-12-22

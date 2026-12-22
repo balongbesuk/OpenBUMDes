@@ -389,7 +389,7 @@ export default function SettingsTab({
               name="business_units"
               defaultValue={
                 settings.business_units ||
-                "Unit Simpan Pinjam (USP), Unit Persewaan & Properti, Unit Perdagangan & Toko Desa, Unit Jasa & Pariwisata Desa, Unit Pengelolaan Air Bersih (PAMDes)"
+                "BUMDES INDUK, GEDUNG, SIMPAN PINJAM, LAPAK, REST AREA, PPOB"
               }
               placeholder="Contoh: Unit Simpan Pinjam (USP), Unit Wisata Bahari, Unit Pengolahan Kopi, Unit PAMDes"
               className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef] text-slate-900 font-medium"

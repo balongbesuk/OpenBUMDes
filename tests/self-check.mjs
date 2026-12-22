@@ -25,6 +25,7 @@ function loadProdTsModule(relPath) {
     if (id === "next/headers") return { cookies: async () => ({ get: () => null }) }
     if (id === "@/lib/db" || id === "./db") return { db: {} }
     if (id === "@/lib/auth") return loadProdTsModule("src/lib/auth.ts")
+    if (id === "./operasional" || id === "@/lib/operasional") return loadProdTsModule("src/lib/operasional.ts")
     return require(id)
   }
   const fn = vm.runInThisContext(
@@ -443,3 +444,26 @@ runSelfChecks().catch((err) => {
   console.error("✖ Self-check failed:", err)
   process.exit(1)
 })
+
+// Unit usaha: enam persis Excel, pemetaan lama, total tidak berubah
+{
+  const { BUSINESS_UNITS, normalizeUnitName, aggregateUnitReport } = loadProdTsModule("src/lib/operasional.ts")
+  assert.deepEqual([...BUSINESS_UNITS], ["BUMDES INDUK","GEDUNG","SIMPAN PINJAM","LAPAK","REST AREA","PPOB"])
+  const mapping = {
+    "Rest Area":"REST AREA","Sewa Gedung":"GEDUNG","Rest Area / Kios":"REST AREA",
+    "RK Unit Gedung Serbaguna":"GEDUNG","Umum":"BUMDES INDUK","Sewa Gedung / PPOB":"PPOB",
+    "Rest Area / Gedung":"REST AREA","Ketahanan Pangan":"BUMDES INDUK","Unit Umum":"BUMDES INDUK",
+    "Kantor Umum / Sekretariat":"BUMDES INDUK","Unit Administrasi Umum":"BUMDES INDUK",
+    "Unit Toko/Warung":"LAPAK","Unit Simpan Pinjam":"SIMPAN PINJAM","Sampah":"BUMDES INDUK","": "BUMDES INDUK",
+  }
+  for (const [lama, baru] of Object.entries(mapping)) assert.equal(normalizeUnitName(lama), baru, `${lama} -> ${baru}`)
+  const entries = Object.keys(mapping).map((u, i) => ({ proofNumber: `BKM/2026/01/${i}`, unitName: u,
+    lines: [{ accountCode: "4.1.01.01", type: "CREDIT", amount: 1000 + i }, { accountCode: "1.1.01.01", type: "DEBIT", amount: 1000 + i }] }))
+  const { rows, total } = aggregateUnitReport(entries)
+  assert.equal(rows.length, 6)
+  assert.deepEqual(rows.map(r => r.unit), [...BUSINESS_UNITS])
+  const sebelum = entries.reduce((s, e) => s + e.lines[0].amount, 0)
+  assert.equal(total.pendapatan, sebelum); assert.equal(total.kasMasuk, sebelum)
+  assert.equal(total.jumlahTransaksi, entries.length)
+  console.log("unit mapping ok, total sebelum=sesudah", sebelum)
+}

@@ -1,4 +1,17 @@
 
+// Unit usaha persis sheet Excel BUMDes. Nama lama/dobel dipetakan ke enam ini.
+export const BUSINESS_UNITS = ["BUMDES INDUK", "GEDUNG", "SIMPAN PINJAM", "LAPAK", "REST AREA", "PPOB"] as const
+export function normalizeUnitName(raw?: string | null): string {
+  const u = String(raw || "").trim().toUpperCase()
+  if ((BUSINESS_UNITS as readonly string[]).includes(u)) return u
+  if (/SIMPAN PINJAM|\bUSP\b/.test(u)) return "SIMPAN PINJAM"
+  if (/PPOB|AGEN POS/.test(u)) return "PPOB"
+  if (/REST AREA/.test(u)) return "REST AREA"
+  if (/GEDUNG|GSG/.test(u)) return "GEDUNG"
+  if (/LAPAK|WARUNG|TOKO|RUKO|KIOS/.test(u)) return "LAPAK"
+  return "BUMDES INDUK" // Umum/Kantor/Sampah/dll yang tak punya sheet sendiri
+}
+
 export const DEFAULT_SHU_RATES = { pades: 25, cadangan: 25, pengurus: 30, sosial: 10, pendidikan: 10 }
 export type ShuRates = typeof DEFAULT_SHU_RATES
 
@@ -42,11 +55,10 @@ export function calcPenyisihan(members: any[]) {
 }
 
 export function aggregateUnitReport(entries: any[]) {
-  const map = new Map<string, any>()
+  const map = new Map<string, any>(BUSINESS_UNITS.map((unit) => [unit, { unit, pendapatan: 0, beban: 0, laba: 0, kasMasuk: 0, kasKeluar: 0, jumlahTransaksi: 0 }]))
   for (const e of entries) {
     if (/^(SA|JP)\//.test(e.proofNumber || "")) continue
-    const unit = (e.unitName || "Umum").trim() || "Umum"
-    if (!map.has(unit)) map.set(unit, { unit, pendapatan: 0, beban: 0, laba: 0, kasMasuk: 0, kasKeluar: 0, jumlahTransaksi: 0 })
+    const unit = normalizeUnitName(e.unitName)
     const row = map.get(unit); row.jumlahTransaksi++
     for (const l of e.lines || []) {
       const code = String(l.accountCode); const amt = Number(l.amount) || 0
@@ -55,7 +67,7 @@ export function aggregateUnitReport(entries: any[]) {
       if (code.startsWith("1.1.01")) { if (l.type === "DEBIT") row.kasMasuk += amt; else row.kasKeluar += amt }
     }
   }
-  const rows = [...map.values()].map((r) => ({ ...r, laba: r.pendapatan - r.beban })).sort((a, b) => b.pendapatan - a.pendapatan)
+  const rows = [...map.values()].map((r) => ({ ...r, laba: r.pendapatan - r.beban })) // urutan Excel, selalu enam
   return { rows, total: rows.reduce((t, r) => ({ pendapatan: t.pendapatan + r.pendapatan, beban: t.beban + r.beban, laba: t.laba + r.laba, kasMasuk: t.kasMasuk + r.kasMasuk, kasKeluar: t.kasKeluar + r.kasKeluar, jumlahTransaksi: t.jumlahTransaksi + r.jumlahTransaksi }), { pendapatan: 0, beban: 0, laba: 0, kasMasuk: 0, kasKeluar: 0, jumlahTransaksi: 0 }) }
 }
 
@@ -86,7 +98,7 @@ export function normalizeImportRow(raw: any, index: number) {
     amount: parseNominal(get("nominal", "jumlah", "amount")),
     cashAccount: String(get("kas/bank", "akun kas", "cashAccount") || "1.1.01.01").trim(),
     contraAccount: String(get("akun lawan", "akun", "contraAccount")).trim(),
-    unitName: String(get("unit", "unit usaha", "unitName") || "Umum").trim(),
+    unitName: normalizeUnitName(String(get("unit", "unit usaha", "unitName") || "")),
   }
   const errors: string[] = []
   if (!/^\d{4}-\d{2}-\d{2}$/.test(row.date) || isNaN(Date.parse(row.date))) errors.push("tanggal tidak valid")

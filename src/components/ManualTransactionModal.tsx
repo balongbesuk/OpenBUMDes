@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react"
 import { X, Loader2, Search, ListOrdered, HelpCircle } from "lucide-react"
 import { showAppAlert } from "@/components/ui/AppDialog"
 import { getLocalDateString } from "@/lib/utils"
+import { BUSINESS_UNITS } from "@/lib/operasional"
 
 interface ManualTransactionModalProps {
   isOpen: boolean
@@ -29,7 +30,7 @@ export function ManualTransactionModal({
     contraAccount: "6.1.03.01",
     amount: "",
     cashFlowGroup: "OPERASI",
-    unitName: "Umum"
+    unitName: BUSINESS_UNITS[0] as string
   })
   const [coaSearch, setCoaSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState<"ALL" | "EXPENSE" | "REVENUE" | "ASSET">("EXPENSE")
@@ -53,7 +54,7 @@ export function ManualTransactionModal({
         contraAccount: "6.1.03.01",
         amount: "",
         cashFlowGroup: "OPERASI",
-        unitName: businessUnits[0] || "Umum"
+        unitName: BUSINESS_UNITS[0] as string
       })
       setCoaSearch("")
       setFilterCategory("EXPENSE")
@@ -255,7 +256,7 @@ export function ManualTransactionModal({
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Unit Usaha</label>
             <select value={form.unitName} onChange={(e) => setForm((prev) => ({ ...prev, unitName: e.target.value }))} className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]">
-              {[...businessUnits, "Umum"].map((u) => <option key={u} value={u}>{u}</option>)}
+              {BUSINESS_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
             </select>
           </div>
 

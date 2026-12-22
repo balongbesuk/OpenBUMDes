@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { getLocalDateString } from "@/lib/utils"
 import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
+import { BUSINESS_UNITS, normalizeUnitName } from "@/lib/operasional"
 import {
   Camera,
   FileText,
@@ -291,7 +292,7 @@ export default function MobileScanPage() {
         description: d.description || (inputMode === "text" ? textPrompt : "Transaksi via Mobile Scanner"),
         amount: String(d.totalAmount || "0"),
         contraAccount: contra,
-        unitName: d.unitName || "Kantor Umum / Sekretariat",
+        unitName: normalizeUnitName(d.unitName),
         cashFlowGroup: d.cashFlowGroup || undefined
       })
     } catch (err: any) {
@@ -864,7 +865,7 @@ export default function MobileScanPage() {
                         {parsedData.payeeOrPayer !== matchedMember.name && (
                           <button
                             type="button"
-                            onClick={() => setParsedData({ ...parsedData, payeeOrPayer: matchedMember.name, unitName: "Unit Simpan Pinjam (USP)" })}
+                            onClick={() => setParsedData({ ...parsedData, payeeOrPayer: matchedMember.name, unitName: "SIMPAN PINJAM" })}
                             className="mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white hover:bg-emerald-500"
                           >
                             Gunakan Nama Resmi
@@ -882,7 +883,7 @@ export default function MobileScanPage() {
                             <button
                               key={cand.id}
                               type="button"
-                              onClick={() => setParsedData({ ...parsedData, payeeOrPayer: cand.name, unitName: "Unit Simpan Pinjam (USP)" })}
+                              onClick={() => setParsedData({ ...parsedData, payeeOrPayer: cand.name, unitName: "SIMPAN PINJAM" })}
                               className="px-2 py-0.5 rounded bg-slate-900 border border-amber-500/50 text-amber-200 text-[10px] font-semibold hover:bg-amber-900/40"
                             >
                               + {cand.memberNo} {cand.name}
@@ -964,24 +965,7 @@ export default function MobileScanPage() {
 
               {/* Unit Usaha (Dinamis Seluruh BUMDes Indonesia) */}
               {(() => {
-                const configuredUnits = settings.business_units
-                  ? settings.business_units.split(",").map((s: string) => s.trim()).filter(Boolean)
-                  : [
-                      "Unit Simpan Pinjam (USP)",
-                      "Unit Persewaan & Properti",
-                      "Unit Perdagangan & Toko Desa",
-                      "Unit Jasa & Pariwisata Desa",
-                      "Unit Pengelolaan Air Bersih (PAMDes)"
-                    ]
-                const historicalUnits = Array.from(new Set(recentEntries.map((e: any) => e.unitName).filter(Boolean)))
-                const dynamicUnits = Array.from(
-                  new Set([
-                    "Kantor Umum / Sekretariat",
-                    ...configuredUnits,
-                    ...historicalUnits,
-                    ...(parsedData.unitName ? [parsedData.unitName] : [])
-                  ])
-                )
+                const dynamicUnits = [...BUSINESS_UNITS]
 
                 return (
                   <div>
@@ -990,17 +974,8 @@ export default function MobileScanPage() {
                     </label>
                     <select
                       id="scan-tx-unit"
-                      value={parsedData.unitName || "Kantor Umum / Sekretariat"}
-                      onChange={(e) => {
-                        if (e.target.value === "__NEW__") {
-                          const customUnit = prompt("Masukkan nama unit usaha baru di BUMDes Anda:")
-                          if (customUnit && customUnit.trim()) {
-                            setParsedData({ ...parsedData, unitName: customUnit.trim() })
-                          }
-                        } else {
-                          setParsedData({ ...parsedData, unitName: e.target.value })
-                        }
-                      }}
+                      value={normalizeUnitName(parsedData.unitName)}
+                      onChange={(e) => setParsedData({ ...parsedData, unitName: e.target.value })}
                       className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"
                     >
                       {dynamicUnits.map((u) => (
@@ -1008,9 +983,6 @@ export default function MobileScanPage() {
                           {u}
                         </option>
                       ))}
-                      <option value="__NEW__" className="text-emerald-400 font-bold">
-                        + Tambah Unit Usaha Baru...
-                      </option>
                     </select>
                   </div>
                 )

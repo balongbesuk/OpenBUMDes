@@ -46,7 +46,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
     } finally { setLoading(false) }
   }
   const downloadTemplate = () => {
-    const csv = "tanggal,jenis,dari/kepada,uraian,nominal,kas/bank,akun lawan,unit\n2026-01-05,Masuk,Penyewa Lapak,Sewa lapak Januari,500000,1.1.01.01,4.1.04.02,Unit Persewaan & Properti\n2026-01-06,Keluar,SPBU,Bensin operasional,100000,1.1.01.01,6.1.99.03,Umum\n"
+    const csv = "tanggal,jenis,dari/kepada,uraian,nominal,kas/bank,akun lawan,unit\n2026-01-05,Masuk,Penyewa Lapak,Sewa lapak Januari,500000,1.1.01.01,4.1.04.02,LAPAK\n2026-01-06,Keluar,SPBU,Bensin operasional,100000,1.1.01.01,6.1.99.03,BUMDES INDUK\n"
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "template-impor-transaksi.csv"; a.click()
   }
 
@@ -64,7 +64,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
       {section === "unit" && (
         <div className="bg-white rounded-2xl border border-slate-200 p-4 overflow-x-auto">
           <h3 className="font-bold text-sm mb-1">Laporan Laba Rugi per Unit Usaha {selectedYear}</h3>
-          <p className="text-[11px] text-slate-500 mb-3">Dari tanda unit pada tiap jurnal. Transaksi lama tanpa unit masuk &quot;Umum&quot;.</p>
+          <p className="text-[11px] text-slate-500 mb-3">Dari tanda unit pada tiap jurnal. Unit lama dipetakan ke enam unit Excel; tanpa unit masuk BUMDES INDUK.</p>
           <table className="w-full text-xs min-w-[640px]">
             <thead><tr className="text-left text-slate-500 border-b">{["Unit", "Pendapatan", "Beban", "Laba", "Kas Masuk", "Kas Keluar", "Transaksi"].map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead>
             <tbody>
