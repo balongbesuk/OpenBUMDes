@@ -90,7 +90,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
       {/* HEADER SECTION */}
       <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-2">
             <BookOpen className="w-3.5 h-3.5" />
             Audit & Pembuktian Kas
           </div>
@@ -109,12 +109,12 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
             className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
             title="Muat Ulang Data"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-indigo-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-emerald-600" : ""}`} />
           </button>
 
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6777ef] text-white font-semibold text-sm hover:bg-[#5565e8] shadow-md shadow-indigo-100 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#047857] text-white font-semibold text-sm hover:bg-[#065f46] shadow-md shadow-emerald-100 transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Cetak Buku Besar</span>
@@ -129,7 +129,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
           <label className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between">
             <span>Pilih Akun Buku Besar</span>
             {meta?.account && (
-              <span className="text-[11px] font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                 Saldo Normal: {meta.account.normal}
               </span>
             )}
@@ -138,7 +138,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
             <select
               value={selectedAccountCode}
               onChange={(e) => handleAccountChange(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all appearance-none pr-10"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all appearance-none pr-10"
             >
               {accounts.map((a) => (
                 <option key={a.code} value={a.code}>
@@ -158,7 +158,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
           >
             {[new Date().getFullYear(), 2025, 2024].map((y) => (
               <option key={y} value={y}>
@@ -176,7 +176,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
           >
             <option value="all">Satu Tahun Penuh</option>
             <option value="1">Januari</option>
@@ -226,12 +226,12 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
             <p className="text-[11px] text-slate-500 mt-1">Pengeluaran / Kredit</p>
           </div>
 
-          <div className="bg-gradient-to-tr from-indigo-500 to-indigo-700 text-white p-5 rounded-2xl shadow-md">
-            <span className="text-xs font-bold text-indigo-100 uppercase tracking-wider">Saldo Akhir</span>
+          <div className="bg-gradient-to-tr from-emerald-500 to-emerald-700 text-white p-5 rounded-2xl shadow-md">
+            <span className="text-xs font-bold text-emerald-100 uppercase tracking-wider">Saldo Akhir</span>
             <div className="text-xl font-black mt-1">
               {formatRupiah(meta.closingBalance || 0)}
             </div>
-            <p className="text-[11px] text-indigo-100 mt-1">Per {meta.periodLabel}</p>
+            <p className="text-[11px] text-emerald-100 mt-1">Per {meta.periodLabel}</p>
           </div>
         </div>
       )}
@@ -256,7 +256,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
         {/* TABEL DATA BUKU BESAR */}
         {loading ? (
           <div className="py-16 text-center text-slate-400">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-indigo-500 mb-2" />
+            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-emerald-500 mb-2" />
             <p className="text-sm">Menghitung mutasi buku besar...</p>
           </div>
         ) : entries.length === 0 && (meta?.openingBalance || 0) === 0 ? (
@@ -345,7 +345,7 @@ export default function GeneralLedgerTab({ settings = {} }: GeneralLedgerTabProp
                   <td className="py-2.5 px-3 border-r border-slate-300 text-right font-mono text-rose-800">
                     {formatRupiah(meta?.totalCredit || 0)}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono font-black text-indigo-900 bg-indigo-50/50">
+                  <td className="py-2.5 px-3 text-right font-mono font-black text-emerald-900 bg-emerald-50/50">
                     {formatRupiah(meta?.closingBalance || 0)}
                   </td>
                 </tr>

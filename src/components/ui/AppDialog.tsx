@@ -161,7 +161,7 @@ export default function AppDialogProvider({ children }: { children: React.ReactN
       case "danger":
         return <AlertCircle className="w-6 h-6 text-rose-500" />
       default:
-        return <Info className="w-6 h-6 text-[#6777ef]" />
+        return <Info className="w-6 h-6 text-[#047857]" />
     }
   }
 
@@ -175,7 +175,7 @@ export default function AppDialogProvider({ children }: { children: React.ReactN
       case "danger":
         return "bg-rose-50 border-rose-100"
       default:
-        return "bg-indigo-50 border-indigo-100"
+        return "bg-emerald-50 border-emerald-100"
     }
   }
 
@@ -237,7 +237,7 @@ export default function AppDialogProvider({ children }: { children: React.ReactN
                     ? "bg-rose-600 hover:bg-rose-700 shadow-rose-600/25"
                     : dialog.type === "warning"
                     ? "bg-amber-600 hover:bg-amber-700 shadow-amber-600/25"
-                    : "bg-[#6777ef] hover:bg-[#5868e4] shadow-indigo-600/25"
+                    : "bg-[#047857] hover:bg-[#065f46] shadow-emerald-600/25"
                 }`}
               >
                 {dialog.confirmText || (dialog.isConfirm ? "Lanjutkan" : "Mengerti")}

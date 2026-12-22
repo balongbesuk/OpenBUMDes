@@ -138,7 +138,7 @@ export default function EisHealthTab({ settings = {} }: EisHealthTabProps) {
 
       {/* HERO SCORE BANNER */}
       {meta && (
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
           {/* Background decorative pattern */}
           <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none flex items-center justify-end pr-8">
             <Award className="w-64 h-64 text-white" />
@@ -292,7 +292,7 @@ export default function EisHealthTab({ settings = {} }: EisHealthTabProps) {
                     <td className="py-2.5 px-3 border-r border-slate-300 text-center font-mono text-slate-500">
                       {ind.maxScore}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-slate-300 text-center font-mono font-black text-indigo-700 bg-indigo-50/40">
+                    <td className="py-2.5 px-3 border-r border-slate-300 text-center font-mono font-black text-emerald-700 bg-emerald-50/40">
                       {ind.score}
                     </td>
                     <td className="py-2.5 px-3 text-slate-600 text-[11px]">
@@ -309,7 +309,7 @@ export default function EisHealthTab({ settings = {} }: EisHealthTabProps) {
                   <td className="py-3 px-3 border-r border-slate-300 text-center font-mono font-black">
                     100
                   </td>
-                  <td className="py-3 px-3 border-r border-slate-300 text-center font-mono font-black text-base text-indigo-900 bg-indigo-100/60">
+                  <td className="py-3 px-3 border-r border-slate-300 text-center font-mono font-black text-base text-emerald-900 bg-emerald-100/60">
                     {meta?.hasData ? meta?.totalScore : 0}
                   </td>
                   <td className="py-3 px-3 font-bold uppercase tracking-wide">

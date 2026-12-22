@@ -272,8 +272,8 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-xs relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100/80 text-indigo-800 text-xs font-bold border border-indigo-200/60 mb-3 shadow-2xs">
-              <Database className="w-3.5 h-3.5 text-indigo-600" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200/60 mb-3 shadow-2xs">
+              <Database className="w-3.5 h-3.5 text-emerald-600" />
               Keamanan Data & Pemeliharaan Sistem
             </div>
             <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-800">
@@ -286,16 +286,16 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
         </div>
 
         {/* Navigation Sub-Tabs */}
-        <div className="flex flex-wrap gap-2.5 mt-6 pt-5 border-t border-indigo-100/90">
+        <div className="flex flex-wrap gap-2.5 mt-6 pt-5 border-t border-emerald-100/90">
           <button
             onClick={() => setActiveSubTab("users")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
               activeSubTab === "users"
-                ? "bg-white text-indigo-700 shadow-sm border border-indigo-200 font-bold"
+                ? "bg-white text-emerald-700 shadow-sm border border-emerald-200 font-bold"
                 : "bg-white/70 text-slate-600 hover:text-slate-900 hover:bg-white border border-slate-200/80"
             }`}
           >
-            <Users className="w-4 h-4 text-indigo-600" />
+            <Users className="w-4 h-4 text-emerald-600" />
             Kelola Pengguna ({users.length})
           </button>
           <button
@@ -342,7 +342,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <Users className="w-4 h-4 text-indigo-600" />
+                <Users className="w-4 h-4 text-emerald-600" />
                 Daftar Akun Pengguna BUMDes
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -356,7 +356,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                   setUserForm({ id: "", username: "", name: "", password: "", role: "OPERATOR" })
                   setShowAddUserModal(true)
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Tambah Pengguna
@@ -389,7 +389,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                           u.role === "ADMIN"
-                            ? "bg-purple-50 text-purple-700 border border-purple-200"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : "bg-blue-50 text-blue-700 border border-blue-200"
                         }`}
                       >
@@ -513,7 +513,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                 type="file"
                 accept=".db,.sqlite,.sqlite3"
                 onChange={(e) => setRestoreFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
                 required
               />
             </div>
@@ -603,7 +603,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5 text-indigo-600" />
+              <Users className="w-5 h-5 text-emerald-600" />
               {userForm.id ? "Ubah Akun Pengguna" : "Tambah Pengguna Baru"}
             </h3>
 
@@ -615,7 +615,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                   value={userForm.name}
                   onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
                   placeholder="Contoh: Siti Fatimah, S.E."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500"
                   required
                 />
               </div>
@@ -628,7 +628,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                   disabled={Boolean(userForm.id)}
                   onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
                   placeholder="Contoh: operator1"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 disabled:bg-slate-100"
                   required
                 />
               </div>
@@ -642,7 +642,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                   value={userForm.password}
                   onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
                   placeholder="Minimal 4 karakter"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500"
                   {...(!userForm.id ? { required: true } : {})}
                 />
               </div>
@@ -652,7 +652,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                 <select
                   value={userForm.role}
                   onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="OPERATOR">OPERATOR (Kasir & Jurnal Kas)</option>
                   <option value="ADMIN">ADMIN (Akses Penuh Seluruh Sistem)</option>
@@ -684,7 +684,7 @@ export default function SystemMaintenanceTab({ currentUser, onRefresh }: SystemM
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs"
                   >
                     Simpan Pengguna
                   </button>

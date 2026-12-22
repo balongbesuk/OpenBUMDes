@@ -133,7 +133,7 @@ export default function SettingsTab({
     <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 shadow-xs space-y-8">
       <div>
         <h3 className="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
-          <Sliders className="w-5 h-5 text-[#6777ef]" />
+          <Sliders className="w-5 h-5 text-[#047857]" />
           {isAiConfigured ? "Pengaturan BUMDes & Gemini AI" : "Pengaturan Profil & Sistem BUMDes"}
         </h3>
         <p className="text-xs text-slate-500 mt-1">
@@ -146,8 +146,8 @@ export default function SettingsTab({
         <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-slate-50 text-slate-800 shadow-xs border border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-[#6777ef] flex items-center justify-center shrink-0 border border-indigo-100">
-                <Sparkles className="w-5 h-5 text-indigo-600 shrink-0" />
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0 border border-emerald-100">
+                <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
               </div>
               <div>
                 <h4 className="font-bold text-sm text-slate-800 flex items-center gap-2 flex-wrap">
@@ -173,7 +173,7 @@ export default function SettingsTab({
               href={aiStatus.quotaInfo?.quotaDashboardUrl || "https://aistudio.google.com/app/plan_information"}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-2xs transition-all hover:shadow-xs self-start sm:self-auto shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-emerald-700 text-xs font-semibold border border-emerald-200 shadow-2xs transition-all hover:shadow-xs self-start sm:self-auto shrink-0"
             >
               <span>Cek Kuota di Google Studio ↗</span>
             </a>
@@ -185,7 +185,7 @@ export default function SettingsTab({
               <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                 Model AI Terpilih
               </span>
-              <div className="text-sm font-mono font-bold text-indigo-600 mt-0.5 truncate">
+              <div className="text-sm font-mono font-bold text-emerald-600 mt-0.5 truncate">
                 {settings.gemini_model || "gemini-3.5-flash"}
               </div>
               <span className="text-[10px] text-slate-500 block mt-0.5">
@@ -223,7 +223,7 @@ export default function SettingsTab({
           </div>
 
           {/* Progress Bar Kuota Harian */}
-          <div className="mt-3.5 pt-3.5 border-t border-indigo-100/80">
+          <div className="mt-3.5 pt-3.5 border-t border-emerald-100/80">
             <div className="flex justify-between text-[11px] mb-1.5">
               <span className="text-slate-500 font-medium">Penggunaan Kuota Hari Ini:</span>
               <span className="font-bold text-slate-800">
@@ -232,7 +232,7 @@ export default function SettingsTab({
             </div>
             <div className="w-full bg-slate-100 border border-slate-200/70 h-2.5 rounded-full overflow-hidden p-0.5">
               <div
-                className="bg-gradient-to-r from-indigo-500 to-[#6777ef] h-full rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-emerald-500 to-[#047857] h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${Math.min(100, Math.max(1, ((aiStatus.quotaInfo?.todayUsage ?? 0) / (aiStatus.quotaInfo?.freeDailyQuota ?? 1500) * 100)))}%`
                 }}
@@ -246,7 +246,7 @@ export default function SettingsTab({
         {/* ================= BAGIAN 1: LOGO & IDENTITAS LEMBAGA ================= */}
         <div className="space-y-4 p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-200 text-slate-800 font-bold text-xs uppercase tracking-wider">
-            <Building2 className="w-4 h-4 text-[#6777ef]" />
+            <Building2 className="w-4 h-4 text-[#047857]" />
             <span>1. Logo Resmi & Identitas Lembaga BUMDes</span>
           </div>
 
@@ -283,7 +283,7 @@ export default function SettingsTab({
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
-                      className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#6777ef] font-bold text-[11px] transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#047857] font-bold text-[11px] transition-colors"
                     >
                       Ganti Logo
                     </button>
@@ -301,9 +301,9 @@ export default function SettingsTab({
             ) : (
               <div
                 onClick={() => logoInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 hover:border-[#6777ef] hover:bg-indigo-50/30 rounded-2xl p-4 sm:p-5 text-center cursor-pointer transition-colors bg-white group"
+                className="border-2 border-dashed border-slate-300 hover:border-[#047857] hover:bg-emerald-50/30 rounded-2xl p-4 sm:p-5 text-center cursor-pointer transition-colors bg-white group"
               >
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-[#6777ef] group-hover:scale-105 transition-transform flex items-center justify-center mx-auto mb-2">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#047857] group-hover:scale-105 transition-transform flex items-center justify-center mx-auto mb-2">
                   <Upload className="w-5 h-5" />
                 </div>
                 <p className="font-bold text-slate-800 text-xs">
@@ -326,7 +326,7 @@ export default function SettingsTab({
               name="bumdes_name"
               defaultValue={settings.bumdes_name || ""}
               placeholder="Contoh: BUM Desa Sukamaju Mandiri"
-              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef] font-semibold text-slate-900"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857] font-semibold text-slate-900"
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Nama entitas hukum BUMDes yang tercantum pada sertifikat Kemenkumham RI.
@@ -342,7 +342,7 @@ export default function SettingsTab({
                 name="village_name"
                 defaultValue={settings.village_name || ""}
                 placeholder="Contoh: Sukamaju"
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857]"
               />
             </div>
             <div>
@@ -352,7 +352,7 @@ export default function SettingsTab({
                 name="subdistrict_name"
                 defaultValue={settings.subdistrict_name || ""}
                 placeholder="Contoh: Sukasari"
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857]"
               />
             </div>
             <div>
@@ -362,7 +362,7 @@ export default function SettingsTab({
                 name="regency_name"
                 defaultValue={settings.regency_name || ""}
                 placeholder="Contoh: Banyumas"
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857]"
               />
             </div>
           </div>
@@ -375,7 +375,7 @@ export default function SettingsTab({
               name="bumdes_address"
               defaultValue={settings.bumdes_address || ""}
               placeholder="Contoh: Jl. Raya Balongbesuk No. 12, Kec. Diwek, Kab. Jombang"
-              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef]"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857]"
             />
           </div>
 
@@ -392,7 +392,7 @@ export default function SettingsTab({
                 "Unit Umum, Unit Simpan Pinjam (USP), Unit Perdagangan & Toko Desa, Unit Persewaan & Properti, Unit Jasa & Pariwisata Desa, Unit Digital & PPOB"
               }
               placeholder="Contoh: Unit Simpan Pinjam (USP), Unit Wisata Bahari, Unit Pengolahan Kopi, Unit PAMDes"
-              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef] text-slate-900 font-medium"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857] text-slate-900 font-medium"
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Daftar unit usaha yang dijalankan BUMDes di desa Anda. AI Gemini & sistem transaksi akan otomatis memetakan transaksi ke unit-unit ini.
@@ -414,7 +414,7 @@ export default function SettingsTab({
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1">{label}</label>
                   <input type="number" min="0" max="100" step="0.01" name={name}
                     defaultValue={settings[name] || fallback}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#6777ef] text-slate-900 font-medium" />
+                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857] text-slate-900 font-medium" />
                 </div>
               ))}
             </div>
@@ -425,15 +425,15 @@ export default function SettingsTab({
         {/* ================= BAGIAN 2: DATA PEJABAT PENANDATANGAN ================= */}
         <div className="space-y-4 p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-200 text-slate-800 font-bold text-xs uppercase tracking-wider">
-            <Users className="w-4 h-4 text-[#6777ef]" />
+            <Users className="w-4 h-4 text-[#047857]" />
             <span>2. Data Pejabat Penandatangan Dokumen (Kepmendes 136/2022)</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* PENASIHAT (KEPALA DESA) */}
             <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 border-b border-slate-100 pb-1.5">
-                <ShieldCheck className="w-4 h-4 text-indigo-600" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 border-b border-slate-100 pb-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Penasihat (Kepala Desa)</span>
               </div>
               <div>
@@ -445,7 +445,7 @@ export default function SettingsTab({
                   name="leader_name"
                   defaultValue={settings.leader_name || settings.village_head || ""}
                   placeholder="Contoh: Mochamad Saifur"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
@@ -457,14 +457,14 @@ export default function SettingsTab({
                   name="leader_nip"
                   defaultValue={settings.leader_nip || ""}
                   placeholder="Contoh: 19800812 201001 1 003"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
 
             {/* KETUA BADAN PENGAWAS */}
             <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 border-b border-slate-100 pb-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 border-b border-slate-100 pb-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>Ketua Badan Pengawas</span>
               </div>
@@ -477,7 +477,7 @@ export default function SettingsTab({
                   name="supervisor_name"
                   defaultValue={settings.supervisor_name || ""}
                   placeholder="Contoh: Sadji Abdullah"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
@@ -489,15 +489,15 @@ export default function SettingsTab({
                   name="supervisor_nip"
                   defaultValue={settings.supervisor_nip || ""}
                   placeholder="Contoh: 3517112233440003"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
 
             {/* DIREKTUR BUMDES */}
             <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 border-b border-slate-100 pb-1.5">
-                <Building2 className="w-4 h-4 text-[#6777ef]" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 border-b border-slate-100 pb-1.5">
+                <Building2 className="w-4 h-4 text-[#047857]" />
                 <span>Pelaksana Operasional (Direktur)</span>
               </div>
               <div>
@@ -509,7 +509,7 @@ export default function SettingsTab({
                   name="director_name"
                   defaultValue={settings.director_name || ""}
                   placeholder="Contoh: Nama Direktur BUMDes"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
@@ -521,14 +521,14 @@ export default function SettingsTab({
                   name="director_nip"
                   defaultValue={settings.director_nip || ""}
                   placeholder="Contoh: 3517123456780001"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
 
             {/* BENDAHARA / KASIR */}
             <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 border-b border-slate-100 pb-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 border-b border-slate-100 pb-1.5">
                 <Wallet className="w-4 h-4 text-emerald-600" />
                 <span>Bendahara / Kasir</span>
               </div>
@@ -541,7 +541,7 @@ export default function SettingsTab({
                   name="treasurer_name"
                   defaultValue={settings.treasurer_name || ""}
                   placeholder="Contoh: Nama Bendahara BUMDes"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
@@ -553,7 +553,7 @@ export default function SettingsTab({
                   name="treasurer_nip"
                   defaultValue={settings.treasurer_nip || ""}
                   placeholder="Contoh: 3517098765430002"
-                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
@@ -569,7 +569,7 @@ export default function SettingsTab({
               name="operator_name"
               defaultValue={settings.operator_name || ""}
               placeholder="Contoh: Nama Petugas Pembukuan"
-              className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#6777ef]"
+              className="w-full p-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#047857]"
             />
             <p className="text-[10px] text-slate-400 mt-1">
               Pejabat yang menandatangani kolom &ldquo;Pembukuan&rdquo; pada form Bukti Kas Masuk (BKM) dan Bukti Kas Keluar (BKK).
@@ -591,11 +591,11 @@ export default function SettingsTab({
               name="gemini_api_key"
               defaultValue={settings.gemini_api_key || ""}
               placeholder="AIzaSy..."
-              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-mono focus:outline-none focus:border-[#6777ef]"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-mono focus:outline-none focus:border-[#047857]"
             />
             {!isAiConfigured ? (
               <p className="text-[11px] text-amber-700 mt-1.5 bg-amber-50 border border-amber-200/80 p-2.5 rounded-lg leading-relaxed">
-                💡 <strong>Catatan:</strong> Fitur input transaksi otomatis Chat Gemini AI saat ini <strong>disembunyikan</strong>. Dapatkan kunci API secara gratis dari <a href="https://aistudio.google.com" target="_blank" rel="noreferrer" className="text-[#6777ef] underline font-bold">Google AI Studio</a> lalu simpan di atas untuk mengaktifkannya.
+                💡 <strong>Catatan:</strong> Fitur input transaksi otomatis Chat Gemini AI saat ini <strong>disembunyikan</strong>. Dapatkan kunci API secara gratis dari <a href="https://aistudio.google.com" target="_blank" rel="noreferrer" className="text-[#047857] underline font-bold">Google AI Studio</a> lalu simpan di atas untuk mengaktifkannya.
               </p>
             ) : (
               <p className="text-[11px] text-emerald-700 mt-1 font-medium">
@@ -613,7 +613,7 @@ export default function SettingsTab({
               <select
                 name="gemini_model"
                 defaultValue={settings.gemini_model || "gemini-3.5-flash"}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
               >
                 <option value="gemini-3.5-flash">
                   ⚡ Gemini 3.5 Flash (Super Cepat ~1 dtk, Paling Direkomendasikan & Stabil)
@@ -639,7 +639,7 @@ export default function SettingsTab({
         <div className="pt-2 flex justify-end">
           <button
             type="submit"
-            className="w-full sm:w-auto bg-[#6777ef] hover:bg-[#5868e4] text-white font-bold px-8 py-3 rounded-xl shadow-md shadow-indigo-200 transition-all text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+            className="w-full sm:w-auto bg-[#047857] hover:bg-[#065f46] text-white font-bold px-8 py-3 rounded-xl shadow-md shadow-emerald-200 transition-all text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>Simpan Seluruh Pengaturan BUMDes</span>

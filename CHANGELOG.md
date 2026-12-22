@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7.5
+- UI/UX mobile: lantai global teks minimum 12px di HP, tombol minimum 44px, input 16px (tidak zoom di iPhone).
+- Buku Kas & Jurnal dan Simpan Pinjam (anggota + pinjaman) di HP jadi kartu tanpa geser samping; tabel tetap untuk desktop/cetak.
+- Bottom nav HP: Beranda, Buku Kas, Simpan Pinjam, Laporan Unit, Menu; tombol hamburger kini berlabel "Menu".
+- Satu warna utama emerald (sesuai token resmi); indigo/ungu diganti emerald di seluruh aplikasi.
+
 ## v1.7.4
 - Laporan per Unit di HP jadi kartu per unit (tanpa geser samping); rincian transaksi tampil sebagai kartu rapi dengan subtotal, tabel desktop angka rata kanan.
 

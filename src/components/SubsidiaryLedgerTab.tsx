@@ -234,7 +234,7 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
       {/* HEADER SECTION */}
       <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-2">
             <Users className="w-3.5 h-3.5" />
             Buku Pembantu Pengawasan (Sub-Ledger Kepmendes 136)
           </div>
@@ -267,12 +267,12 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
             className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
             title="Muat Ulang Data"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-violet-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-emerald-600" : ""}`} />
           </button>
 
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 text-white font-semibold text-sm hover:bg-violet-700 shadow-md shadow-violet-100 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-100 transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Cetak Buku Pembantu</span>
@@ -349,7 +349,7 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
           <label className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center justify-between">
             <span>{getPickerLabel()}</span>
             {activePartyData && (
-              <span className="text-[11px] font-medium text-violet-600 bg-violet-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                 {activePartyData.entries?.length || 0} Riwayat Mutasi
               </span>
             )}
@@ -358,7 +358,7 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
             <select
               value={selectedParty}
               onChange={(e) => handleSelectParty(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all appearance-none pr-10"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all appearance-none pr-10"
             >
               {parties.length === 0 ? (
                 <option value="">(Belum ada data transaksi {selectedType.toLowerCase()})</option>
@@ -382,7 +382,7 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
           >
             {[new Date().getFullYear(), 2025, 2024].map((y) => (
               <option key={y} value={y}>
@@ -418,14 +418,14 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
             <p className="text-[11px] text-slate-400 mt-1">Akumulasi pengurangan / setoran</p>
           </div>
 
-          <div className="bg-gradient-to-tr from-violet-600 to-indigo-700 text-white p-5 rounded-2xl shadow-md">
-            <span className="text-xs font-bold text-violet-100 uppercase tracking-wider">
+          <div className="bg-gradient-to-tr from-emerald-600 to-emerald-700 text-white p-5 rounded-2xl shadow-md">
+            <span className="text-xs font-bold text-emerald-100 uppercase tracking-wider">
               {getMetricBalanceLabel()}
             </span>
             <div className="text-2xl font-black mt-1">
               {formatRupiah(activePartyData.balance || 0)}
             </div>
-            <p className="text-[11px] text-violet-100 mt-1">Posisi saldo per akhir {selectedYear}</p>
+            <p className="text-[11px] text-emerald-100 mt-1">Posisi saldo per akhir {selectedYear}</p>
           </div>
         </div>
       )}
@@ -456,7 +456,7 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
         {/* TABEL DATA KARTU PEMBANTU */}
         {loading ? (
           <div className="py-16 text-center text-slate-400">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-violet-500 mb-2" />
+            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-emerald-500 mb-2" />
             <p className="text-sm">Menghitung buku pembantu...</p>
           </div>
         ) : !activePartyData || activePartyData.entries?.length === 0 ? (
@@ -550,7 +550,7 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
                   <td className="py-2.5 px-3 border-r border-slate-300 text-right font-mono text-rose-800">
                     {formatRupiah(activePartyData.totalPay || 0)}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono font-black text-violet-900 bg-violet-50/50">
+                  <td className="py-2.5 px-3 text-right font-mono font-black text-emerald-900 bg-emerald-50/50">
                     {formatRupiah(activePartyData.balance || 0)}
                   </td>
                 </tr>

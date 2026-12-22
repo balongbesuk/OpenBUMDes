@@ -34,10 +34,10 @@ export default function KwitansiModal({
     entry.proofNumber?.startsWith("BM/")
 
   const isBKM = entry.proofType === "BKM"
-  const themeColor = isMemorial ? "text-indigo-600" : isBKM ? "text-sky-600" : "text-rose-600"
-  const borderColor = isMemorial ? "border-indigo-500" : isBKM ? "border-sky-500" : "border-rose-500"
-  const headerBg = isMemorial ? "bg-indigo-600 text-white" : isBKM ? "bg-sky-500 text-white" : "bg-rose-500 text-white"
-  const lightBg = isMemorial ? "bg-indigo-50/50" : isBKM ? "bg-sky-50/50" : "bg-rose-50/50"
+  const themeColor = isMemorial ? "text-emerald-600" : isBKM ? "text-sky-600" : "text-rose-600"
+  const borderColor = isMemorial ? "border-emerald-500" : isBKM ? "border-sky-500" : "border-rose-500"
+  const headerBg = isMemorial ? "bg-emerald-600 text-white" : isBKM ? "bg-sky-500 text-white" : "bg-rose-500 text-white"
+  const lightBg = isMemorial ? "bg-emerald-50/50" : isBKM ? "bg-sky-50/50" : "bg-rose-50/50"
 
   const totalDebit =
     entry.lines?.filter((l: any) => l.type === "DEBIT").reduce((s: number, l: any) => s + (l.amount || 0), 0) || 0
@@ -195,7 +195,7 @@ export default function KwitansiModal({
             <span
               className={`px-3 py-1 rounded-full text-xs font-bold font-mono ${
                 isMemorial
-                  ? "bg-indigo-100 text-indigo-700 border border-indigo-200"
+                  ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
                   : isBKM
                   ? "bg-sky-100 text-sky-700 border border-sky-200"
                   : "bg-rose-100 text-rose-700 border border-rose-200"
@@ -274,7 +274,7 @@ export default function KwitansiModal({
                 <div className="border-2 border-slate-800 rounded-xl px-3.5 py-2 bg-slate-50 shadow-xs inline-block text-right min-w-[210px]">
                   <div
                     className={`font-black text-xs sm:text-sm uppercase tracking-wider ${
-                      isMemorial ? "text-indigo-700" : isBKM ? "text-sky-700" : "text-rose-700"
+                      isMemorial ? "text-emerald-700" : isBKM ? "text-sky-700" : "text-rose-700"
                     }`}
                   >
                     {isMemorial
@@ -607,7 +607,7 @@ export default function KwitansiModal({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#6777ef] hover:bg-[#5868e4] text-white rounded-xl text-xs font-bold shadow-xs transition-all shrink-0 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#047857] hover:bg-[#065f46] text-white rounded-xl text-xs font-bold shadow-xs transition-all shrink-0 disabled:opacity-50"
               >
                 {uploading ? (
                   <>
@@ -649,7 +649,7 @@ export default function KwitansiModal({
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 >
-                  <Eye className="w-3.5 h-3.5 text-[#6777ef]" />
+                  <Eye className="w-3.5 h-3.5 text-[#047857]" />
                   <span>Lihat Asli</span>
                 </a>
               </div>

@@ -208,7 +208,7 @@ export function ManualTransactionModal({
               <select
                 value={form.proofType}
                 onChange={(e) => handleProofTypeChange(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
               >
                 <option value="BKK">BKK (Kas Keluar / Belanja / Beban)</option>
                 <option value="BKM">BKM (Kas Masuk / Penerimaan / Sewa)</option>
@@ -221,7 +221,7 @@ export function ManualTransactionModal({
                 required
                 value={form.date}
                 onChange={(e) => setForm((prev) => ({ ...prev, date: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857]"
               />
             </div>
           </div>
@@ -235,7 +235,7 @@ export function ManualTransactionModal({
               placeholder={form.proofType === "BKK" ? "Contoh: Belanja Speaker dan Kabel Listrik" : "Contoh: Pemasukan sewa lapak / gedung"}
               value={form.description}
               onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef]"
+              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857]"
             />
           </div>
 
@@ -250,13 +250,13 @@ export function ManualTransactionModal({
               placeholder={form.proofType === "BKK" ? "Contoh: Toko Elektronik / Teknisi" : "Contoh: Bpk Bambang / Penyewa Kios"}
               value={form.payeeOrPayer}
               onChange={(e) => setForm((prev) => ({ ...prev, payeeOrPayer: e.target.value }))}
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef]"
+              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857]"
             />
           </div>
 
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Unit Usaha</label>
-            <select value={form.unitName} onChange={(e) => setForm((prev) => ({ ...prev, unitName: e.target.value }))} className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]">
+            <select value={form.unitName} onChange={(e) => setForm((prev) => ({ ...prev, unitName: e.target.value }))} className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]">
               {units.map((u) => <option key={u} value={u}>{u}</option>)}
             </select>
           </div>
@@ -269,7 +269,7 @@ export function ManualTransactionModal({
                 <select
                   value={form.cashAccount}
                   onChange={(e) => setForm((prev) => ({ ...prev, cashAccount: e.target.value }))}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
                 >
                   {(coaList.filter((c) => c.code.startsWith("1.1.01")).length > 0
                     ? coaList.filter((c) => c.code.startsWith("1.1.01"))
@@ -297,7 +297,7 @@ export function ManualTransactionModal({
                 <select
                   value={form.contraAccount}
                   onChange={(e) => setForm((prev) => ({ ...prev, contraAccount: e.target.value }))}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
                 >
                   {filteredCoa.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -318,7 +318,7 @@ export function ManualTransactionModal({
                     placeholder="🔍 Cari cepat akun COA (mis: perbaikan, listrik, speaker, sewa)..."
                     value={coaSearch}
                     onChange={(e) => setCoaSearch(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#6777ef]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#047857]"
                   />
                 </div>
                 {/* Filter kategori tabs */}
@@ -371,8 +371,8 @@ export function ManualTransactionModal({
                     }
                     className={`text-[10.5px] px-2 py-0.5 rounded-md border transition cursor-pointer ${
                       form.contraAccount === item.code
-                        ? "bg-indigo-600 text-white border-indigo-600 font-semibold shadow-2xs"
-                        : "bg-white text-slate-700 border-slate-200 hover:border-indigo-400"
+                        ? "bg-emerald-600 text-white border-emerald-600 font-semibold shadow-2xs"
+                        : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400"
                     }`}
                   >
                     {item.label}
@@ -393,7 +393,7 @@ export function ManualTransactionModal({
                 placeholder="Contoh: 110000"
                 value={form.amount}
                 onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-sm focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-sm focus:outline-none focus:border-[#047857]"
               />
             </div>
             <div>
@@ -406,7 +406,7 @@ export function ManualTransactionModal({
               <select
                 value={form.cashFlowGroup}
                 onChange={(e) => setForm((prev) => ({ ...prev, cashFlowGroup: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
               >
                 <option value="OPERASI">Operasional Usaha (Rutin / Belanja / Servis)</option>
                 <option value="INVESTASI">Investasi (Pengadaan Aset Tetap / Meubelair)</option>
@@ -490,7 +490,7 @@ export function ManualTransactionModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-[#6777ef] text-white font-bold hover:bg-[#5868e4] shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#047857] text-white font-bold hover:bg-[#065f46] shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {loading ? "Menyimpan..." : "Simpan Transaksi"}

@@ -668,7 +668,7 @@ export default function StislaApp() {
   const renderReportYearFilter = (reportTitle?: string, printElementId?: string) => (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200/90 rounded-2xl p-3 sm:p-4 mb-2 shadow-xs">
       <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-[#6777ef] shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#047857] shrink-0">
           <CalendarCheck className="w-5 h-5" />
         </div>
         <div>
@@ -683,7 +683,7 @@ export default function StislaApp() {
                 setSelectedYear(yr)
                 loadData(yr)
               }}
-              className="bg-white border border-slate-300 hover:border-[#6777ef] text-xs font-bold text-slate-800 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#6777ef] shadow-xs cursor-pointer transition-colors"
+              className="bg-white border border-slate-300 hover:border-[#047857] text-xs font-bold text-slate-800 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#047857] shadow-xs cursor-pointer transition-colors"
             >
               {availableReportYears.map((yr) => (
                 <option key={yr} value={yr}>
@@ -715,16 +715,16 @@ export default function StislaApp() {
           type="button"
           onClick={() => loadData(selectedYear)}
           title="Muat ulang laporan"
-          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-[#6777ef] hover:border-[#6777ef] hover:bg-indigo-50/50 shadow-xs transition-all"
+          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-[#047857] hover:border-[#047857] hover:bg-emerald-50/50 shadow-xs transition-all"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#6777ef]" : ""}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#047857]" : ""}`} />
         </button>
 
         {printElementId && (
           <button
             type="button"
             onClick={() => handlePrintDocument(printElementId, reportTitle || "Laporan Keuangan")}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#6777ef] text-white text-xs font-bold hover:bg-[#5868e4] shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#047857] text-white text-xs font-bold hover:bg-[#065f46] shadow-xs transition-all cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak {reportTitle || "Laporan"}</span>
@@ -784,7 +784,7 @@ export default function StislaApp() {
                   className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1 shadow-xs shrink-0"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#6777ef] to-[#5161ce] flex items-center justify-center text-white font-black text-xl shadow-md shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#047857] to-[#065f46] flex items-center justify-center text-white font-black text-xl shadow-md shrink-0">
                   {settings.bumdes_name ? settings.bumdes_name.charAt(0).toUpperCase() : "P"}
                 </div>
               )}
@@ -816,7 +816,7 @@ export default function StislaApp() {
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0"
+              aria-label="Tutup menu" className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -833,7 +833,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("dashboard")}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${
                     activeTab === "dashboard"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
@@ -845,7 +845,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("eis")}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm text-left transition-all ${
                     activeTab === "eis"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
@@ -857,7 +857,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("cash-book")}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${
                     activeTab === "cash-book"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
@@ -869,7 +869,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("operasional")}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${
                     activeTab === "operasional"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
@@ -882,7 +882,7 @@ export default function StislaApp() {
                     onClick={() => handleNavClick("closing")}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${
                       activeTab === "closing"
-                        ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200"
+                        ? "bg-[#047857] text-white shadow-md shadow-emerald-200"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                   >
@@ -907,7 +907,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("laba-rugi")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                     activeTab === "laba-rugi"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -919,7 +919,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("neraca")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                     activeTab === "neraca"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -931,7 +931,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("lpe")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                     activeTab === "lpe"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -943,7 +943,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("lak")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                     activeTab === "lak"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -955,7 +955,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("calk")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                     activeTab === "calk"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -978,7 +978,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("general-ledger")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-left transition-all ${
                     activeTab === "general-ledger"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -990,7 +990,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("trial-balance")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-left transition-all ${
                     activeTab === "trial-balance"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -1002,7 +1002,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("sub-ledger")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-left transition-all ${
                     activeTab === "sub-ledger"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -1014,7 +1014,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("inventory")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-left transition-all ${
                     activeTab === "inventory"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -1026,7 +1026,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("fixed-assets")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-left transition-all ${
                     activeTab === "fixed-assets"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -1038,7 +1038,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("simpan-pinjam")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-left transition-all ${
                     activeTab === "simpan-pinjam"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -1057,7 +1057,7 @@ export default function StislaApp() {
                   onClick={() => handleNavClick("coa")}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                     activeTab === "coa"
-                      ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                      ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
@@ -1070,7 +1070,7 @@ export default function StislaApp() {
                     onClick={() => handleNavClick("settings")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                       activeTab === "settings"
-                        ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                        ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                     }`}
                   >
@@ -1084,7 +1084,7 @@ export default function StislaApp() {
                     onClick={() => handleNavClick("maintenance")}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
                       activeTab === "maintenance"
-                        ? "bg-[#6777ef] text-white shadow-md shadow-indigo-200 font-semibold"
+                        ? "bg-[#047857] text-white shadow-md shadow-emerald-200 font-semibold"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                     }`}
                   >
@@ -1130,10 +1130,13 @@ export default function StislaApp() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
+                className="lg:hidden min-h-[44px] px-2.5 flex items-center gap-1.5 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors font-semibold text-sm"
                 title="Buka Menu"
+                aria-label="Buka menu"
+                aria-expanded={sidebarOpen}
               >
                 <Menu className="w-5 h-5" />
+                <span>Menu</span>
               </button>
 
               <div className="flex items-center gap-2 overflow-hidden">
@@ -1158,7 +1161,7 @@ export default function StislaApp() {
 
               <button
                 onClick={() => setShowManualModal(true)}
-                className="flex items-center gap-1.5 bg-[#6777ef] hover:bg-[#5868e4] text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-all"
+                className="flex items-center gap-1.5 bg-[#047857] hover:bg-[#065f46] text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">Catat Transaksi</span>
@@ -1174,7 +1177,7 @@ export default function StislaApp() {
                   onClick={() => setShowUserDropdown(!showUserDropdown)}
                   className={`flex items-center gap-2.5 p-1 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all duration-200 group text-left ${
                     showUserDropdown
-                      ? "bg-indigo-50/90 border-indigo-200 shadow-xs ring-2 ring-indigo-100"
+                      ? "bg-emerald-50/90 border-emerald-200 shadow-xs ring-2 ring-emerald-100"
                       : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 shadow-xs"
                   }`}
                   aria-expanded={showUserDropdown}
@@ -1182,7 +1185,7 @@ export default function StislaApp() {
                 >
                   {/* Avatar with Gradient & Status Indicator */}
                   <div className="relative shrink-0">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shadow-xs">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-emerald-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shadow-xs">
                       {currentUser?.name?.charAt(0) || "U"}
                     </div>
                     <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
@@ -1190,14 +1193,14 @@ export default function StislaApp() {
 
                   {/* Name & Role */}
                   <div className="hidden sm:block leading-tight pr-1">
-                    <p className="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition-colors whitespace-nowrap">
+                    <p className="text-xs font-bold text-slate-800 group-hover:text-emerald-600 transition-colors whitespace-nowrap">
                       {currentUser?.name || "Pengguna BUMDes"}
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <span
                         className={`inline-block text-[9px] font-extrabold px-1.5 py-0.2 rounded uppercase tracking-wider ${
                           currentUser?.role === "ADMIN"
-                            ? "bg-purple-100 text-purple-700 border border-purple-200/60"
+                            ? "bg-emerald-100 text-emerald-700 border border-emerald-200/60"
                             : "bg-blue-100 text-blue-700 border border-blue-200/60"
                         }`}
                       >
@@ -1208,7 +1211,7 @@ export default function StislaApp() {
 
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform duration-200 hidden sm:block ${
-                      showUserDropdown ? "rotate-180 text-indigo-600" : ""
+                      showUserDropdown ? "rotate-180 text-emerald-600" : ""
                     }`}
                   />
                 </button>
@@ -1217,9 +1220,9 @@ export default function StislaApp() {
                 {showUserDropdown && (
                   <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                     {/* Header Profil Lengkap */}
-                    <div className="p-3 bg-gradient-to-br from-slate-50 to-indigo-50/50 rounded-xl border border-slate-100 mb-1.5">
+                    <div className="p-3 bg-gradient-to-br from-slate-50 to-emerald-50/50 rounded-xl border border-slate-100 mb-1.5">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white font-black text-base flex items-center justify-center shadow-md shrink-0 ring-2 ring-white">
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-emerald-600 text-white font-black text-base flex items-center justify-center shadow-md shrink-0 ring-2 ring-white">
                           {currentUser?.name?.charAt(0) || "U"}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1254,7 +1257,7 @@ export default function StislaApp() {
                               setActiveTab("settings")
                               setShowUserDropdown(false)
                             }}
-                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-indigo-50/60 font-semibold transition-colors text-left"
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/60 font-semibold transition-colors text-left"
                           >
                             <Sliders className="w-4 h-4 text-slate-400" />
                             <span>Pengaturan Instansi & AI</span>
@@ -1265,7 +1268,7 @@ export default function StislaApp() {
                               setActiveTab("maintenance")
                               setShowUserDropdown(false)
                             }}
-                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-indigo-50/60 font-semibold transition-colors text-left"
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/60 font-semibold transition-colors text-left"
                           >
                             <Users className="w-4 h-4 text-slate-400" />
                             <span>Kelola Akun & Database</span>
@@ -1278,7 +1281,7 @@ export default function StislaApp() {
                           setActiveTab("cash-book")
                           setShowUserDropdown(false)
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-indigo-50/60 font-semibold transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/60 font-semibold transition-colors text-left"
                       >
                         <BookOpen className="w-4 h-4 text-slate-400" />
                         <span>Buku Kas & Jurnal</span>
@@ -1308,14 +1311,14 @@ export default function StislaApp() {
             </div>
           </header>
 
-          <main className="p-4 sm:p-6 flex-1 min-w-0 overflow-y-auto">
+          <main className="p-4 sm:p-6 pb-24 lg:pb-6 flex-1 min-w-0 overflow-y-auto">
             {/* TAB: DASHBOARD */}
             {activeTab === "dashboard" && (
               <div className="space-y-6">
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs overflow-hidden relative">
                   <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
                     <div className="space-y-2">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-[#6777ef] border border-indigo-100">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#047857] border border-emerald-100">
                         <Sparkles className="w-3.5 h-3.5" />
                         Analisis Otomatis Akuntansi Kepmendes 136
                       </div>
@@ -1333,7 +1336,7 @@ export default function StislaApp() {
                       title="Klik untuk membuka rincian 8 Indikator EIS"
                     >
                       <div className="text-center">
-                        <div className="text-2xl sm:text-3xl font-black text-[#6777ef]">
+                        <div className="text-2xl sm:text-3xl font-black text-[#047857]">
                           {hasFinancialData ? healthScore : "-"}
                         </div>
                         <div className="text-[10px] uppercase font-bold text-slate-400">
@@ -1347,7 +1350,7 @@ export default function StislaApp() {
                         </div>
                         <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 font-medium flex items-center gap-1">
                           <span>{healthBadge.subtext}</span>
-                          <span className="text-indigo-600 font-bold group-hover:translate-x-0.5 transition-transform">➔</span>
+                          <span className="text-emerald-600 font-bold group-hover:translate-x-0.5 transition-transform">➔</span>
                         </p>
                       </div>
                     </div>
@@ -1425,7 +1428,7 @@ export default function StislaApp() {
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                             totalEkuitas > 0
-                              ? "text-indigo-600 bg-indigo-50 border-indigo-200"
+                              ? "text-emerald-600 bg-emerald-50 border-emerald-200"
                               : "text-slate-500 bg-slate-100 border-slate-200"
                           }`}
                         >
@@ -1439,12 +1442,12 @@ export default function StislaApp() {
                     </div>
                   </div>
 
-                  <div className="mt-6 bg-gradient-to-r from-indigo-50/70 via-blue-50/50 to-slate-50 p-3.5 sm:p-4 rounded-xl border border-indigo-100 flex items-start gap-3">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#6777ef] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                  <div className="mt-6 bg-gradient-to-r from-emerald-50/70 via-blue-50/50 to-slate-50 p-3.5 sm:p-4 rounded-xl border border-emerald-100 flex items-start gap-3">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#047857] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                       <Sparkles className="w-4 h-4" />
                     </div>
                     <div className="text-xs text-slate-700 leading-relaxed">
-                      <span className="font-bold text-indigo-950">Catatan Diagnosa untuk Kepala Desa & Direktur:</span>{" "}
+                      <span className="font-bold text-emerald-950">Catatan Diagnosa untuk Kepala Desa & Direktur:</span>{" "}
                       {!hasFinancialData ? (
                         <span>
                           Database saat ini masih kosong (belum ada transaksi atau saldo awal yang tercatat). Silakan lakukan pencatatan Saldo Awal tahun melalui menu <strong>Tutup & Buka Buku</strong> atau catat transaksi pertama melalui tombol <strong>&ldquo;+ Catat Transaksi&rdquo;</strong> di atas.
@@ -1473,7 +1476,7 @@ export default function StislaApp() {
                         <CheckCircle2 className="w-3 h-3" /> {totalKas > 0 ? "Siap Digunakan" : "Saldo Nihil"}
                       </div>
                     </div>
-                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#6777ef] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#047857] flex items-center justify-center shrink-0">
                       <Wallet className="w-5 h-5" />
                     </div>
                   </div>
@@ -1519,7 +1522,7 @@ export default function StislaApp() {
                       <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Laba Bersih (SHU)</div>
                       <div
                         className={`text-lg sm:text-xl font-black ${
-                          labaBersih > 0 ? "text-indigo-600" : labaBersih < 0 ? "text-rose-600" : "text-slate-800"
+                          labaBersih > 0 ? "text-emerald-600" : labaBersih < 0 ? "text-rose-600" : "text-slate-800"
                         } mt-1`}
                       >
                         {formatRupiah(labaBersih)}
@@ -1527,7 +1530,7 @@ export default function StislaApp() {
                       <div
                         className={`text-[11px] ${
                           labaBersih > 0
-                            ? "text-indigo-600 font-semibold"
+                            ? "text-emerald-600 font-semibold"
                             : labaBersih < 0
                             ? "text-rose-600 font-semibold"
                             : "text-slate-400 font-medium"
@@ -1536,7 +1539,7 @@ export default function StislaApp() {
                         {labaBersih > 0 ? "Surplus Positif" : labaBersih < 0 ? "Defisit" : "Nihil"}
                       </div>
                     </div>
-                    <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                       <DollarSign className="w-5 h-5" />
                     </div>
                   </div>
@@ -1546,12 +1549,12 @@ export default function StislaApp() {
                   <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs">
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                       <h3 className="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
-                        <Scale className="w-4 h-4 text-[#6777ef]" />
+                        <Scale className="w-4 h-4 text-[#047857]" />
                         Struktur Modal & Posisi Keuangan
                       </h3>
                       <button
                         onClick={() => handleNavClick("neraca")}
-                        className="text-xs text-[#6777ef] font-semibold hover:underline"
+                        className="text-xs text-[#047857] font-semibold hover:underline"
                       >
                         Lihat Neraca &rarr;
                       </button>
@@ -1568,7 +1571,7 @@ export default function StislaApp() {
                       </div>
                       <div className="flex items-center justify-between text-xs py-2 border-b border-slate-50 bg-slate-50 px-2 rounded">
                         <span className="font-bold text-slate-800">Total Aset BUMDes</span>
-                        <span className="font-extrabold text-[#6777ef]">{formatRupiah(totalAset)}</span>
+                        <span className="font-extrabold text-[#047857]">{formatRupiah(totalAset)}</span>
                       </div>
                       <div className="flex items-center justify-between text-xs py-2 border-b border-slate-50">
                         <span className="text-slate-600 font-medium">Kewajiban / Utang Usaha</span>
@@ -1588,12 +1591,12 @@ export default function StislaApp() {
                   <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs">
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                       <h3 className="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-[#6777ef]" />
+                        <BookOpen className="w-4 h-4 text-[#047857]" />
                         Transaksi Kas Terakhir
                       </h3>
                       <button
                         onClick={() => handleNavClick("cash-book")}
-                        className="text-xs text-[#6777ef] font-semibold hover:underline"
+                        className="text-xs text-[#047857] font-semibold hover:underline"
                       >
                         Ke Buku Kas &rarr;
                       </button>
@@ -1628,7 +1631,7 @@ export default function StislaApp() {
                             </div>
                             <button
                               onClick={() => setSelectedKwitansi(tx)}
-                              className="p-1.5 rounded bg-slate-100 hover:bg-[#6777ef] hover:text-white text-slate-600 transition-colors shrink-0"
+                              className="p-1.5 rounded bg-slate-100 hover:bg-[#047857] hover:text-white text-slate-600 transition-colors shrink-0"
                               title="Cetak Kwitansi"
                             >
                               <Printer className="w-3.5 h-3.5" />
@@ -1650,7 +1653,7 @@ export default function StislaApp() {
             {activeTab === "cash-book" && (
               <div className="space-y-6">
                 {/* BANNER CATAT TRANSAKSI OTOMATIS (HYBRID: GEMINI AI ATAU OFFLINE RULES) */}
-                <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-[#6777ef] rounded-2xl p-4 sm:p-6 text-white shadow-md">
+                <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-[#047857] rounded-2xl p-4 sm:p-6 text-white shadow-md">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
                       {isAiConfigured ? (
@@ -1728,15 +1731,15 @@ export default function StislaApp() {
                     >
                       {aiLoading ? (
                         <>
-                          <RefreshCw className="w-4 h-4 animate-spin text-[#6777ef]" />
+                          <RefreshCw className="w-4 h-4 animate-spin text-[#047857]" />
                           <span>Menganalisis...</span>
                         </>
                       ) : (
                         <>
                           {isAiConfigured ? (
-                            <Sparkles className="w-4 h-4 text-[#6777ef]" />
+                            <Sparkles className="w-4 h-4 text-[#047857]" />
                           ) : (
-                            <Zap className="w-4 h-4 text-[#6777ef]" />
+                            <Zap className="w-4 h-4 text-[#047857]" />
                           )}
                           <span>{isAiConfigured ? "Proses AI" : "Proses Otomatis"}</span>
                         </>
@@ -1835,7 +1838,7 @@ export default function StislaApp() {
                             value={aiResult.description || ""}
                             onChange={(e) => setAiResult({ ...aiResult, description: e.target.value })}
                             placeholder="Contoh: Pembelian BBM Pertalite untuk operasional"
-                            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#6777ef] focus:bg-white shadow-xs transition-colors"
+                            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] focus:bg-white shadow-xs transition-colors"
                           />
                         </div>
 
@@ -1849,7 +1852,7 @@ export default function StislaApp() {
                             value={aiResult.payeeOrPayer || ""}
                             onChange={(e) => setAiResult({ ...aiResult, payeeOrPayer: e.target.value })}
                             placeholder="Contoh: SPBU Ahmad Yani"
-                            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#6777ef] focus:bg-white shadow-xs transition-colors"
+                            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] focus:bg-white shadow-xs transition-colors"
                           />
                         </div>
 
@@ -1891,14 +1894,14 @@ export default function StislaApp() {
                                     setAiResult({ ...aiResult, unitName: e.target.value })
                                   }
                                 }}
-                                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#6777ef] focus:bg-white shadow-xs transition-colors cursor-pointer"
+                                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] focus:bg-white shadow-xs transition-colors cursor-pointer"
                               >
                                 {dynamicUnits.map((u) => (
                                   <option key={u} value={u}>
                                     {u}
                                   </option>
                                 ))}
-                                <option value="__NEW__" className="font-bold text-indigo-600">
+                                <option value="__NEW__" className="font-bold text-emerald-600">
                                   + Tambah Unit Usaha Baru...
                                 </option>
                               </select>
@@ -1915,7 +1918,7 @@ export default function StislaApp() {
                             type="date"
                             value={aiResult.date || getLocalDateString()}
                             onChange={(e) => setAiResult({ ...aiResult, date: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#6777ef] focus:bg-white shadow-xs transition-colors"
+                            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] focus:bg-white shadow-xs transition-colors"
                           />
                         </div>
                       </div>
@@ -1964,7 +1967,7 @@ export default function StislaApp() {
                             {cashLineIdx !== -1 && cashLineIdx !== undefined && (
                               <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <div className="flex items-center gap-1.5 text-slate-600 font-bold text-[11px]">
-                                  <Wallet className="w-3.5 h-3.5 text-indigo-600" />
+                                  <Wallet className="w-3.5 h-3.5 text-emerald-600" />
                                   <span>Sumber Kas / Rekening:</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -1981,13 +1984,13 @@ export default function StislaApp() {
                                         }}
                                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer ${
                                           isSelected
-                                            ? "bg-indigo-600 text-white shadow-xs"
+                                            ? "bg-emerald-600 text-white shadow-xs"
                                             : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                         }`}
                                       >
                                         {isSelected && <CheckCircle2 className="w-3 h-3 text-white" />}
                                         <span>{opt.label}</span>
-                                        <span className={`text-[9px] font-mono ${isSelected ? "text-indigo-200" : "text-slate-400"}`}>
+                                        <span className={`text-[9px] font-mono ${isSelected ? "text-emerald-200" : "text-slate-400"}`}>
                                           ({opt.code})
                                         </span>
                                       </button>
@@ -2104,7 +2107,7 @@ export default function StislaApp() {
                                           updated[idx] = { ...updated[idx], accountCode: newCode }
                                           setAiResult({ ...aiResult, lines: updated })
                                         }}
-                                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#6777ef] focus:bg-white cursor-pointer"
+                                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] focus:bg-white cursor-pointer"
                                       >
                                         {coaList.length > 0 ? (
                                           coaList.map((acc: any) => {
@@ -2161,7 +2164,7 @@ export default function StislaApp() {
                                             updated[idx] = { ...updated[idx], amount: val }
                                             setAiResult({ ...aiResult, lines: updated })
                                           }}
-                                          className={`w-28 sm:w-32 text-right font-mono font-bold text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-[#6777ef] focus:bg-white ${
+                                          className={`w-28 sm:w-32 text-right font-mono font-bold text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-[#047857] focus:bg-white ${
                                             isCredit ? "text-rose-600" : "text-emerald-700"
                                           }`}
                                         />
@@ -2202,7 +2205,7 @@ export default function StislaApp() {
                                   ]
                                   setAiResult({ ...aiResult, lines: updated })
                                 }}
-                                className="text-xs font-semibold text-[#6777ef] hover:text-[#5868e4] flex items-center gap-1 w-fit"
+                                className="text-xs font-semibold text-[#047857] hover:text-[#065f46] flex items-center gap-1 w-fit"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Tambah Baris Jurnal</span>
@@ -2239,7 +2242,7 @@ export default function StislaApp() {
                         </button>
                         <button
                           onClick={handleSaveAiTransaction}
-                          className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#6777ef] text-white hover:bg-[#5868e4] shadow"
+                          className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#047857] text-white hover:bg-[#065f46] shadow"
                         >
                           Simpan ke Kas
                         </button>
@@ -2374,12 +2377,12 @@ export default function StislaApp() {
 
                         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-[#6777ef] uppercase tracking-wider block">
+                            <span className="text-[11px] font-bold text-[#047857] uppercase tracking-wider block">
                               Keseimbangan
                             </span>
-                            <Scale className="w-4 h-4 text-[#6777ef]" />
+                            <Scale className="w-4 h-4 text-[#047857]" />
                           </div>
-                          <div className="text-lg sm:text-xl font-black text-[#6777ef] mt-1 font-mono">
+                          <div className="text-lg sm:text-xl font-black text-[#047857] mt-1 font-mono">
                             {isBalanced ? "100% Klir" : "Ada Selisih"}
                           </div>
                           <p className="text-[10px] text-emerald-600 font-semibold mt-0.5">
@@ -2425,7 +2428,7 @@ export default function StislaApp() {
                               >
                                 {signedCount}/{totalFilteredCount} Bukti Fisik Ber-TTD
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 TA {selectedYear}
                               </span>
                             </div>
@@ -2451,7 +2454,7 @@ export default function StislaApp() {
 
                             <button
                               onClick={() => setShowManualModal(true)}
-                              className="bg-[#6777ef] hover:bg-[#5868e4] text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                              className="bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Catat Manual</span>
@@ -2473,7 +2476,7 @@ export default function StislaApp() {
                                 setCashBookPage(1)
                               }}
                               placeholder="Cari No. Bukti, Uraian, Rekanan, Akun..."
-                              className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#6777ef] transition-colors"
+                              className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#047857] transition-colors"
                             />
                             {cashBookSearch && (
                               <button
@@ -2496,7 +2499,7 @@ export default function StislaApp() {
                                 setSelectedMonth(e.target.value)
                                 setCashBookPage(1)
                               }}
-                              className="bg-white border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#6777ef] transition-colors"
+                              className="bg-white border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#047857] transition-colors"
                             >
                               <option value="all">Semua Bulan</option>
                               <option value="1">Januari</option>
@@ -2520,7 +2523,7 @@ export default function StislaApp() {
                                 setProofTypeFilter(e.target.value)
                                 setCashBookPage(1)
                               }}
-                              className="bg-white border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#6777ef] transition-colors"
+                              className="bg-white border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#047857] transition-colors"
                             >
                               <option value="all">Semua Bukti</option>
                               <option value="BKM">BKM (Kas Masuk)</option>
@@ -2535,7 +2538,7 @@ export default function StislaApp() {
                                 setAttachmentFilter(e.target.value)
                                 setCashBookPage(1)
                               }}
-                              className="bg-white border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#6777ef] transition-colors"
+                              className="bg-white border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#047857] transition-colors"
                             >
                               <option value="all">Semua Status Bukti</option>
                               <option value="signed">✓ Sudah TTD</option>
@@ -2551,7 +2554,7 @@ export default function StislaApp() {
                                   setCashBookPerPage(parseInt(e.target.value, 10))
                                   setCashBookPage(1)
                                 }}
-                                className="bg-white border border-slate-200 text-xs rounded-xl px-2 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#6777ef] transition-colors"
+                                className="bg-white border border-slate-200 text-xs rounded-xl px-2 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#047857] transition-colors"
                               >
                                 <option value={15}>15</option>
                                 <option value={25}>25</option>
@@ -2564,11 +2567,41 @@ export default function StislaApp() {
                         </div>
 
                         {/* TABEL FORMAL GRID: BUKU KAS & JURNAL */}
-                        <div className="sm:hidden px-3 py-1.5 bg-slate-50 border-b border-slate-200 text-[10.5px] text-slate-500 font-medium flex items-center justify-between">
-                          <span>Geser tabel untuk melihat rincian</span>
-                          <span className="text-[#6777ef] font-bold">➔</span>
+                        {/* KARTU HP: BUKU KAS */}
+                        <div className="md:hidden print:hidden divide-y divide-slate-100">
+                          {paginatedEntries.length === 0 ? (
+                            <div className="py-10 px-4 text-center text-slate-500 text-sm">Tidak ada transaksi yang cocok</div>
+                          ) : paginatedEntries.map((entry: any) => (
+                            <article key={entry.id} className="p-4 space-y-2">
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-mono font-bold text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1">{entry.proofNumber}</span>
+                                <span className="text-xs text-slate-500">{new Date(entry.date).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                              </div>
+                              <p className="font-bold text-slate-800 text-sm break-words">{entry.description}</p>
+                              <div className="text-xs text-slate-500"><InlinePartyEditor entry={entry} onSave={handleSaveParty} /></div>
+                              <ul className="space-y-1.5">
+                                {entry.lines.map((line: any) => (
+                                  <li key={line.id} className={`flex items-baseline justify-between gap-2 text-sm ${line.type === "CREDIT" ? "pl-4" : ""}`}>
+                                    <span className="min-w-0 break-words"><span className="font-mono text-xs bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 mr-1.5">{line.accountCode}</span>{getAccountName(line.accountCode) || line.accountCode}</span>
+                                    <span className={`font-mono font-bold tabular-nums whitespace-nowrap ${line.type === "DEBIT" ? "text-emerald-700" : "text-rose-700"}`}>{line.type === "DEBIT" ? "" : "−"}{formatRupiah(line.amount)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                <button onClick={() => setSelectedKwitansi(entry)} className="min-h-[44px] px-3 rounded-lg bg-slate-800 text-white text-sm font-bold">Cetak</button>
+                                <button onClick={() => setSelectedKwitansi(entry)} className={`min-h-[44px] px-3 rounded-lg border text-sm font-bold ${entry.attachmentUrl ? "bg-emerald-50 text-emerald-700 border-emerald-300" : "bg-amber-50 text-amber-700 border-amber-300"}`}>{entry.attachmentUrl ? "Sudah TTD" : "Belum TTD"}</button>
+                                {currentUser?.role === "ADMIN" && (
+                                  <button onClick={() => { setDeleteError(null); setDeletingTransaction(entry) }} className="min-h-[44px] px-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-sm font-bold">Hapus</button>
+                                )}
+                              </div>
+                            </article>
+                          ))}
+                          <div className="p-4 bg-slate-50 text-sm font-bold flex justify-between gap-2">
+                            <span>Total mutasi</span>
+                            <span className="font-mono tabular-nums text-right">D {formatRupiah(totalDebit)}<br />K {formatRupiah(totalCredit)}</span>
+                          </div>
                         </div>
-                        <div className="overflow-x-auto">
+                        <div className="hidden md:block print:block overflow-x-auto">
                           <table className="w-full text-xs text-left border-collapse border border-slate-300">
                             <thead>
                               <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-300">
@@ -2617,7 +2650,7 @@ export default function StislaApp() {
                                                       entry.proofType === "SA" ||
                                                       entry.proofNumber?.startsWith("SA/") ||
                                                       entry.proofNumber?.startsWith("BM/")
-                                                    ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                                     : "bg-rose-50 text-rose-700 border border-rose-200"
                                                 }`}
                                               >
@@ -2697,7 +2730,7 @@ export default function StislaApp() {
                                             <div className="flex flex-col items-center gap-1.5">
                                               <button
                                                 onClick={() => setSelectedKwitansi(entry)}
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-white hover:bg-[#6777ef] text-[11px] font-bold shadow-xs transition-all cursor-pointer"
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-white hover:bg-[#047857] text-[11px] font-bold shadow-xs transition-all cursor-pointer"
                                                 title="Buka Cetak Kwitansi & Upload Bukti"
                                               >
                                                 <Printer className="w-3 h-3" />
@@ -2833,7 +2866,7 @@ export default function StislaApp() {
                                       onClick={() => setCashBookPage(pageNum)}
                                       className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                         currentPage === pageNum
-                                          ? "bg-[#6777ef] text-white shadow-xs"
+                                          ? "bg-[#047857] text-white shadow-xs"
                                           : "border border-slate-200 text-slate-700 hover:bg-slate-50"
                                       }`}
                                     >
@@ -2892,7 +2925,7 @@ export default function StislaApp() {
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Laba Bersih (SHU)</span>
-                    <div className="text-lg sm:text-xl font-black text-[#6777ef] mt-1 font-mono">
+                    <div className="text-lg sm:text-xl font-black text-[#047857] mt-1 font-mono">
                       {formatRupiah(reports.labaRugi.netProfit)}
                     </div>
                     <p className="text-[10px] text-slate-400 mt-0.5">Surplus hasil usaha bersih</p>
@@ -2949,7 +2982,7 @@ export default function StislaApp() {
                       <tbody className="divide-y divide-slate-200">
                         {/* SECTION I: PENDAPATAN */}
                         <tr className="bg-slate-50/80 font-bold text-slate-800">
-                          <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#6777ef]">
+                          <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#047857]">
                             I. PENDAPATAN USAHA (REVENUE)
                           </td>
                         </tr>
@@ -3030,11 +3063,11 @@ export default function StislaApp() {
                         </tr>
 
                         {/* GRAND TOTAL ROW: LABA BERSIH (SHU) */}
-                        <tr className="bg-indigo-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
-                          <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#6777ef]">
+                        <tr className="bg-emerald-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
+                          <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#047857]">
                             SISA HASIL USAHA (SHU) / LABA BERSIH TAHUN BERJALAN (A - B)
                           </td>
-                          <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#6777ef]">
+                          <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#047857]">
                             {formatRupiah(reports.labaRugi.netProfit)}
                           </td>
                         </tr>
@@ -3056,7 +3089,7 @@ export default function StislaApp() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 no-print">
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Aset (Aktiva)</span>
-                    <div className="text-lg sm:text-xl font-black text-[#6777ef] mt-1 font-mono">
+                    <div className="text-lg sm:text-xl font-black text-[#047857] mt-1 font-mono">
                       {formatRupiah(reports.neraca.totalAssets)}
                     </div>
                     <p className="text-[10px] text-slate-400 mt-0.5">Aset lancar & aset tetap bersih</p>
@@ -3102,7 +3135,7 @@ export default function StislaApp() {
                       <table className="w-full text-xs text-left border-collapse border border-slate-300">
                         <thead>
                           <tr className="bg-slate-100 text-slate-800 font-extrabold border-b border-slate-300">
-                            <th colSpan={2} className="py-2.5 px-3 border-r border-slate-300 text-xs uppercase tracking-wider text-[#6777ef]">
+                            <th colSpan={2} className="py-2.5 px-3 border-r border-slate-300 text-xs uppercase tracking-wider text-[#047857]">
                               ASET (AKTIVA)
                             </th>
                             <th className="py-2.5 px-3 text-right w-36">Nilai (Rp)</th>
@@ -3180,11 +3213,11 @@ export default function StislaApp() {
                           </tr>
 
                           {/* TOTAL AKTIVA */}
-                          <tr className="bg-indigo-50 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
-                            <td colSpan={2} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-3 text-xs sm:text-sm text-[#6777ef]">
+                          <tr className="bg-emerald-50 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
+                            <td colSpan={2} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-3 text-xs sm:text-sm text-[#047857]">
                               TOTAL ASET (AKTIVA)
                             </td>
-                            <td className="py-3 px-3 text-right font-mono text-xs sm:text-sm font-black text-[#6777ef]">
+                            <td className="py-3 px-3 text-right font-mono text-xs sm:text-sm font-black text-[#047857]">
                               {formatRupiah(reports.neraca.totalAssets)}
                             </td>
                           </tr>
@@ -3293,7 +3326,7 @@ export default function StislaApp() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 no-print">
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Penyertaan Desa (APBDes)</span>
-                    <div className="text-lg sm:text-xl font-black text-[#6777ef] mt-1 font-mono">
+                    <div className="text-lg sm:text-xl font-black text-[#047857] mt-1 font-mono">
                       {formatRupiah(reports.lpe.modalAwalDesa)}
                     </div>
                     <p className="text-[10px] text-slate-400 mt-0.5">Modal awal pemerintah desa</p>
@@ -3340,7 +3373,7 @@ export default function StislaApp() {
                           <td className="py-2 px-3 border-r border-slate-200 text-center font-mono text-slate-500">1</td>
                           <td className="py-2 px-3 border-r border-slate-200 text-slate-800 font-medium">Penyertaan Modal Desa Awal (APBDes)</td>
                           <td className="py-2 px-3 border-r border-slate-200 text-center">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Modal Disetor</span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Modal Disetor</span>
                           </td>
                           <td className="py-2 px-3 text-right font-mono font-bold text-slate-800">{formatRupiah(reports.lpe.modalAwalDesa)}</td>
                         </tr>
@@ -3389,7 +3422,7 @@ export default function StislaApp() {
                           <td className="py-2 px-3 border-r border-slate-200 text-center font-mono text-slate-500">6</td>
                           <td className="py-2 px-3 border-r border-slate-200 text-slate-800 font-medium">Sisa Hasil Usaha / Laba Bersih Tahun Berjalan</td>
                           <td className="py-2 px-3 border-r border-slate-200 text-center">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">SHU Berjalan</span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">SHU Berjalan</span>
                           </td>
                           <td className="py-2 px-3 text-right font-mono font-bold text-emerald-600">+{formatRupiah(reports.lpe.labaPeriodeBerjalan)}</td>
                         </tr>
@@ -3403,11 +3436,11 @@ export default function StislaApp() {
                         </tr>
 
                         {/* GRAND TOTAL: EKUITAS AKHIR */}
-                        <tr className="bg-indigo-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
-                          <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#6777ef]">
+                        <tr className="bg-emerald-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
+                          <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#047857]">
                             TOTAL EKUITAS AKHIR BUMDES PER 31 DESEMBER (I + II)
                           </td>
-                          <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#6777ef]">
+                          <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#047857]">
                             {formatRupiah(reports.lpe.ekuitasAkhir)}
                           </td>
                         </tr>
@@ -3474,7 +3507,7 @@ export default function StislaApp() {
                       <tbody className="divide-y divide-slate-200">
                         {/* I. AKTIVITAS OPERASIONAL */}
                         <tr className="bg-slate-50/80 font-bold text-slate-800">
-                          <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#6777ef]">
+                          <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#047857]">
                             I. ARUS KAS DARI AKTIVITAS OPERASIONAL
                           </td>
                         </tr>
@@ -3513,7 +3546,7 @@ export default function StislaApp() {
 
                         {/* II. AKTIVITAS INVESTASI */}
                         <tr className="bg-slate-50/80 font-bold text-slate-800">
-                          <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-indigo-700">
+                          <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-emerald-700">
                             II. ARUS KAS DARI AKTIVITAS INVESTASI
                           </td>
                         </tr>
@@ -3737,7 +3770,7 @@ export default function StislaApp() {
                         </div>
                         <div className="flex justify-between py-1.5 font-bold text-slate-900">
                           <span>Sisa Hasil Usaha / Laba Bersih Tahun Berjalan (SHU)</span>
-                          <span className="font-mono text-[#6777ef] text-sm">{formatRupiah(reports.labaRugi.netProfit)}</span>
+                          <span className="font-mono text-[#047857] text-sm">{formatRupiah(reports.labaRugi.netProfit)}</span>
                         </div>
                       </div>
                     </div>
@@ -3818,7 +3851,7 @@ export default function StislaApp() {
                       }}
                       className={`p-3.5 rounded-2xl border text-left transition-all ${
                         coaCategoryFilter === "all"
-                          ? "bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-indigo-500/20"
+                          ? "bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-emerald-500/20"
                           : "bg-white text-slate-800 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
@@ -3866,7 +3899,7 @@ export default function StislaApp() {
                       }}
                       className={`p-3.5 rounded-2xl border text-left transition-all ${
                         coaCategoryFilter === "3"
-                          ? "bg-purple-600 text-white border-purple-600 shadow-md ring-2 ring-purple-500/20"
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-500/20"
                           : "bg-white text-slate-800 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
@@ -3898,7 +3931,7 @@ export default function StislaApp() {
                       <div>
                         <h3 className="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
                           Bagan Akun Standar (COA Dinamis)
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-[#6777ef] border border-indigo-200">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200">
                             {filteredCoa.length} Akun
                           </span>
                         </h3>
@@ -3923,7 +3956,7 @@ export default function StislaApp() {
                         <button
                           type="button"
                           onClick={() => setShowCoaModal(true)}
-                          className="bg-[#6777ef] hover:bg-[#5868e4] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer transition-all"
+                          className="bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer transition-all"
                         >
                           <Plus className="w-4 h-4" />
                           <span>Tambah Akun Baru (Dinamis)</span>
@@ -3944,7 +3977,7 @@ export default function StislaApp() {
                             setCoaPage(1)
                           }}
                           placeholder="Cari kode atau nama akun (contoh: 1.1.01 atau Bank)..."
-                          className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6777ef]/20 focus:border-[#6777ef] transition-all bg-slate-50/50"
+                          className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#047857]/20 focus:border-[#047857] transition-all bg-slate-50/50"
                         />
                         {coaSearch && (
                           <button
@@ -3970,7 +4003,7 @@ export default function StislaApp() {
                               setCoaCategoryFilter(e.target.value)
                               setCoaPage(1)
                             }}
-                            className="bg-slate-50 border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#6777ef]"
+                            className="bg-slate-50 border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#047857]"
                           >
                             <option value="all">Semua Golongan Akun ({coaList.length})</option>
                             <option value="1">1. Aset (Aktiva) ({assetCount})</option>
@@ -3988,7 +4021,7 @@ export default function StislaApp() {
                             setCoaPerPage(parseInt(e.target.value, 10))
                             setCoaPage(1)
                           }}
-                          className="bg-slate-50 border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#6777ef]"
+                          className="bg-slate-50 border border-slate-200 text-xs rounded-xl px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:border-[#047857]"
                           title="Jumlah baris per halaman"
                         >
                           <option value="15">15 / hal</option>
@@ -4033,11 +4066,11 @@ export default function StislaApp() {
                               const isExp = ["5.", "6.", "7."].some((p) => code.startsWith(p))
 
                               return (
-                                <tr key={acc.code} className="hover:bg-indigo-50/40 transition-colors">
+                                <tr key={acc.code} className="hover:bg-emerald-50/40 transition-colors">
                                   <td className="py-2.5 px-3 border-r border-slate-200 text-center font-mono text-slate-400">
                                     {rowNumber}
                                   </td>
-                                  <td className="py-2.5 px-4 border-r border-slate-200 font-mono font-bold text-[#6777ef] whitespace-nowrap">
+                                  <td className="py-2.5 px-4 border-r border-slate-200 font-mono font-bold text-[#047857] whitespace-nowrap">
                                     {acc.code}
                                   </td>
                                   <td className="py-2.5 px-3 border-r border-slate-200 text-center whitespace-nowrap">
@@ -4050,7 +4083,7 @@ export default function StislaApp() {
                                         Standar
                                       </span>
                                     ) : (
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 inline-block" title="Akun kustom tambahan pengguna">
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-block" title="Akun kustom tambahan pengguna">
                                         Kustom
                                       </span>
                                     )}
@@ -4072,7 +4105,7 @@ export default function StislaApp() {
                                           : isLiab
                                           ? "bg-amber-50 text-amber-700 border-amber-200"
                                           : isEquity
-                                          ? "bg-purple-50 text-purple-700 border-purple-200"
+                                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                           : isRev
                                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                           : "bg-rose-50 text-rose-700 border-rose-200"
@@ -4164,7 +4197,7 @@ export default function StislaApp() {
                                 onClick={() => setCoaPage(num)}
                                 className={`w-7 h-7 rounded-lg text-xs font-bold transition-all ${
                                   safeCoaPage === num
-                                    ? "bg-[#6777ef] text-white shadow-xs"
+                                    ? "bg-[#047857] text-white shadow-xs"
                                     : "text-slate-700 hover:bg-slate-100 border border-slate-200"
                                 }`}
                               >
@@ -4231,7 +4264,7 @@ export default function StislaApp() {
                   </p>
                   <button
                     onClick={() => setActiveTab("dashboard")}
-                    className="px-4 py-2 bg-[#6777ef] text-white rounded-xl text-xs font-bold hover:bg-[#5868e4] shadow-xs transition-all"
+                    className="px-4 py-2 bg-[#047857] text-white rounded-xl text-xs font-bold hover:bg-[#065f46] shadow-xs transition-all"
                   >
                     Kembali ke Dashboard
                   </button>
@@ -4284,6 +4317,26 @@ export default function StislaApp() {
         </div>
       </div>
 
+
+
+      {/* BOTTOM NAV HP: menu harian operator */}
+      <nav aria-label="Navigasi utama" className="lg:hidden print:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+        {[
+          { tab: "dashboard", label: "Beranda", Icon: LayoutDashboard },
+          { tab: "cash-book", label: "Buku Kas", Icon: BookOpen },
+          { tab: "simpan-pinjam", label: "Simpan Pinjam", Icon: HandCoins },
+          { tab: "operasional", label: "Laporan Unit", Icon: FileText },
+        ].map(({ tab, label, Icon }) => (
+          <button key={tab} onClick={() => handleNavClick(tab)} aria-current={activeTab === tab ? "page" : undefined}
+            className={`min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold ${activeTab === tab ? "text-emerald-700" : "text-slate-500"}`}>
+            <Icon className="w-5 h-5" /><span className="leading-tight text-center">{label}</span>
+          </button>
+        ))}
+        <button onClick={() => setSidebarOpen(true)} aria-label="Buka semua menu" aria-expanded={sidebarOpen}
+          className="min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold text-slate-500">
+          <Menu className="w-5 h-5" /><span>Menu</span>
+        </button>
+      </nav>
 
       {/* ===================== MODAL CETAK KWITANSI ===================== */}
       {selectedKwitansi && (

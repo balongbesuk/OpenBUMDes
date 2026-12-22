@@ -186,7 +186,7 @@ export default function AddCoaModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-[#6777ef] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#047857] flex items-center justify-center shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -204,12 +204,12 @@ export default function AddCoaModal({
         </div>
 
         {/* AI Assistant Section */}
-        <div className="mt-4 bg-gradient-to-r from-indigo-50/70 via-blue-50/40 to-slate-50 p-3.5 rounded-xl border border-indigo-100 space-y-2">
+        <div className="mt-4 bg-gradient-to-r from-emerald-50/70 via-blue-50/40 to-slate-50 p-3.5 rounded-xl border border-emerald-100 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#6777ef]" /> Asisten Rekomendasi Akun Pintar
+            <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#047857]" /> Asisten Rekomendasi Akun Pintar
             </span>
-            <span className="text-[10px] text-indigo-600 font-semibold bg-indigo-100/70 px-2 py-0.5 rounded">
+            <span className="text-[10px] text-emerald-600 font-semibold bg-emerald-100/70 px-2 py-0.5 rounded">
               Kepmendes 136
             </span>
           </div>
@@ -223,13 +223,13 @@ export default function AddCoaModal({
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAiRecommend())}
               placeholder="Contoh: Rekening Bank Jombang..."
-              className="flex-1 bg-white text-slate-800 text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-[#6777ef] transition-colors"
+              className="flex-1 bg-white text-slate-800 text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-[#047857] transition-colors"
             />
             <button
               type="button"
               onClick={handleAiRecommend}
               disabled={aiLoading}
-              className="bg-[#6777ef] hover:bg-[#5868e4] text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0 shadow-xs disabled:opacity-50 transition-all"
+              className="bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0 shadow-xs disabled:opacity-50 transition-all"
             >
               {aiLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
               <span>Rekomendasikan</span>
@@ -263,7 +263,7 @@ export default function AddCoaModal({
             </label>
             <select
               onChange={(e) => handleSelectGroup(e.target.value)}
-              className="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-[#6777ef] transition-colors"
+              className="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-[#047857] transition-colors"
             >
               <option value="">-- Pilih Kelompok Induk Akun --</option>
               {standardGroups.map((g) => (
@@ -313,7 +313,7 @@ export default function AddCoaModal({
                   ? "border-rose-400 bg-rose-50/50 text-rose-900 focus:border-rose-500"
                   : trimmedCode && !isValidFormat
                   ? "border-amber-400 bg-amber-50/50 text-amber-900 focus:border-amber-500"
-                  : "border-slate-200 text-slate-900 focus:border-[#6777ef]"
+                  : "border-slate-200 text-slate-900 focus:border-[#047857]"
               }`}
             />
 
@@ -355,7 +355,7 @@ export default function AddCoaModal({
               placeholder="Contoh: Kas di Bank Jombang atau Sewa Lapak PKL"
               value={form.name}
               onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef] transition-colors"
+              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857] transition-colors"
             />
           </div>
 
@@ -366,7 +366,7 @@ export default function AddCoaModal({
               <select
                 value={form.type}
                 onChange={(e) => setForm((prev) => ({ ...prev, type: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857]"
               >
                 <option value="ASSET">ASSET (Aset Lancar / Tetap)</option>
                 <option value="LIABILITY">LIABILITY (Kewajiban / Utang)</option>
@@ -380,7 +380,7 @@ export default function AddCoaModal({
               <select
                 value={form.normal}
                 onChange={(e) => setForm((prev) => ({ ...prev, normal: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857]"
               >
                 <option value="Debit">Debit (Aset & Beban)</option>
                 <option value="Kredit">Kredit (Pendapatan & Modal)</option>
@@ -400,7 +400,7 @@ export default function AddCoaModal({
             <button
               type="submit"
               disabled={isDuplicate || hasLetters || !isValidFormat || !form.name.trim() || saving}
-              className="px-5 py-2 rounded-xl bg-[#6777ef] text-white font-bold hover:bg-[#5868e4] shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all"
+              className="px-5 py-2 rounded-xl bg-[#047857] text-white font-bold hover:bg-[#065f46] shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all"
             >
               {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               <span>Simpan Akun Baru</span>

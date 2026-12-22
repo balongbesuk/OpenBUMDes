@@ -368,7 +368,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-gradient-to-tr from-indigo-500 to-indigo-600 rounded-2xl text-white shadow-md shadow-indigo-200">
+          <div className="p-3 bg-gradient-to-tr from-emerald-500 to-emerald-600 rounded-2xl text-white shadow-md shadow-emerald-200">
             <HandCoins className="w-8 h-8" />
           </div>
           <div>
@@ -416,7 +416,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
             className="p-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
             title="Segarkan data"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-indigo-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-emerald-600" : ""}`} />
           </button>
 
           <button
@@ -425,7 +425,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               setMemberForm((prev) => ({ ...prev, memberNo: nextNo }))
               setShowAddMemberModal(true)
             }}
-            className="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 transition-all flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 transition-all flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             Tambah Anggota
@@ -504,7 +504,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold">Total Anggota USP</span>
-            <Users className="w-4 h-4 text-indigo-500" />
+            <Users className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-bold text-slate-800">
             {summary.totalMembers} <span className="text-xs font-normal text-slate-500">Nasabah</span>
@@ -565,7 +565,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               onClick={() => setActiveSubTab("members")}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === "members"
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-200"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -577,7 +577,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               onClick={() => setActiveSubTab("loans")}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === "loans"
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-200"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -589,7 +589,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               onClick={() => setActiveSubTab("recap")}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === "recap"
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-200"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -600,7 +600,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               onClick={() => setActiveSubTab("penyisihan")}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === "penyisihan"
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-200"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -619,7 +619,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               placeholder="Cari berdasarkan No. Anggota, Nama, NIK, Dusun..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
             {searchQuery && (
               <button
@@ -635,7 +635,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
             <select
               value={memberTypeFilter}
               onChange={(e) => setMemberTypeFilter(e.target.value)}
-              className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               <option value="ALL">Semua Jenis Anggota</option>
               <option value="INDIVIDU">Individu / Perorangan</option>
@@ -645,7 +645,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
             <select
               value={loanStatusFilter}
               onChange={(e) => setLoanStatusFilter(e.target.value)}
-              className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               <option value="ALL">Semua Status Pinjaman</option>
               <option value="BERJALAN">Pinjaman Aktif</option>
@@ -693,8 +693,26 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
         />
 
         {/* VIEW 1: DAFTAR ANGGOTA & SIMPANAN */}
-        {activeSubTab === "members" && (
-          <div className="overflow-x-auto">
+        {activeSubTab === "members" && (<>
+          <div className="md:hidden print:hidden divide-y divide-slate-100">
+            {loading ? <div className="py-10 text-center text-slate-500 text-sm">Memuat data anggota...</div>
+            : members.length === 0 ? <div className="py-10 px-4 text-center text-slate-500 text-sm">Belum ada data anggota simpan pinjam.</div>
+            : members.map((m) => { const total = (m.simpananPokok||0)+(m.simpananWajib||0)+(m.simpananSukarela||0); return (
+              <article key={m.id} className="p-4 space-y-2">
+                <button onClick={() => handleOpenDetail(m)} className="text-left font-bold text-slate-800 text-base break-words">{m.name}</button>
+                <p className="text-xs text-slate-500 font-mono">{m.memberNo} · {m.groupName || m.address || "-"}</p>
+                <dl className="grid grid-cols-2 gap-2 text-sm">
+                  {[["Pokok",m.simpananPokok],["Wajib",m.simpananWajib],["Sukarela",m.simpananSukarela],["Total",total]].map(([l,v]:any)=>(
+                    <div key={l} className="bg-slate-50 rounded-lg px-3 py-2"><dt className="text-xs text-slate-500">{l}</dt><dd className="font-mono font-bold tabular-nums">{formatRupiah(v)}</dd></div>))}
+                </dl>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => handleOpenTransaction(m, "SIMPANAN_WAJIB")} className="min-h-[44px] px-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-bold">+ Simpan</button>
+                  <button onClick={() => handleOpenTransaction(m, "PENCAIRAN_PINJAMAN")} className="min-h-[44px] px-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-bold">+ Pinjam</button>
+                  <button onClick={() => handleOpenDetail(m)} className="min-h-[44px] px-3 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold">Kartu</button>
+                </div>
+              </article>)})}
+          </div>
+          <div className="hidden md:block print:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
@@ -713,7 +731,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 {loading ? (
                   <tr>
                     <td colSpan={9} className="py-12 text-center text-slate-400">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-500" />
+                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-500" />
                       Memuat data anggota simpan pinjam...
                     </td>
                   </tr>
@@ -729,11 +747,11 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     return (
                       <tr key={m.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3 px-4 text-center font-medium text-slate-400">{idx + 1}</td>
-                        <td className="py-3 px-4 font-mono font-semibold text-indigo-600">{m.memberNo}</td>
+                        <td className="py-3 px-4 font-mono font-semibold text-emerald-600">{m.memberNo}</td>
                         <td className="py-3 px-4">
                           <button
                             onClick={() => handleOpenDetail(m)}
-                            className="font-bold text-slate-800 hover:text-indigo-600 text-left transition-colors"
+                            className="font-bold text-slate-800 hover:text-emerald-600 text-left transition-colors"
                           >
                             {m.name}
                           </button>
@@ -759,7 +777,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                             </button>
                             <button
                               onClick={() => handleOpenTransaction(m, "PENCAIRAN_PINJAMAN")}
-                              className="px-2 py-1 text-[11px] font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
+                              className="px-2 py-1 text-[11px] font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
                               title="Pencairan Pinjaman"
                             >
                               + Pinjam
@@ -795,11 +813,31 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               {renderSignaturesBlock()}
             </div>
           </div>
-        )}
+        </>)}
 
         {/* VIEW 2: KARTU PINJAMAN & PIUTANG */}
-        {activeSubTab === "loans" && (
-          <div className="overflow-x-auto">
+        {activeSubTab === "loans" && (<>
+          <div className="md:hidden print:hidden divide-y divide-slate-100">
+            {members.filter((m) => m.totalPinjaman > 0).length === 0
+              ? <div className="py-10 px-4 text-center text-slate-500 text-sm">Belum ada catatan pinjaman yang disalurkan.</div>
+              : members.filter((m) => m.totalPinjaman > 0).map((m) => (
+              <article key={m.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-bold text-slate-800 text-base break-words">{m.name}</p>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${m.sisaPinjaman === 0 ? "bg-emerald-100 text-emerald-800" : m.statusPinjaman === "MACET" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}`}>{m.sisaPinjaman === 0 ? "LUNAS" : m.statusPinjaman}</span>
+                </div>
+                <p className="text-xs text-slate-500 font-mono">{m.memberNo} · {m.bungaPersen}% / {m.jangkaWaktuBulan} bln</p>
+                <dl className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="bg-slate-50 rounded-lg px-3 py-2"><dt className="text-xs text-slate-500">Plafon</dt><dd className="font-mono font-bold tabular-nums">{formatRupiah(m.totalPinjaman)}</dd></div>
+                  <div className="bg-amber-50 rounded-lg px-3 py-2"><dt className="text-xs text-slate-500">Sisa pokok</dt><dd className="font-mono font-bold tabular-nums text-amber-800">{formatRupiah(m.sisaPinjaman)}</dd></div>
+                </dl>
+                <div className="flex flex-wrap gap-2">
+                  {m.sisaPinjaman > 0 && <button onClick={() => handleOpenTransaction(m, "ANGSURAN")} className="min-h-[44px] px-3 rounded-lg bg-amber-50 text-amber-800 text-sm font-bold">Bayar Angsuran</button>}
+                  <button onClick={() => handleOpenDetail(m)} className="min-h-[44px] px-3 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold">Kartu Pinjaman</button>
+                </div>
+              </article>))}
+          </div>
+          <div className="hidden md:block print:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
@@ -827,7 +865,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     .map((m, idx) => (
                       <tr key={m.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3 px-4 text-center font-medium text-slate-400">{idx + 1}</td>
-                        <td className="py-3 px-4 font-mono font-semibold text-indigo-600">{m.memberNo}</td>
+                        <td className="py-3 px-4 font-mono font-semibold text-emerald-600">{m.memberNo}</td>
                         <td className="py-3 px-4 font-bold text-slate-800">{m.name}</td>
                         <td className="py-3 px-4">
                           <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700">
@@ -887,14 +925,14 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               {renderSignaturesBlock()}
             </div>
           </div>
-        )}
+        </>)}
 
         {/* VIEW 3: LEMBAR REKAPITULASI USP (UNTUK LPJ TAHUNAN) */}
         {activeSubTab === "recap" && (
           <div className="p-6 space-y-6">
             <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/50">
               <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-indigo-600" />
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
                 Ringkasan Rekapitulasi Unit Usaha Simpan Pinjam
               </h3>
 
@@ -947,7 +985,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                         <td className="py-1.5 text-slate-600">Sisa Piutang Berjalan (Akun 1.1.02)</td>
                         <td className="py-1.5 text-right font-mono font-semibold text-amber-600">{formatRupiah(summary.totalSisaPinjaman)}</td>
                       </tr>
-                      <tr className="font-bold text-indigo-800 bg-indigo-50/50">
+                      <tr className="font-bold text-emerald-800 bg-emerald-50/50">
                         <td className="py-2 px-1">TOTAL SISA PIUTANG ANGGOTA</td>
                         <td className="py-2 px-1 text-right font-mono">{formatRupiah(summary.totalSisaPinjaman)}</td>
                       </tr>
@@ -975,7 +1013,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+                <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
@@ -1000,7 +1038,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     required
                     value={memberForm.memberNo}
                     onChange={(e) => setMemberForm({ ...memberForm, memberNo: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-emerald-500/20"
                     placeholder="Contoh: ANG-001"
                   />
                 </div>
@@ -1009,7 +1047,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   <select
                     value={memberForm.memberType}
                     onChange={(e) => setMemberForm({ ...memberForm, memberType: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="INDIVIDU">Perorangan / Warga</option>
                     <option value="KELOMPOK">Kelompok / Poktan / Dusun</option>
@@ -1025,7 +1063,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     required
                     value={memberForm.name}
                     onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                     placeholder="Nama nasabah / debitur"
                   />
                 </div>
@@ -1035,7 +1073,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     type="text"
                     value={memberForm.nik}
                     onChange={(e) => setMemberForm({ ...memberForm, nik: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-emerald-500/20"
                     placeholder="16 digit NIK"
                   />
                 </div>
@@ -1048,7 +1086,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     type="text"
                     value={memberForm.phone}
                     onChange={(e) => setMemberForm({ ...memberForm, phone: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                     placeholder="08xxxxxxxxxx"
                   />
                 </div>
@@ -1058,7 +1096,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     type="text"
                     value={memberForm.groupName}
                     onChange={(e) => setMemberForm({ ...memberForm, groupName: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                     placeholder="Dusun Besuk RT 01"
                   />
                 </div>
@@ -1075,7 +1113,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                       type="number"
                       value={memberForm.simpananPokok}
                       onChange={(e) => setMemberForm({ ...memberForm, simpananPokok: e.target.value })}
-                      className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div>
@@ -1084,7 +1122,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                       type="number"
                       value={memberForm.simpananWajib}
                       onChange={(e) => setMemberForm({ ...memberForm, simpananWajib: e.target.value })}
-                      className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
@@ -1132,7 +1170,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   rows={2}
                   value={memberForm.notes}
                   onChange={(e) => setMemberForm({ ...memberForm, notes: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                   placeholder="Contoh: Usaha Toko Kelontong / Petani Padi"
                 />
               </div>
@@ -1147,7 +1185,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-200 transition-all"
+                  className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-200 transition-all"
                 >
                   Simpan Anggota Baru
                 </button>
@@ -1187,7 +1225,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 <select
                   value={txForm.type}
                   onChange={(e) => setTxForm({ ...txForm, type: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20 font-medium"
+                  className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20 font-medium"
                 >
                   <option value="SIMPANAN_WAJIB">Setor Simpanan Wajib (Rutin)</option>
                   <option value="SIMPANAN_POKOK">Setor Simpanan Pokok (Awal)</option>
@@ -1206,7 +1244,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     required
                     value={txForm.date}
                     onChange={(e) => setTxForm({ ...txForm, date: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div>
@@ -1217,7 +1255,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     type="text"
                     value={txForm.proofNumber}
                     onChange={(e) => setTxForm({ ...txForm, proofNumber: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-emerald-500/20"
                     placeholder={`Otomatis (${txForm.type === "PENCAIRAN_PINJAMAN" || txForm.type === "TARIK_SIMPANAN" ? "BKK" : "BKM"}/Thn/Bln/NoUrut)`}
                   />
                   <span className="text-[10px] text-slate-400 mt-0.5 block leading-tight">
@@ -1283,7 +1321,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     required
                     value={txForm.amount}
                     onChange={(e) => setTxForm({ ...txForm, amount: e.target.value })}
-                    className="w-full text-sm font-bold font-mono px-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full text-sm font-bold font-mono px-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                     placeholder="Contoh: 100000"
                   />
                 </div>
@@ -1295,7 +1333,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   type="text"
                   value={txForm.description}
                   onChange={(e) => setTxForm({ ...txForm, description: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
                   placeholder={`Contoh: Setoran simpanan wajib bulan ${new Date().toLocaleDateString("id-ID", { month: "long" })}`}
                 />
               </div>
@@ -1309,7 +1347,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   type="checkbox"
                   checked={txForm.autoPostJournal}
                   onChange={(e) => setTxForm({ ...txForm, autoPostJournal: e.target.checked })}
-                  className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
+                  className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
                 />
               </div>
 
@@ -1339,7 +1377,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-indigo-600 text-white rounded-2xl shadow-md shadow-indigo-200">
+                <div className="p-2.5 bg-emerald-600 text-white rounded-2xl shadow-md shadow-emerald-200">
                   <UserCheck className="w-5 h-5" />
                 </div>
                 <div>
@@ -1352,9 +1390,9 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => safePrintElement("print-member-card", `Kartu Simpan Pinjam - ${selectedMember.memberNo} - ${selectedMember.name}`)}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all flex items-center gap-1.5 shadow-sm"
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all flex items-center gap-1.5 shadow-sm"
                 >
-                  <Printer className="w-3.5 h-3.5 text-indigo-600" />
+                  <Printer className="w-3.5 h-3.5 text-emerald-600" />
                   Cetak Kartu Resmi
                 </button>
                 <button
@@ -1397,8 +1435,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                           BADAN USAHA MILIK DESA &ldquo;{bumdesName.replace(/["“”]/g, "").replace(/^BUMDES(A)?\s+/i, "").trim().toUpperCase()}&rdquo;
                         </h2>
                         <h3
-                          className="text-sm font-bold tracking-wider uppercase text-indigo-700 leading-tight mt-1"
-                          style={{ margin: "4px 0 0 0", fontSize: "13px", fontWeight: 700, color: "#4338ca" }}
+                          className="text-sm font-bold tracking-wider uppercase text-emerald-700 leading-tight mt-1"
+                          style={{ margin: "4px 0 0 0", fontSize: "13px", fontWeight: 700, color: "#047857" }}
                         >
                           UNIT USAHA SIMPAN PINJAM (USP)
                         </h3>
@@ -1484,7 +1522,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-indigo-600 inline-block"></span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>
                     Bagian A: Posisi Simpanan Anggota
                   </h4>
                   <span className="text-[11px] text-slate-500">Kewajiban BUMDes (Akun 2.1.01)</span>
@@ -1563,7 +1601,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                       {detailLoading ? (
                         <tr>
                           <td colSpan={8} className="py-6 text-center text-slate-400">
-                            <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-1 text-indigo-600" />
+                            <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-1 text-emerald-600" />
                             Memuat data mutasi...
                           </td>
                         </tr>

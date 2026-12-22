@@ -182,3 +182,13 @@
     box-sizing: border-box !important;
   }
 }
+
+/* Lantai UI mobile (v1.7.5): teks terbaca, target sentuh 44px, input tak zoom di iPhone */
+@media (max-width: 767px) {
+  [class*="text-[9px]"], [class*="text-[9.5px]"], [class*="text-[10px]"],
+  [class*="text-[10.5px]"], [class*="text-[11px]"] { font-size: 12px !important; line-height: 1.45 !important; }
+  button, [role="button"] { min-height: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select, textarea { font-size: 16px !important; min-height: 44px; }
+  table { font-variant-numeric: tabular-nums; }
+}

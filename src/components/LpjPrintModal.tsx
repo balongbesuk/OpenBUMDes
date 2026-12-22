@@ -523,7 +523,7 @@ export default function LpjPrintModal({
     // Sticky toolbar
     const toolbar = printDoc.createElement("div")
     toolbar.className = "no-print"
-    toolbar.style.cssText = "padding: 12px 24px; background: #1e1b4b; color: white; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.2);"
+    toolbar.style.cssText = "padding: 12px 24px; background: #022c22; color: white; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.2);"
 
     const toolbarInfo = printDoc.createElement("div")
     const titleSpan = printDoc.createElement("span")
@@ -537,7 +537,7 @@ export default function LpjPrintModal({
 
     const toolbarBtnBox = printDoc.createElement("div")
     const printBtn = printDoc.createElement("button")
-    printBtn.style.cssText = "background: #4f46e5; color: white; border: none; padding: 7px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;"
+    printBtn.style.cssText = "background: #059669; color: white; border: none; padding: 7px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px;"
     printBtn.textContent = "🖨️ Cetak / Simpan PDF (A4)"
     printBtn.onclick = () => {
       try { printWindow.print() } catch {}
@@ -747,7 +747,7 @@ export default function LpjPrintModal({
         {/* Floating Action Bar */}
         <div className="no-print bg-slate-900 text-white p-3.5 sm:p-4 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-md flex-wrap gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center font-bold text-sm shrink-0">
               <FileText className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -763,7 +763,7 @@ export default function LpjPrintModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#6777ef] hover:bg-[#5868e4] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Buka Tab Cetak (Print View A4)</span>
@@ -810,8 +810,8 @@ export default function LpjPrintModal({
             {/* Header Instansi */}
             <div className="space-y-1 pb-2.5 border-b-2 border-slate-800" style={{ borderBottom: "2px solid #1e293b", paddingBottom: "10px" }}>
               <span
-                className="text-xs font-black uppercase tracking-widest text-[#6777ef] block"
-                style={{ fontSize: "11px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.1em", color: "#4f46e5", display: "block", margin: 0 }}
+                className="text-xs font-black uppercase tracking-widest text-[#047857] block"
+                style={{ fontSize: "11px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.1em", color: "#059669", display: "block", margin: 0 }}
               >
                 PEMERINTAH KABUPATEN {regencyName.toUpperCase()} &bull; KECAMATAN {subdistrictName.toUpperCase()}
               </span>
@@ -879,16 +879,16 @@ export default function LpjPrintModal({
 
               <div className="space-y-1.5" style={{ marginTop: "8px" }}>
                 <span
-                  className="inline-block px-3.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-200 uppercase tracking-widest"
+                  className="inline-block px-3.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-200 uppercase tracking-widest"
                   style={{
                     display: "inline-block",
                     padding: "3px 12px",
                     borderRadius: "9999px",
                     fontSize: "10px",
                     fontWeight: 800,
-                    backgroundColor: "#e0e7ff",
-                    color: "#312e81",
-                    border: "1px solid #c7d2fe",
+                    backgroundColor: "#d1fae5",
+                    color: "#064e3b",
+                    border: "1px solid #a7f3d0",
                     textTransform: "uppercase",
                     letterSpacing: "0.1em"
                   }}
@@ -902,8 +902,8 @@ export default function LpjPrintModal({
                   LAPORAN PERTANGGUNGJAWABAN (LPJ)
                 </h1>
                 <h2
-                  className="text-lg sm:text-xl font-black text-[#6777ef] uppercase tracking-wide"
-                  style={{ fontSize: "19px", fontWeight: 900, color: "#4f46e5", textTransform: "uppercase", letterSpacing: "0.025em", margin: "2px 0" }}
+                  className="text-lg sm:text-xl font-black text-[#047857] uppercase tracking-wide"
+                  style={{ fontSize: "19px", fontWeight: 900, color: "#059669", textTransform: "uppercase", letterSpacing: "0.025em", margin: "2px 0" }}
                 >
                   {bumdesName}
                 </h2>
@@ -958,15 +958,15 @@ export default function LpjPrintModal({
               style={{ borderTop: "2px solid #1e293b", paddingTop: "8px" }}
             >
               <div
-                className="p-1.5 bg-indigo-50/70 border border-indigo-200 rounded-lg text-[10px] font-bold text-indigo-950"
+                className="p-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg text-[10px] font-bold text-emerald-950"
                 style={{
                   padding: "5px 10px",
-                  backgroundColor: "#eef2ff",
-                  border: "1px solid #c7d2fe",
+                  backgroundColor: "#ecfdf5",
+                  border: "1px solid #a7f3d0",
                   borderRadius: "8px",
                   fontSize: "10px",
                   fontWeight: 700,
-                  color: "#1e1b4b",
+                  color: "#022c22",
                   textAlign: "center"
                 }}
               >
@@ -1030,7 +1030,7 @@ export default function LpjPrintModal({
                   <tbody className="divide-y divide-slate-200">
                     {/* SECTION I: PENDAPATAN */}
                     <tr className="bg-slate-50/80 font-bold text-slate-800">
-                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#6777ef]">
+                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#047857]">
                         I. PENDAPATAN USAHA (REVENUE)
                       </td>
                     </tr>
@@ -1111,11 +1111,11 @@ export default function LpjPrintModal({
                     </tr>
 
                     {/* GRAND TOTAL: SISA HASIL USAHA (SHU) */}
-                    <tr className="bg-indigo-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
-                      <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#6777ef]">
+                    <tr className="bg-emerald-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
+                      <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#047857]">
                         SISA HASIL USAHA (SHU) / LABA BERSIH TAHUN BERJALAN (A - B)
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#6777ef]">
+                      <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#047857]">
                         {formatRupiah(labaRugi.netProfit)}
                       </td>
                     </tr>
@@ -1135,16 +1135,16 @@ export default function LpjPrintModal({
               {renderReportKop("RENCANA & REALISASI PEMBAGIAN SISA HASIL USAHA (SHU)", "Ketetapan AD/ART BUM Desa & Hasil Musyawarah Desa (Musdes)")}
 
               {/* Rangkuman Nilai SHU */}
-              <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl flex items-center justify-between text-xs">
+              <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-[10.5px] font-bold text-indigo-900 uppercase tracking-wider block">
+                  <span className="text-[10.5px] font-bold text-emerald-900 uppercase tracking-wider block">
                     TOTAL SISA HASIL USAHA (SHU) BERSIH TAHUN {year}
                   </span>
                   <span className="text-slate-600 text-[11px]">
                     Dasar Alokasi Pembagian Sesuai Ketetapan Musyawarah Desa
                   </span>
                 </div>
-                <div className="text-base font-black font-mono text-[#6777ef]">
+                <div className="text-base font-black font-mono text-[#047857]">
                   {formatRupiah(labaRugi.netProfit)}
                 </div>
               </div>
@@ -1199,7 +1199,7 @@ export default function LpjPrintModal({
                       <td className="py-2 px-3 border-r border-slate-200 font-semibold text-slate-900">
                         Jasa Pengurus & Pegawai
                       </td>
-                      <td className="py-2 px-3 border-r border-slate-200 text-center font-bold text-indigo-700">
+                      <td className="py-2 px-3 border-r border-slate-200 text-center font-bold text-emerald-700">
                         {shu.pengurusPercent}%
                       </td>
                       <td className="py-2 px-3 border-r border-slate-200 text-slate-600 text-[11px]">
@@ -1215,7 +1215,7 @@ export default function LpjPrintModal({
                       <td className="py-2 px-3 border-r border-slate-200 font-semibold text-slate-900">
                         Dana Sosial & Kelembagaan
                       </td>
-                      <td className="py-2 px-3 border-r border-slate-200 text-center font-bold text-purple-700">
+                      <td className="py-2 px-3 border-r border-slate-200 text-center font-bold text-emerald-700">
                         {shu.sosialPercent}%
                       </td>
                       <td className="py-2 px-3 border-r border-slate-200 text-slate-600 text-[11px]">
@@ -1243,17 +1243,17 @@ export default function LpjPrintModal({
                     </tr>
                   </tbody>
                   <tfoot>
-                    <tr className="bg-indigo-50 font-black border-t-2 border-slate-400 text-slate-900">
+                    <tr className="bg-emerald-50 font-black border-t-2 border-slate-400 text-slate-900">
                       <td colSpan={2} className="py-2.5 px-3 border-r border-slate-300 text-right uppercase tracking-wider pr-4">
                         TOTAL ALOKASI BAGI HASIL USAHA (SHU)
                       </td>
-                      <td className="py-2.5 px-3 border-r border-slate-300 text-center font-mono font-black text-indigo-700">
+                      <td className="py-2.5 px-3 border-r border-slate-300 text-center font-mono font-black text-emerald-700">
                         100%
                       </td>
                       <td className="py-2.5 px-3 border-r border-slate-300 text-[10.5px] text-slate-500 italic">
                         Ketetapan Berita Acara Musdes Pertanggungjawaban
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-black text-sm text-[#6777ef] bg-indigo-100/50">
+                      <td className="py-2.5 px-3 text-right font-mono font-black text-sm text-[#047857] bg-emerald-100/50">
                         {formatRupiah(
                           shu.padesAmount +
                             shu.cadanganAmount +
@@ -1294,7 +1294,7 @@ export default function LpjPrintModal({
                   <table className="w-full text-xs text-left border-collapse border border-slate-300">
                     <thead>
                       <tr className="bg-slate-100 text-slate-800 font-extrabold border-b border-slate-300">
-                        <th colSpan={2} className="py-2 px-3 border-r border-slate-300 text-xs uppercase tracking-wider text-[#6777ef]">
+                        <th colSpan={2} className="py-2 px-3 border-r border-slate-300 text-xs uppercase tracking-wider text-[#047857]">
                           ASET (AKTIVA)
                         </th>
                         <th className="py-2 px-3 text-right w-32">Nilai (Rp)</th>
@@ -1372,11 +1372,11 @@ export default function LpjPrintModal({
                       </tr>
 
                       {/* TOTAL AKTIVA */}
-                      <tr className="bg-indigo-50 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
-                        <td colSpan={2} className="py-2.5 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-3 text-xs text-[#6777ef]">
+                      <tr className="bg-emerald-50 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
+                        <td colSpan={2} className="py-2.5 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-3 text-xs text-[#047857]">
                           TOTAL ASET (AKTIVA)
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-xs font-black text-[#6777ef]">
+                        <td className="py-2.5 px-3 text-right font-mono text-xs font-black text-[#047857]">
                           {formatRupiah(neraca.totalAssets || (neraca.totalCurrentAssets + (neraca.fixedAssets?.net || 0)))}
                         </td>
                       </tr>
@@ -1499,7 +1499,7 @@ export default function LpjPrintModal({
                       <td className="py-2 px-3 border-r border-slate-200 text-center font-mono text-slate-500">1</td>
                       <td className="py-2 px-3 border-r border-slate-200 text-slate-800 font-medium">Penyertaan Modal Desa Awal (APBDes)</td>
                       <td className="py-2 px-3 border-r border-slate-200 text-center">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Modal Disetor</span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Modal Disetor</span>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-bold text-slate-800">{formatRupiah(lpe.modalAwalDesa || 0)}</td>
                     </tr>
@@ -1550,7 +1550,7 @@ export default function LpjPrintModal({
                       <td className="py-2 px-3 border-r border-slate-200 text-center font-mono text-slate-500">6</td>
                       <td className="py-2 px-3 border-r border-slate-200 text-slate-800 font-medium">Sisa Hasil Usaha / Laba Bersih Tahun Berjalan</td>
                       <td className="py-2 px-3 border-r border-slate-200 text-center">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">SHU Berjalan</span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">SHU Berjalan</span>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-bold text-emerald-600">+{formatRupiah(lpe.labaPeriodeBerjalan || labaRugi.netProfit || 0)}</td>
                     </tr>
@@ -1564,11 +1564,11 @@ export default function LpjPrintModal({
                     </tr>
 
                     {/* GRAND TOTAL: EKUITAS AKHIR */}
-                    <tr className="bg-indigo-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
-                      <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#6777ef]">
+                    <tr className="bg-emerald-50/80 font-black border-t-2 border-b-2 border-slate-800 text-slate-900">
+                      <td colSpan={3} className="py-3 px-3 border-r border-slate-300 uppercase tracking-wider text-right pr-4 text-xs sm:text-sm text-[#047857]">
                         TOTAL EKUITAS AKHIR BUMDES PER 31 DESEMBER (I + II)
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#6777ef]">
+                      <td className="py-3 px-3 text-right font-mono text-sm sm:text-base font-black text-[#047857]">
                         {formatRupiah(lpe.ekuitasAkhir || (lpe.totalPenyertaanModalAkhir + lpe.saldoLabaAkhir))}
                       </td>
                     </tr>
@@ -1602,7 +1602,7 @@ export default function LpjPrintModal({
                   <tbody className="divide-y divide-slate-200">
                     {/* I. AKTIVITAS OPERASIONAL */}
                     <tr className="bg-slate-50/80 font-bold text-slate-800">
-                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#6777ef]">
+                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#047857]">
                         I. ARUS KAS DARI AKTIVITAS OPERASIONAL
                       </td>
                     </tr>
@@ -1641,7 +1641,7 @@ export default function LpjPrintModal({
 
                     {/* II. AKTIVITAS INVESTASI */}
                     <tr className="bg-slate-50/80 font-bold text-slate-800">
-                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#6777ef]">
+                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#047857]">
                         II. ARUS KAS DARI AKTIVITAS INVESTASI
                       </td>
                     </tr>
@@ -1680,7 +1680,7 @@ export default function LpjPrintModal({
 
                     {/* III. AKTIVITAS PENDANAAN */}
                     <tr className="bg-slate-50/80 font-bold text-slate-800">
-                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#6777ef]">
+                      <td colSpan={4} className="py-2 px-3 border-r border-slate-300 uppercase tracking-wide text-[11px] text-[#047857]">
                         III. ARUS KAS DARI AKTIVITAS PENDANAAN
                       </td>
                     </tr>
@@ -1895,7 +1895,7 @@ export default function LpjPrintModal({
                     </div>
                     <div className="flex justify-between py-1 font-bold text-slate-900">
                       <span>Sisa Hasil Usaha / Laba Bersih Tahun Berjalan (SHU)</span>
-                      <span className="font-mono text-[#6777ef] text-xs font-black">{formatRupiah(labaRugi.netProfit)}</span>
+                      <span className="font-mono text-[#047857] text-xs font-black">{formatRupiah(labaRugi.netProfit)}</span>
                     </div>
                   </div>
                 </div>
@@ -1930,7 +1930,7 @@ export default function LpjPrintModal({
                 "Dokumen Resmi Keputusan Musyawarah Desa (Musdes) Pertanggungjawaban Tahunan"
               )}
 
-              <div className="p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl text-center text-xs font-bold text-indigo-950">
+              <div className="p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center text-xs font-bold text-emerald-950">
                 Disahkan dalam Forum Musyawarah Desa (Musdes) &bull; Balai Desa {villageName}, 15 Januari {year + 1}
               </div>
 
@@ -2016,7 +2016,7 @@ export default function LpjPrintModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-[#6777ef] hover:bg-[#5868e4] text-white font-bold cursor-pointer transition-all shadow-xs flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold cursor-pointer transition-all shadow-xs flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak / Simpan PDF</span>

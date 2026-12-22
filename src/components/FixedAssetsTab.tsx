@@ -226,7 +226,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-indigo-50 text-[#6777ef] border border-indigo-100">
+            <span className="p-2 rounded-xl bg-emerald-50 text-[#047857] border border-emerald-100">
               <Building2 className="w-5 h-5" />
             </span>
             <div>
@@ -243,7 +243,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs font-bold focus:outline-none focus:border-indigo-500 cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs font-bold focus:outline-none focus:border-emerald-500 cursor-pointer"
           >
             {[2024, 2025, 2026, 2027].map((y) => (
               <option key={y} value={y}>Tahun Buku {y}</option>
@@ -263,7 +263,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-xl bg-[#6777ef] hover:bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Aset Tetap</span>
@@ -433,14 +433,14 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
               placeholder="Cari kode, nama aset, atau lokasi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-emerald-500"
             />
           </div>
           {categories.length > 0 && (
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none focus:border-indigo-500"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none focus:border-emerald-500"
             >
               <option value="all">Semua Kelompok Aset</option>
               {categories.map((c) => (
@@ -455,7 +455,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
           className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
           title="Muat Ulang Data"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-indigo-600" : ""}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-emerald-600" : ""}`} />
         </button>
       </div>
 
@@ -479,7 +479,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
         {/* TABEL DATA ASET */}
         <div className="sm:hidden no-print print:hidden px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[10.5px] text-slate-500 font-medium flex items-center justify-between mb-2">
           <span>Geser tabel untuk melihat rincian aset</span>
-          <span className="text-[#6777ef] font-bold">➔</span>
+          <span className="text-[#047857] font-bold">➔</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse border border-slate-300">
@@ -502,7 +502,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
               {loading ? (
                 <tr>
                   <td colSpan={isAdmin ? 11 : 10} className="py-12 text-center text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#6777ef]" />
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#047857]" />
                     Memuat daftar inventaris aset tetap...
                   </td>
                 </tr>
@@ -637,7 +637,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-[#6777ef]" />
+                <Building2 className="w-5 h-5 text-[#047857]" />
                 <h3 className="font-bold text-slate-800 text-base">Daftarkan Aset Tetap Baru</h3>
               </div>
               <button onClick={() => setShowAddModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
@@ -655,7 +655,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                     placeholder="Contoh: AST-2026-001"
                     value={assetForm.code}
                     onChange={(e) => setAssetForm({ ...assetForm, code: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div>
@@ -663,7 +663,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                   <select
                     value={assetForm.category}
                     onChange={(e) => setAssetForm({ ...assetForm, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:border-emerald-500"
                   >
                     <option value="Peralatan & Mesin">Peralatan & Mesin</option>
                     <option value="Kendaraan Operasional">Kendaraan Operasional</option>
@@ -682,7 +682,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                   placeholder="Contoh: Mobil Pick-Up Suzuki Carry Grand Max"
                   value={assetForm.name}
                   onChange={(e) => setAssetForm({ ...assetForm, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -694,7 +694,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                     required
                     value={assetForm.acquisitionDate}
                     onChange={(e) => setAssetForm({ ...assetForm, acquisitionDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div>
@@ -706,7 +706,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                     placeholder="Rp"
                     value={assetForm.acquisitionCost}
                     onChange={(e) => setAssetForm({ ...assetForm, acquisitionCost: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -717,7 +717,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                   <select
                     value={assetForm.usefulLifeYears}
                     onChange={(e) => setAssetForm({ ...assetForm, usefulLifeYears: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-emerald-500"
                   >
                     <option value="4">4 Tahun (Kendaraan Ringan, Komputer, ATK)</option>
                     <option value="8">8 Tahun (Mesin Pabrik / Alat Berat)</option>
@@ -733,7 +733,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                     placeholder="0"
                     value={assetForm.salvageValue}
                     onChange={(e) => setAssetForm({ ...assetForm, salvageValue: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -746,7 +746,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                     placeholder="Contoh: Kantor Utama / Gudang Unit Usaha"
                     value={assetForm.location}
                     onChange={(e) => setAssetForm({ ...assetForm, location: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div>
@@ -754,7 +754,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                   <select
                     value={assetForm.condition}
                     onChange={(e) => setAssetForm({ ...assetForm, condition: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold focus:outline-none focus:border-emerald-500"
                   >
                     <option value="BAIK">BAIK (Siap Pakai)</option>
                     <option value="RUSAK RINGAN">RUSAK RINGAN (Butuh Servis)</option>
@@ -770,7 +770,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                   placeholder="Nomor Polisi / No Rangka / Catatan Pengadaan (opsional)"
                   value={assetForm.notes}
                   onChange={(e) => setAssetForm({ ...assetForm, notes: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -784,7 +784,7 @@ export default function FixedAssetsTab({ settings = {}, currentUser }: FixedAsse
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#6777ef] hover:bg-indigo-600 text-white font-semibold shadow-sm shadow-indigo-600/20 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#047857] hover:bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/20 cursor-pointer"
                 >
                   Daftarkan Aset
                 </button>

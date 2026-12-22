@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import { formatRupiah } from "@/lib/utils"
 
-const btnCls = "px-3 py-2 rounded-xl bg-[#6777ef] hover:bg-[#5868e4] disabled:opacity-50 text-white font-bold text-xs"
+const btnCls = "px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] disabled:opacity-50 text-white font-bold text-xs"
 const btnGhost = "px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 font-bold text-xs text-slate-700"
 
 
@@ -95,7 +95,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
           <div className="space-y-3 md:hidden">
             {(unitData?.rows || []).map((r: any) => (
               <section key={r.unit} className="rounded-xl border border-slate-200 p-3">
-                <button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-bold text-sm text-[#5868e4]"><span className="min-w-0 break-words">{r.unit}</span><span aria-hidden="true">{openUnit === r.unit ? "▾" : "▸"}</span></button>
+                <button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-bold text-sm text-[#065f46]"><span className="min-w-0 break-words">{r.unit}</span><span aria-hidden="true">{openUnit === r.unit ? "▾" : "▸"}</span></button>
                 <MetricGrid r={r} />
                 {openUnit === r.unit && <div className="mt-3 border-t border-slate-100 pt-3"><Rincian r={r} /></div>}
               </section>
@@ -109,7 +109,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
             <tbody>
               {(unitData?.rows || []).map((r: any) => (
                 <React.Fragment key={r.unit}>
-                <tr className="border-b border-slate-100"><td className="py-1 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="min-h-11 text-left font-semibold text-[#5868e4]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td>{metrics(r).map(([label, v]) => <td key={label} className={`py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</td>)}<td className="py-2 pl-3 text-right">{r.jumlahTransaksi}</td></tr>
+                <tr className="border-b border-slate-100"><td className="py-1 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="min-h-11 text-left font-semibold text-[#065f46]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td>{metrics(r).map(([label, v]) => <td key={label} className={`py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</td>)}<td className="py-2 pl-3 text-right">{r.jumlahTransaksi}</td></tr>
                 {openUnit === r.unit && <tr className="bg-slate-50"><td colSpan={7} className="p-3"><Rincian r={r} /></td></tr>}
                 </React.Fragment>
               ))}

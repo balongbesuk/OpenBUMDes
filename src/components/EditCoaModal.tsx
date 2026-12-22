@@ -149,7 +149,7 @@ export default function EditCoaModal({
               value={form.name}
               onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="Masukkan nama akun baru..."
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef] text-slate-900 font-medium transition-colors"
+              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857] text-slate-900 font-medium transition-colors"
             />
           </div>
 
@@ -160,7 +160,7 @@ export default function EditCoaModal({
               <select
                 value={form.type}
                 onChange={(e) => setForm((prev) => ({ ...prev, type: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef] text-slate-800 bg-white"
+                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857] text-slate-800 bg-white"
               >
                 <option value="ASSET">ASSET (Aset Lancar / Tetap)</option>
                 <option value="LIABILITY">LIABILITY (Kewajiban / Utang)</option>
@@ -174,7 +174,7 @@ export default function EditCoaModal({
               <select
                 value={form.normal}
                 onChange={(e) => setForm((prev) => ({ ...prev, normal: e.target.value }))}
-                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#6777ef] text-slate-800 bg-white"
+                className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857] text-slate-800 bg-white"
               >
                 <option value="Debit">Debit (Aset & Beban)</option>
                 <option value="Kredit">Kredit (Pendapatan & Modal)</option>

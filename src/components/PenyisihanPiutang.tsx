@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 import { formatRupiah, getLocalDateString } from "@/lib/utils"
 import { showAppToast } from "@/components/ui/AppDialog"
 
-const btnCls = "px-3 py-2 rounded-xl bg-[#6777ef] hover:bg-[#5868e4] disabled:opacity-50 text-white font-bold text-xs"
+const btnCls = "px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] disabled:opacity-50 text-white font-bold text-xs"
 const btnGhost = "px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 font-bold text-xs text-slate-700"
 
 export default function PenyisihanPiutang() {

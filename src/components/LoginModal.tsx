@@ -109,9 +109,9 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
         {/* ========================================================================= */}
         {/* LAYAR KIRI (LEFT PANEL): BRANDING & FITUR (COMPACT PADA MOBILE, FULL PADA DESKTOP) */}
         {/* ========================================================================= */}
-        <div className="relative w-full lg:w-[50%] xl:w-[54%] bg-gradient-to-br from-slate-950 via-[#0b1120] to-[#1e1b4b] text-white p-5 sm:p-8 lg:p-12 xl:p-14 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-800/80 shrink-0">
+        <div className="relative w-full lg:w-[50%] xl:w-[54%] bg-gradient-to-br from-slate-950 via-[#0b1120] to-[#022c22] text-white p-5 sm:p-8 lg:p-12 xl:p-14 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-800/80 shrink-0">
           {/* Subtle Ambient Decorative Glowing Accents */}
-          <div className="absolute top-0 left-0 w-80 sm:w-96 h-80 sm:h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 left-0 w-80 sm:w-96 h-80 sm:h-96 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 right-0 w-80 sm:w-96 h-80 sm:h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* Grid pattern overlay */}
@@ -120,15 +120,15 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
           {/* Top Header & Branding (Visible on both Mobile and Desktop) */}
           <div className="relative z-10 space-y-3 sm:space-y-4">
             {/* Regulatory Badge */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:py-1.5 rounded-full bg-indigo-900/60 border border-indigo-500/30 text-indigo-200 text-[11px] sm:text-xs font-semibold backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400" />
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:py-1.5 rounded-full bg-emerald-900/60 border border-emerald-500/30 text-emerald-200 text-[11px] sm:text-xs font-semibold backdrop-blur-md shadow-xs">
+              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
               <span>Standar Kepmendesa PDTT No. 136/2022</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5" />
             </div>
 
             {/* Logo & BUMDes Identity */}
             <div className="flex items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-18 lg:h-18 rounded-2xl bg-white/10 p-1.5 sm:p-2.5 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl shadow-indigo-950/50 shrink-0">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-18 lg:h-18 rounded-2xl bg-white/10 p-1.5 sm:p-2.5 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl shadow-emerald-950/50 shrink-0">
                 {logoUrl && !logoError ? (
                   <img
                     src={logoUrl}
@@ -137,7 +137,7 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
                     className="max-h-full max-w-full object-contain filter drop-shadow"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center font-black text-xl sm:text-2xl text-white">
+                  <div className="w-full h-full rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-600 flex items-center justify-center font-black text-xl sm:text-2xl text-white">
                     {bumdesInitial}
                   </div>
                 )}
@@ -179,7 +179,7 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
             <div className="space-y-3 pt-2">
               {/* Feature 1 */}
               <div className="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md hover:bg-white/10 transition-all flex items-start gap-3.5 group">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <BarChart3 className="w-5 h-5" />
                 </div>
                 <div>
@@ -282,7 +282,7 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Masukkan username"
-                    className="w-full pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#6777ef] focus:ring-3 focus:ring-[#6777ef]/15 transition-all font-medium disabled:opacity-50"
+                    className="w-full pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#047857] focus:ring-3 focus:ring-[#047857]/15 transition-all font-medium disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -304,7 +304,7 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan kata sandi"
-                    className="w-full pl-10 pr-11 py-3 sm:py-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#6777ef] focus:ring-3 focus:ring-[#6777ef]/15 transition-all font-medium disabled:opacity-50"
+                    className="w-full pl-10 pr-11 py-3 sm:py-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#047857] focus:ring-3 focus:ring-[#047857]/15 transition-all font-medium disabled:opacity-50"
                   />
                   <button
                     type="button"
@@ -326,7 +326,7 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
                     disabled={loading}
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#6777ef] focus:ring-[#6777ef] disabled:opacity-50"
+                    className="w-4 h-4 rounded border-slate-300 text-[#047857] focus:ring-[#047857] disabled:opacity-50"
                   />
                   <span className="font-medium">Ingat sesi masuk</span>
                 </label>
@@ -351,7 +351,7 @@ export default function LoginModal({ onSuccess, settings: initialSettings }: Log
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-[#6777ef] to-indigo-600 hover:from-[#5868e4] hover:to-indigo-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 group cursor-pointer mt-2"
+                className="w-full py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-[#047857] to-emerald-600 hover:from-[#065f46] hover:to-emerald-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 group cursor-pointer mt-2"
               >
                 {loading ? (
                   <>

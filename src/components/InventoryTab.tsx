@@ -274,9 +274,9 @@ export default function InventoryTab({ settings = {} }: InventoryTabProps) {
         <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Nilai Persediaan</span>
-            <TrendingUp className="w-4 h-4 text-[#6777ef]" />
+            <TrendingUp className="w-4 h-4 text-[#047857]" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-[#6777ef]">{formatRupiah(summary.totalInventoryValue)}</div>
+          <div className="mt-2 text-2xl font-bold text-[#047857]">{formatRupiah(summary.totalInventoryValue)}</div>
           <p className="text-[11px] text-slate-400 mt-1">Nilai aset lancar (COA Akun 1.1.05)</p>
         </div>
 
@@ -493,7 +493,7 @@ export default function InventoryTab({ settings = {} }: InventoryTabProps) {
                         </button>
                         <button
                           onClick={() => handleOpenHistory(item)}
-                          className="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#6777ef] text-[11px] font-semibold transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#047857] text-[11px] font-semibold transition-colors cursor-pointer"
                           title="Lihat Riwayat Kartu Stok"
                         >
                           Kartu Stok

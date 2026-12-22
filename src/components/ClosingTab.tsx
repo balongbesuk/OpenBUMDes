@@ -325,8 +325,8 @@ export default function ClosingTab({
       <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-xs relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100/80 text-indigo-800 text-xs font-bold border border-indigo-200/60 mb-3 shadow-2xs">
-              <CalendarCheck className="w-3.5 h-3.5 text-indigo-600" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200/60 mb-3 shadow-2xs">
+              <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" />
               Siklus Akuntansi Resmi Kepmendes 136/2022
             </div>
             <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-800">
@@ -339,16 +339,16 @@ export default function ClosingTab({
           <div className="flex items-center gap-2">
             <button
               onClick={() => onRefresh()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-2xs transition-all hover:shadow-xs self-start md:self-auto shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-emerald-700 text-xs font-semibold border border-emerald-200 shadow-2xs transition-all hover:shadow-xs self-start md:self-auto shrink-0"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-indigo-600" />
+              <RefreshCw className="w-3.5 h-3.5 text-emerald-600" />
               <span>Segarkan Data</span>
             </button>
           </div>
         </div>
 
         {/* Navigation Sub-Tabs */}
-        <div className="flex flex-wrap gap-2.5 mt-6 pt-5 border-t border-indigo-100/90">
+        <div className="flex flex-wrap gap-2.5 mt-6 pt-5 border-t border-emerald-100/90">
           <button
             onClick={() => setSubTab("arsip")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
@@ -412,7 +412,7 @@ export default function ClosingTab({
               </p>
               <button
                 onClick={() => setSubTab("tutup")}
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all"
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all"
               >
                 <Lock className="w-3.5 h-3.5" />
                 Mulai Tutup Buku Tahun Ini
@@ -436,9 +436,9 @@ export default function ClosingTab({
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-indigo-50/80 border border-indigo-200/80 text-indigo-900 flex flex-col items-center justify-center font-bold shadow-2xs">
-                          <span className="text-[10px] text-indigo-600 font-semibold tracking-wider">THN</span>
-                          <span className="text-base leading-none font-black text-indigo-950">{closing.year}</span>
+                        <div className="w-12 h-12 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-900 flex flex-col items-center justify-center font-bold shadow-2xs">
+                          <span className="text-[10px] text-emerald-600 font-semibold tracking-wider">THN</span>
+                          <span className="text-base leading-none font-black text-emerald-950">{closing.year}</span>
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
@@ -471,7 +471,7 @@ export default function ClosingTab({
                             onSelectYear(String(closing.year))
                             onNavigateTab("laba-rugi")
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-all border border-indigo-200"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-all border border-emerald-200"
                         >
                           <FileText className="w-3.5 h-3.5" />
                           Lihat Laporan Tahun Ini
@@ -586,7 +586,7 @@ export default function ClosingTab({
                     <button
                       type="button"
                       onClick={() => setSelectedLpjClosing(currentClosingRecord)}
-                      className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-xs"
+                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-xs"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>Cetak LPJ {closingYear}</span>
@@ -594,9 +594,9 @@ export default function ClosingTab({
                   )}
                 </div>
               ) : (
-                <div className="mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                    <Info className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
                     <div>
                       Tahun <strong>{closingYear}</strong> belum ditutup. Anda dapat melihat pratinjau dokumen resmi LPJ sebelum melakukan tutup buku.
                     </div>
@@ -627,7 +627,7 @@ export default function ClosingTab({
                         notes: "Pratinjau Draft LPJ Sebelum Tutup Buku"
                       })
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#6777ef] hover:bg-[#5868e4] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-xs"
+                    className="px-3.5 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-xs"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>Pratinjau LPJ Draft {closingYear}</span>
@@ -638,10 +638,10 @@ export default function ClosingTab({
               {/* ========================================================= */}
               {/* ASISTEN AI: PRA-AUDIT KEUANGAN & RINGKASAN MUSDES          */}
               {/* ========================================================= */}
-              <div className="mt-5 p-4 rounded-2xl bg-gradient-to-br from-indigo-50/80 via-white to-emerald-50/50 border border-indigo-100 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-100/80">
+              <div className="mt-5 p-4 rounded-2xl bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/50 border border-emerald-100 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100/80">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
                       <Sparkles className="w-4 h-4" />
                     </div>
                     <div>
@@ -661,11 +661,11 @@ export default function ClosingTab({
                       type="button"
                       onClick={handleRunAudit}
                       disabled={auditLoading}
-                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-indigo-700 font-bold text-xs border border-indigo-200 shadow-xs flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-emerald-700 font-bold text-xs border border-emerald-200 shadow-xs flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                     >
                       {auditLoading ? (
                         <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
                           <span>Menganalisis...</span>
                         </>
                       ) : (
@@ -680,7 +680,7 @@ export default function ClosingTab({
                       type="button"
                       onClick={handleGenerateNarrative}
                       disabled={narrativeLoading}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                     >
                       {narrativeLoading ? (
                         <>
@@ -706,7 +706,7 @@ export default function ClosingTab({
                     <button
                       type="button"
                       onClick={() => onNavigateTab("settings")}
-                      className="text-indigo-600 font-bold hover:underline shrink-0 text-left sm:text-right"
+                      className="text-emerald-600 font-bold hover:underline shrink-0 text-left sm:text-right"
                     >
                       Aktifkan Gemini AI di Pengaturan &rarr;
                     </button>
@@ -847,7 +847,7 @@ export default function ClosingTab({
                       setClosingYear(e.target.value)
                       onSelectYear(e.target.value)
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="2024">Tahun Buku 2024</option>
                     <option value="2025">Tahun Buku 2025</option>
@@ -864,7 +864,7 @@ export default function ClosingTab({
                     value={closedBy}
                     onChange={(e) => setClosedBy(e.target.value)}
                     placeholder="Contoh: Bendahara & Direktur BUMDes"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -890,7 +890,7 @@ export default function ClosingTab({
                     Total: {totalShuRate}% {totalShuRate === 100 ? "✓" : "(Harus 100%)"}
                   </span>
                   <button type="button" disabled={totalShuRate !== 100 || shuSaving} onClick={handleSaveShuRates}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs">
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs">
                     <Save className="w-3.5 h-3.5" /> {shuSaving ? "Menyimpan..." : "Simpan Alokasi SHU"}
                   </button>
                 </div>
@@ -918,7 +918,7 @@ export default function ClosingTab({
                         className="w-16 px-2 py-1.5 text-right font-mono font-bold rounded-lg border border-slate-300 text-xs"
                       />
                       <span className="text-xs font-bold text-slate-500">%</span>
-                      <span className="text-xs font-mono font-bold text-indigo-700 w-28 text-right">
+                      <span className="text-xs font-mono font-bold text-emerald-700 w-28 text-right">
                         {formatRupiah(calcShuNominal(shuRates.pades))}
                       </span>
                     </div>
@@ -946,7 +946,7 @@ export default function ClosingTab({
                         className="w-16 px-2 py-1.5 text-right font-mono font-bold rounded-lg border border-slate-300 text-xs"
                       />
                       <span className="text-xs font-bold text-slate-500">%</span>
-                      <span className="text-xs font-mono font-bold text-indigo-700 w-28 text-right">
+                      <span className="text-xs font-mono font-bold text-emerald-700 w-28 text-right">
                         {formatRupiah(calcShuNominal(shuRates.cadangan))}
                       </span>
                     </div>
@@ -974,7 +974,7 @@ export default function ClosingTab({
                         className="w-16 px-2 py-1.5 text-right font-mono font-bold rounded-lg border border-slate-300 text-xs"
                       />
                       <span className="text-xs font-bold text-slate-500">%</span>
-                      <span className="text-xs font-mono font-bold text-indigo-700 w-28 text-right">
+                      <span className="text-xs font-mono font-bold text-emerald-700 w-28 text-right">
                         {formatRupiah(calcShuNominal(shuRates.pengurus))}
                       </span>
                     </div>
@@ -1002,7 +1002,7 @@ export default function ClosingTab({
                         className="w-16 px-2 py-1.5 text-right font-mono font-bold rounded-lg border border-slate-300 text-xs"
                       />
                       <span className="text-xs font-bold text-slate-500">%</span>
-                      <span className="text-xs font-mono font-bold text-indigo-700 w-28 text-right">
+                      <span className="text-xs font-mono font-bold text-emerald-700 w-28 text-right">
                         {formatRupiah(calcShuNominal(shuRates.sosial))}
                       </span>
                     </div>
@@ -1030,7 +1030,7 @@ export default function ClosingTab({
                         className="w-16 px-2 py-1.5 text-right font-mono font-bold rounded-lg border border-slate-300 text-xs"
                       />
                       <span className="text-xs font-bold text-slate-500">%</span>
-                      <span className="text-xs font-mono font-bold text-indigo-700 w-28 text-right">
+                      <span className="text-xs font-mono font-bold text-emerald-700 w-28 text-right">
                         {formatRupiah(calcShuNominal(shuRates.pendidikan))}
                       </span>
                     </div>
@@ -1048,7 +1048,7 @@ export default function ClosingTab({
                   value={closingNotes}
                   onChange={(e) => setClosingNotes(e.target.value)}
                   placeholder="Contoh: Disahkan dalam Musyawarah Desa LPJ Akhir Tahun BUMDes Barokah..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -1141,7 +1141,7 @@ export default function ClosingTab({
               <select
                 value={openingYear}
                 onChange={(e) => setOpeningYear(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="2025">Tahun 2025</option>
                 <option value="2026">Tahun 2026</option>
@@ -1272,7 +1272,7 @@ export default function ClosingTab({
                                 setOpeningAccounts(updated)
                               }}
                               placeholder="0"
-                              className="w-44 pl-8 pr-3 py-1.5 text-right font-mono font-bold text-slate-800 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-2xs"
+                              className="w-44 pl-8 pr-3 py-1.5 text-right font-mono font-bold text-slate-800 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-2xs"
                             />
                           </div>
                         </td>
@@ -1333,7 +1333,7 @@ export default function ClosingTab({
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition-all shadow-2xs"
               >
-                <Plus className="w-3.5 h-3.5 text-indigo-600" />
+                <Plus className="w-3.5 h-3.5 text-emerald-600" />
                 Tambah Baris Akun
               </button>
             </div>

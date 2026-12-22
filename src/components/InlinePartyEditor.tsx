@@ -60,7 +60,7 @@ export default function InlinePartyEditor({ entry, onSave }: InlinePartyEditorPr
 
   if (isEditing) {
     return (
-      <div className="flex items-center gap-1 mt-1 bg-white p-1 rounded-lg border border-indigo-300 shadow-xs max-w-[280px]">
+      <div className="flex items-center gap-1 mt-1 bg-white p-1 rounded-lg border border-emerald-300 shadow-xs max-w-[280px]">
         <input
           ref={inputRef}
           type="text"
@@ -116,10 +116,10 @@ export default function InlinePartyEditor({ entry, onSave }: InlinePartyEditorPr
           setValue(entry.payeeOrPayer || "")
           setIsEditing(true)
         }}
-        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200/80 hover:border-indigo-200 text-[10px] font-semibold transition-all shadow-2xs"
+        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 border border-slate-200/80 hover:border-emerald-200 text-[10px] font-semibold transition-all shadow-2xs"
         title="Ubah nama penyetor / penerima"
       >
-        <Pencil className="w-2.5 h-2.5 text-slate-400 group-hover:text-indigo-600" />
+        <Pencil className="w-2.5 h-2.5 text-slate-400 group-hover:text-emerald-600" />
         <span>Edit</span>
       </button>
     </div>
