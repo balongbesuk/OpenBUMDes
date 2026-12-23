@@ -92,7 +92,7 @@ const TAB_TITLES: Record<string, string> = {
   coa: "Bagan Akun (COA Dinamis)",
   maintenance: "Backup & Pemeliharaan Sistem",
   settings: "Pengaturan & AI",
-  operasional: "Operasional: Laporan per Unit & Impor",
+  operasional: "Laporan Unit",
 }
 
 export default function StislaApp() {
@@ -874,7 +874,7 @@ export default function StislaApp() {
                   }`}
                 >
                   <FileText className="w-5 h-5 shrink-0" />
-                  <span className="text-left leading-tight">Laporan Unit & Impor</span>
+                  <span className="text-left leading-tight">Laporan Unit</span>
                 </button>
 
                 {currentUser?.role === "ADMIN" && (
