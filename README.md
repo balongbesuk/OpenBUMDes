@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.6.2-emerald.svg?style=flat-square" alt="Versi 1.6.2"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.7.7-emerald.svg?style=flat-square" alt="Versi 1.7.7"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square" alt="Lisensi GPL v3"></a>
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Framework-Next.js%2015-black?style=flat-square" alt="Next.js 15"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI-React%2019-61dafb?style=flat-square" alt="React 19"></a>
@@ -98,7 +98,13 @@ Aplikasi ini patuh penuh terhadap dua regulasi akuntansi utama:
 * **Pemisahan Peran (Multi-Role):** Hak akses Administrator (pengaturan, pejabat, audit, backup/restore) dan Operator (kasir & BKU).
 * **Pencadangan Mandiri:** Backup basis data lokal SQLite WAL, restore instan, dan reset sistem berkeamanan tinggi.
 
-### 10. 🧠 Custom AI Skill Audit BUMDes (`.agents/skills/`)
+### 10. 🏪 Laporan per Unit Usaha & Impor Excel
+* **Unit Usaha per Instalasi:** Daftar unit diatur sendiri di Pengaturan (`business_units`), tidak terikat nama unit desa tertentu. Laporan per unit menampilkan pendapatan, beban, laba, dan kas tiap unit; ketuk unit untuk melihat rincian transaksinya.
+* **Impor Excel/CSV:** Pratinjau dulu, validasi server, peringatan duplikat, lalu masuk jurnal lewat jalur simpan yang sama dengan transaksi manual.
+* **Penyisihan Piutang:** Di sub-tab Simpan Pinjam, dihitung dari kolektibilitas (lancar 0,5%, kurang lancar 10%, diragukan 50%, macet 100%) sesuai Kepmendes 136.
+* **Cek Update Model Gemini:** Tombol di Pengaturan membandingkan model yang dipakai dengan daftar resmi Google (ListModels), memberi peringatan bila model sudah obsolete, dan tidak mengganti model tanpa persetujuan admin.
+
+### 11. 🧠 Custom AI Skill Audit BUMDes (`.agents/skills/`)
 * **Kolaborasi Tim AI Terpadu:** Dilengkapi skill auditor mandiri di [`.agents/skills/bumdes-accounting-auditor/`](.agents/skills/bumdes-accounting-auditor/SKILL.md) yang dapat dijalankan melalui AI coding assistant dengan perintah `/bumdes-audit` untuk verifikasi kepatuhan SAK EMKM dan Kepmendes 136/2022.
 
 ---
@@ -196,9 +202,9 @@ Aplikasi siap diakses di port `3000` (atau sambungkan ke domain desa via reverse
 >   ```
 > * **Opsi Cepat & Aman (Untuk VPS Hemat RAM 512 MB – 1 GB):**  
 >   Kompilasi di PC lokal agar VPS tidak kehabisan memori (*out of memory / killed*):
->   1. Di PC lokal: Gunakan berkas `openbumdes-v1.6.2-prod.zip` siap pakai.
->   2. Kirim ke VPS: `scp openbumdes-v1.6.2-prod.zip user@IP_VPS:/var/www/`
->   3. Di VPS: `cd /var/www/openbumdes && unzip -o /var/www/openbumdes-v1.6.2-prod.zip -d . && npx prisma generate && npx prisma db push && pm2 restart openbumdes`
+>   1. Di PC lokal: Gunakan berkas `openbumdes-vX.Y.Z-prod.zip` siap pakai.
+>   2. Kirim ke VPS: `scp openbumdes-vX.Y.Z-prod.zip user@IP_VPS:/var/www/`
+>   3. Di VPS: `cd /var/www/openbumdes && unzip -o /var/www/openbumdes-vX.Y.Z-prod.zip -d . && npx prisma generate && npx prisma db push && pm2 restart openbumdes`
 
 ---
 
