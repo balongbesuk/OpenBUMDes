@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.7.8
+- Pengaturan: model Gemini yang tersedia dari Google otomatis masuk pilihan dropdown saat halaman dibuka; tombol tinggal Cek Update Model untuk menyegarkan daftar. Tombol Pakai dan daftar teks panjang dihapus — pengguna memilih dari dropdown lalu Simpan. Model tersimpan yang sudah usang tetap tampil di dropdown dengan tanda usang, tidak diganti otomatis.
+
 ## v1.7.7
 - Pengaturan: tombol Cek Update Model membaca daftar model resmi Google (ListModels), menampilkan model dipakai vs terbaru kelas cepat. Model tidak diganti otomatis; admin menekan Pakai lalu Simpan.
 

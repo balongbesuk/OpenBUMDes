@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import {
   Sliders,
   Sparkles,
@@ -34,20 +34,61 @@ export default function SettingsTab({
   onSaveSuccess
 }: SettingsTabProps) {
   const logoInputRef = useRef<HTMLInputElement>(null)
-  const [selectedModel, setSelectedModel] = useState(settings.gemini_model || "gemini-3.5-flash")
+  const savedModel = settings.gemini_model || "gemini-3.5-flash"
+  const [selectedModel, setSelectedModel] = useState(savedModel)
   const [modelCheck, setModelCheck] = useState<any>(null)
   const [checkingModel, setCheckingModel] = useState(false)
+  const [modelLoadError, setModelLoadError] = useState("")
 
-  const cekUpdateModel = async () => {
+  const cekUpdateModel = async (manual = true) => {
     setCheckingModel(true)
     try {
       const res = await fetch("/api/ai/models")
       const json = await res.json()
       if (!json.success) throw new Error(json.error || "Gagal cek model.")
       setModelCheck(json)
+      setModelLoadError("")
     } catch (err: any) {
-      showAppAlert("Gagal cek update model: " + err.message, { type: "error" })
+      // Gagal memuat daftar Google tidak boleh mengosongkan dropdown:
+      // pilihan bawaan tetap ditampilkan, admin bisa mencoba lagi.
+      setModelLoadError(err.message || "Gagal cek model.")
+      if (manual) showAppAlert("Gagal cek update model: " + err.message, { type: "error" })
     } finally { setCheckingModel(false) }
+  }
+
+  // Model tersedia otomatis masuk dropdown saat Pengaturan dibuka.
+  useEffect(() => {
+    if (isAiConfigured && currentUser?.role === "ADMIN") void cekUpdateModel(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAiConfigured, currentUser?.role])
+
+  const fallbackModels = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]
+  const googleModels: string[] = Array.isArray(modelCheck?.models) ? modelCheck.models : []
+  const baseModels = googleModels.length ? googleModels : fallbackModels
+  // Model tersimpan/terpilih tidak boleh hilang diam-diam walau sudah
+  // tidak ada di daftar Google; ia tetap tampil dan ditandai usang.
+  const extraModels = [savedModel, selectedModel].filter((m, i, a) => m && !baseModels.includes(m) && a.indexOf(m) === i)
+  const modelOptions = [...baseModels, ...extraModels]
+  const labelModel = (m: string) => {
+    const known: Record<string, string> = {
+      "gemini-3.5-flash": "⚡ Gemini 3.5 Flash (Super Cepat ~1 dtk, Paling Direkomendasikan & Stabil)",
+      "gemini-3.8-flash": "🧠 Gemini 3.8 Flash (High Intelligence - Cerdas)",
+      "gemini-flash-latest": "🔄 Gemini Flash Latest (Versi Otomatis Terbaru)",
+      "gemini-3.5-flash-lite": "🍃 Gemini 3.5 Flash-Lite (Super Ringan & Hemat Kuota)",
+    }
+    let label = known[m]
+    if (!label) {
+      const note = m === modelCheck?.latestModel ? "Terbaru kelas cepat"
+        : m.includes("hydrogen") ? "Kelas cepat"
+        : m.includes("flash-lite") ? "Super ringan & hemat kuota"
+        : m.includes("flash") ? "Cepat"
+        : m.includes("pro") ? "Cerdas, bisa lebih mahal"
+        : ""
+      label = note ? `${m} (${note})` : m
+    }
+    if (googleModels.length && !googleModels.includes(m)) label += " — usang, tidak ada di daftar Google"
+    else if (m === savedModel) label += " — dipakai sekarang"
+    return label
   }
 
   if (currentUser?.role !== "ADMIN") {
@@ -628,44 +669,35 @@ export default function SettingsTab({
               <select
                 name="gemini_model"
                 value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
+                className="w-full min-w-0 min-h-[44px] p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
               >
-                <option value="gemini-3.5-flash">
-                  ⚡ Gemini 3.5 Flash (Super Cepat ~1 dtk, Paling Direkomendasikan & Stabil)
-                </option>
-                <option value="gemini-3.8-flash">
-                  🧠 Gemini 3.8 Flash (High Intelligence - Cerdas)
-                </option>
-                <option value="gemini-flash-latest">
-                  🔄 Gemini Flash Latest (Versi Otomatis Terbaru)
-                </option>
-                <option value="gemini-3.5-flash-lite">
-                  🍃 Gemini 3.5 Flash-Lite (Super Ringan & Hemat Kuota)
-                </option>
-                            {selectedModel && !["gemini-3.5-flash","gemini-3.8-flash","gemini-flash-latest","gemini-3.5-flash-lite"].includes(selectedModel) && (
-                <option value={selectedModel}>{selectedModel} (dipakai sekarang)</option>
-              )}
+                {modelOptions.map((m) => (
+                  <option key={m} value={m}>{labelModel(m)}</option>
+                ))}
               </select>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <button type="button" onClick={cekUpdateModel} disabled={checkingModel} className="min-h-[44px] px-4 rounded-xl border border-emerald-200 bg-white text-emerald-700 text-xs font-bold disabled:opacity-50">
+                <button type="button" onClick={() => cekUpdateModel(true)} disabled={checkingModel} className="min-h-[44px] px-4 rounded-xl border border-emerald-200 bg-white text-emerald-700 text-xs font-bold disabled:opacity-50">
                   {checkingModel ? "Mengecek ke Google..." : "Cek Update Model"}
                 </button>
-                <span className="text-[11px] text-slate-500">Model tidak diganti otomatis.</span>
+                <span className="text-[11px] text-slate-500">Model tidak diganti otomatis. Pilih dari dropdown, lalu Simpan.</span>
               </div>
               {modelCheck && (
                 <div className="mt-2 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
-                  <p>Dipakai sekarang: <strong className="font-mono">{modelCheck.currentModel}</strong>{modelCheck.currentAvailable ? "" : " (tidak ada lagi di daftar Google)"}</p>
-                  <p>Terbaru kelas cepat: <strong className="font-mono">{modelCheck.latestModel || "-"}</strong></p>
-                  {modelCheck.updateAvailable ? (
-                    <button type="button" onClick={() => { setSelectedModel(modelCheck.latestModel); showAppToast("Model dipilih. Tekan Simpan untuk memakai.", "success") }} className="min-h-[44px] px-4 rounded-xl bg-[#047857] text-white font-bold">
-                      Pakai {modelCheck.latestModel}
-                    </button>
-                  ) : <p className="text-emerald-700 font-semibold">Sudah memakai model terbaru kelas cepat.</p>}
-                  <p className="text-[11px] text-slate-400">Tersedia: {modelCheck.models.join(", ")}</p>
+                  <p>Dipakai sekarang: <strong className="font-mono break-all">{modelCheck.currentModel}</strong>{modelCheck.currentAvailable ? "" : " (usang — tidak ada lagi di daftar Google)"}</p>
+                  <p>Terbaru kelas cepat: <strong className="font-mono break-all">{modelCheck.latestModel || "-"}</strong></p>
+                  {googleModels.length > 0 && !googleModels.includes(selectedModel) && (
+                    <p className="text-amber-700 font-semibold">Model terpilih ({selectedModel}) sudah tidak ada di daftar Google. Pilih model lain dari dropdown, lalu Simpan.</p>
+                  )}
+                  {!modelCheck.updateAvailable && (
+                    <p className="text-emerald-700 font-semibold">Sudah memakai model terbaru kelas cepat.</p>
+                  )}
                 </div>
               )}
+              {!modelCheck && modelLoadError && (
+                <p className="mt-2 text-[11px] text-amber-700">Daftar model Google belum bisa dimuat ({modelLoadError}) Pilihan bawaan tetap ditampilkan; tekan Cek Update Model untuk mencoba lagi.</p>
+              )}
               <p className="text-[11px] text-slate-400 mt-1">
-                Cek update membaca daftar model resmi Google. Model baru bisa beda harga/kuota, jadi hanya dipakai bila Anda menekan tombolnya lalu Simpan.
+                Dropdown terisi otomatis dari daftar model resmi Google. Model baru bisa beda harga/kuota, jadi hanya dipakai bila Anda memilihnya dari dropdown lalu menekan Simpan.
               </p>
             </div>
           )}

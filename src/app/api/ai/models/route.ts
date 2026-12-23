@@ -34,7 +34,7 @@ export async function GET() {
       latestModel,
       updateAvailable: Boolean(latestModel && latestModel !== currentModel),
       currentAvailable: models.includes(currentModel),
-      models: models.slice(0, 12),
+      models,
       checkedAt: new Date().toISOString(),
     })
   } catch (err: any) {
