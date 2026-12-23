@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.7.6
+- Mobile: header HP bisa menyusut (judul menu dipotong ellipsis, tombol scan/Catat/avatar 44px) sehingga halaman tidak lagi lebih lebar dari layar dan bottom nav utuh di dalam layar.
+- Kop laporan SPJ 1–5 bertumpuk di HP (logo, identitas, badge); tampilan cetak tetap sejajar.
+- Baris filter/sub-tab di HP membungkus ke baris berikutnya (Simpan Pinjam, Neraca Saldo, EIS, COA); tabel lebar tetap geser di dalam kotaknya.
+
 ## v1.7.5
 - UI/UX mobile: lantai global teks minimum 12px di HP, tombol minimum 44px, input 16px (tidak zoom di iPhone).
 - Buku Kas & Jurnal dan Simpan Pinjam (anggota + pinjaman) di HP jadi kartu tanpa geser samping; tabel tetap untuk desktop/cetak.

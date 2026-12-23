@@ -1126,11 +1126,11 @@ export default function StislaApp() {
 
         {/* ===================== MAIN CONTENT ===================== */}
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
-            <div className="flex items-center gap-3">
+          <header className="h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20 shadow-xs">
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden min-h-[44px] px-2.5 flex items-center gap-1.5 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors font-semibold text-sm"
+                className="lg:hidden min-h-[44px] px-2.5 flex items-center gap-1.5 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors font-semibold text-sm shrink-0"
                 title="Buka Menu"
                 aria-label="Buka menu"
                 aria-expanded={sidebarOpen}
@@ -1139,7 +1139,7 @@ export default function StislaApp() {
                 <span>Menu</span>
               </button>
 
-              <div className="flex items-center gap-2 overflow-hidden">
+              <div className="flex items-center gap-2 overflow-hidden min-w-0">
                 <span className="hidden sm:inline text-slate-400 text-sm font-medium">BUMDes</span>
                 <span className="hidden sm:inline text-slate-300">/</span>
                 <span className="text-slate-800 font-bold text-sm sm:text-base truncate">
@@ -1148,11 +1148,12 @@ export default function StislaApp() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <Link
                 href="/scan"
                 target="_blank"
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-all"
+                aria-label="Mobile AI Scan"
+                className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white min-w-[44px] min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-all"
                 title="Buka Scanner Kamera AI Khusus HP"
               >
                 <Camera className="w-4 h-4" />
@@ -1161,7 +1162,7 @@ export default function StislaApp() {
 
               <button
                 onClick={() => setShowManualModal(true)}
-                className="flex items-center gap-1.5 bg-[#047857] hover:bg-[#065f46] text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-all"
+                className="flex items-center gap-1.5 bg-[#047857] hover:bg-[#065f46] text-white min-h-[44px] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">Catat Transaksi</span>
@@ -1175,7 +1176,7 @@ export default function StislaApp() {
                 <button
                   type="button"
                   onClick={() => setShowUserDropdown(!showUserDropdown)}
-                  className={`flex items-center gap-2.5 p-1 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all duration-200 group text-left ${
+                  className={`flex items-center justify-center gap-2.5 min-w-[44px] p-1 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all duration-200 group text-left ${
                     showUserDropdown
                       ? "bg-emerald-50/90 border-emerald-200 shadow-xs ring-2 ring-emerald-100"
                       : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 shadow-xs"

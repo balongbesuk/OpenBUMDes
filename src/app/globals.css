@@ -192,3 +192,19 @@
   select, textarea { font-size: 16px !important; min-height: 44px; }
   table { font-variant-numeric: tabular-nums; }
 }
+
+/* Anti-meluber mobile (v1.7.6): halaman tak lebih lebar dari layar HP.
+   Baris flex di konten membungkus, anak flex/grid boleh menyusut,
+   tabel lebar tetap geser di dalam kotaknya sendiri. */
+@media screen and (max-width: 767px) {
+  main .flex:not(.flex-nowrap) { flex-wrap: wrap; }
+  main .flex > *, main .grid > * { min-width: 0; }
+  main select, main input, main textarea { max-width: 100%; }
+  main .overflow-x-auto { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  /* Kop laporan SPJ bertumpuk di HP; cetak tetap sejajar (media screen saja) */
+  .report-kop-table, .report-kop-table tbody, .report-kop-table tr,
+  .report-kop-table td { display: block; width: auto !important; }
+  .report-kop-table td { text-align: left !important; padding: 0 !important; }
+  .report-kop-table td + td { margin-top: 10px; }
+  .report-kop-table td:last-child { white-space: normal !important; }
+}

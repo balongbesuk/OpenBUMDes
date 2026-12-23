@@ -113,14 +113,14 @@ export default function EisHealthTab({ settings = {} }: EisHealthTabProps) {
 
       {/* FILTER TAHUN */}
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto min-w-0">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Tahun Evaluasi Buku:
           </label>
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-            className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all cursor-pointer"
+            className="flex-1 sm:flex-none min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all cursor-pointer"
           >
             {[new Date().getFullYear(), 2025, 2024].map((y) => (
               <option key={y} value={y}>
