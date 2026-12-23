@@ -37,7 +37,7 @@ function loadProdTsModule(relPath) {
 }
 
 const { createToken, verifyToken, hashPassword, comparePassword } = loadProdTsModule("src/lib/auth.ts")
-const { urutkanModelGemini } = loadProdTsModule("src/lib/gemini-models.ts")
+const { urutkanModelGemini, saringModelDropdown } = loadProdTsModule("src/lib/gemini-models.ts")
 const { aggregateNeracaFromLines, classifyCashEntriesForLak, computeRollForwardPreview } = loadProdTsModule("src/lib/reports.ts")
 const { getFiscalYearMonth, nextAssetCode, calculateInventoryValuation, validateLoanInstallment, USP_STANDARD_ACCOUNTS } = loadProdTsModule("src/lib/ledger.ts")
 
@@ -162,6 +162,46 @@ async function runSelfChecks() {
     urutkanModelGemini(["models/gemini-3.5-flash","models/gemini-helium","models/gemini-4-hydrogen","models/gemini-3.5-flash-lite","models/gemini-4-live","models/gemini-9-preview"]),
     ["gemini-helium","gemini-4-hydrogen","gemini-3.5-flash","gemini-3.5-flash-lite"]
   )
+
+  // Dropdown ramping: fixture persis screenshot dropdown ilham (20 model).
+  // Hanya versi terbaru per keluarga + alias latest; pro/neon/carbon/argon
+  // dan duplikat gemini-4-helium disembunyikan.
+  const daftarScreenshot = [
+    "gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.7-flash",
+    "gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest",
+    "gemini-omni-1.1-flash", "gemini-omni-1.2-flash", "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-lite-latest",
+    "gemini-4-neon", "gemini-4-carbon", "gemini-2.5-pro", "gemini-pro-latest",
+    "gemini-4-argon", "gemini-4-helium",
+  ]
+  const saring = saringModelDropdown(daftarScreenshot, "gemini-3.5-flash-lite")
+  assert.deepStrictEqual(saring.models, [
+    "gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-flash-latest",
+    "gemini-omni-1.2-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest",
+  ], "Dropdown harus ramping: terbaru per keluarga saja, model dipakai tetap tampil")
+  assert.strictEqual(saring.jumlahDisembunyikan, 13)
+  assert.strictEqual(saring.dipakaiDisembunyikan, false)
+
+  // Model dipakai sudah usang (tidak ada di daftar Google): tetap tampil
+  // agar pengguna sadar dan pindah sendiri, tidak diganti otomatis.
+  const usang = saringModelDropdown(daftarScreenshot, "gemini-2.0-flash")
+  assert.ok(usang.models.includes("gemini-2.0-flash"), "Model dipakai yang usang harus tetap tampil")
+  assert.strictEqual(usang.dipakaiDisembunyikan, true)
+  assert.strictEqual(usang.jumlahDisembunyikan, 13)
+
+  // Model dipakai versi lama/non-cepat: tetap tampil di samping yang terbaru.
+  const lama = saringModelDropdown(daftarScreenshot, "gemini-2.5-flash")
+  assert.ok(lama.models.includes("gemini-2.5-flash") && lama.models.includes("gemini-3.8-flash"))
+  assert.strictEqual(lama.jumlahDisembunyikan, 12)
+  const pro = saringModelDropdown(daftarScreenshot, "gemini-2.5-pro")
+  assert.ok(pro.models.includes("gemini-2.5-pro"), "Model non-cepat yang dipakai harus tetap tampil")
+
+  // Model kelas cepat masa depan yang belum dikenal tetap tampil, dan
+  // versi flash yang lebih baru menyembunyikan yang lama.
+  const masaDepan = saringModelDropdown(
+    [...daftarScreenshot, "gemini-lithium", "gemini-4.0-flash"], "gemini-3.5-flash-lite")
+  assert.ok(masaDepan.models.includes("gemini-lithium"), "Model cepat baru tak dikenal tidak boleh disembunyikan")
+  assert.ok(masaDepan.models.includes("gemini-4.0-flash") && !masaDepan.models.includes("gemini-3.8-flash"))
 
   // 11. Local date string format check & UTC fiscal year-month check (src/lib/ledger.ts)
   const testDate = new Date(2026, 9, 29, 2, 30, 0)

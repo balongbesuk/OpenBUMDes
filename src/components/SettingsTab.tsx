@@ -13,6 +13,7 @@ import {
   Wallet
 } from "lucide-react"
 import { showAppAlert, showAppToast } from "@/components/ui/AppDialog"
+import { saringModelDropdown } from "@/lib/gemini-models"
 
 interface SettingsTabProps {
   settings: Record<string, string>
@@ -64,7 +65,13 @@ export default function SettingsTab({
 
   const fallbackModels = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]
   const googleModels: string[] = Array.isArray(modelCheck?.models) ? modelCheck.models : []
-  const baseModels = googleModels.length ? googleModels : fallbackModels
+  // Dropdown hanya model yang masih layak: versi terbaru per keluarga,
+  // kelas non-cepat dan model lama disembunyikan. Model dipakai tetap
+  // tampil walau lama/usang agar pengguna pindah sendiri.
+  const saringan = googleModels.length
+    ? saringModelDropdown(googleModels, savedModel)
+    : { models: fallbackModels, jumlahDisembunyikan: 0, dipakaiDisembunyikan: false }
+  const baseModels = saringan.models
   // Model tersimpan/terpilih tidak boleh hilang diam-diam walau sudah
   // tidak ada di daftar Google; ia tetap tampil dan ditandai usang.
   const extraModels = [savedModel, selectedModel].filter((m, i, a) => m && !baseModels.includes(m) && a.indexOf(m) === i)
@@ -87,7 +94,9 @@ export default function SettingsTab({
       label = note ? `${m} (${note})` : m
     }
     if (googleModels.length && !googleModels.includes(m)) label += " — usang, tidak ada di daftar Google"
-    else if (m === savedModel) label += " — dipakai sekarang"
+    else if (m === savedModel) label += saringan.dipakaiDisembunyikan
+      ? " — dipakai sekarang (model lama, ada pilihan lebih baru)"
+      : " — dipakai sekarang"
     return label
   }
 
@@ -685,6 +694,9 @@ export default function SettingsTab({
                 <div className="mt-2 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
                   <p>Dipakai sekarang: <strong className="font-mono break-all">{modelCheck.currentModel}</strong>{modelCheck.currentAvailable ? "" : " (usang — tidak ada lagi di daftar Google)"}</p>
                   <p>Terbaru kelas cepat: <strong className="font-mono break-all">{modelCheck.latestModel || "-"}</strong></p>
+                  {saringan.jumlahDisembunyikan > 0 && (
+                    <p>{saringan.jumlahDisembunyikan} model lama/usang disembunyikan dari dropdown.</p>
+                  )}
                   {googleModels.length > 0 && !googleModels.includes(selectedModel) && (
                     <p className="text-amber-700 font-semibold">Model terpilih ({selectedModel}) sudah tidak ada di daftar Google. Pilih model lain dari dropdown, lalu Simpan.</p>
                   )}

@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.7.9
+- Pengaturan: dropdown model Gemini disaring ramping dari daftar Google — hanya versi terbaru per keluarga kelas cepat plus alias latest; model lama yang sudah tergantikan, duplikat, dan kelas non-cepat/mahal (Pro, Neon, Carbon, Argon) disembunyikan, panel Cek Update Model menyebut berapa model lama/usang yang disembunyikan. Model yang sedang dipakai tetap tampil walau lama/non-cepat/sudah tidak ada di daftar Google (bertanda usang + peringatan) agar pengguna pindah sendiri; tidak ada ganti otomatis. Model kelas cepat baru yang belum dikenal tetap tampil.
+
 ## v1.7.8
 - Pengaturan: model Gemini yang tersedia dari Google otomatis masuk pilihan dropdown saat halaman dibuka; tombol tinggal Cek Update Model untuk menyegarkan daftar. Tombol Pakai dan daftar teks panjang dihapus — pengguna memilih dari dropdown lalu Simpan. Model tersimpan yang sudah usang tetap tampil di dropdown dengan tanda usang, tidak diganti otomatis.
 

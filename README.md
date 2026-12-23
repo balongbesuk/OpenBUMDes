@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.7.8-emerald.svg?style=flat-square" alt="Versi 1.7.8"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.7.9-emerald.svg?style=flat-square" alt="Versi 1.7.9"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square" alt="Lisensi GPL v3"></a>
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Framework-Next.js%2015-black?style=flat-square" alt="Next.js 15"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI-React%2019-61dafb?style=flat-square" alt="React 19"></a>
@@ -102,7 +102,7 @@ Aplikasi ini patuh penuh terhadap dua regulasi akuntansi utama:
 * **Unit Usaha per Instalasi:** Daftar unit diatur sendiri di Pengaturan (`business_units`), tidak terikat nama unit desa tertentu. Laporan per unit menampilkan pendapatan, beban, laba, dan kas tiap unit; ketuk unit untuk melihat rincian transaksinya.
 * **Impor Excel/CSV:** Pratinjau dulu, validasi server, peringatan duplikat, lalu masuk jurnal lewat jalur simpan yang sama dengan transaksi manual.
 * **Penyisihan Piutang:** Di sub-tab Simpan Pinjam, dihitung dari kolektibilitas (lancar 0,5%, kurang lancar 10%, diragukan 50%, macet 100%) sesuai Kepmendes 136.
-* **Cek Update Model Gemini:** Model yang tersedia dari daftar resmi Google (ListModels) otomatis masuk pilihan dropdown di Pengaturan; tombol Cek Update Model hanya menyegarkan daftar dan memberi peringatan bila model sudah obsolete. Model tidak diganti tanpa admin memilih dari dropdown lalu menekan Simpan.
+* **Cek Update Model Gemini:** Model yang tersedia dari daftar resmi Google (ListModels) otomatis masuk pilihan dropdown di Pengaturan; tombol Cek Update Model hanya menyegarkan daftar dan memberi peringatan bila model sudah obsolete. Dropdown disaring ramping — hanya versi terbaru per keluarga model kelas cepat; model lama/usang dan kelas non-cepat (mis. Pro) disembunyikan, kecuali model yang sedang dipakai tetap tampil bertanda agar admin pindah sendiri. Model tidak diganti tanpa admin memilih dari dropdown lalu menekan Simpan.
 
 ### 11. 🧠 Custom AI Skill Audit BUMDes (`.agents/skills/`)
 * **Kolaborasi Tim AI Terpadu:** Dilengkapi skill auditor mandiri di [`.agents/skills/bumdes-accounting-auditor/`](.agents/skills/bumdes-accounting-auditor/SKILL.md) yang dapat dijalankan melalui AI coding assistant dengan perintah `/bumdes-audit` untuk verifikasi kepatuhan SAK EMKM dan Kepmendes 136/2022.
