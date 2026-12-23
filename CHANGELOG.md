@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.7.7
+- Pengaturan: tombol Cek Update Model membaca daftar model resmi Google (ListModels), menampilkan model dipakai vs terbaru kelas cepat. Model tidak diganti otomatis; admin menekan Pakai lalu Simpan.
+
 ## v1.7.6
 - Mobile: header HP bisa menyusut (judul menu dipotong ellipsis, tombol scan/Catat/avatar 44px) sehingga halaman tidak lagi lebih lebar dari layar dan bottom nav utuh di dalam layar.
 - Kop laporan SPJ 1–5 bertumpuk di HP (logo, identitas, badge); tampilan cetak tetap sejajar.

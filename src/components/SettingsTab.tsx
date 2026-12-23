@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useRef } from "react"
+import React, { useRef, useState } from "react"
 import {
   Sliders,
   Sparkles,
@@ -34,6 +34,21 @@ export default function SettingsTab({
   onSaveSuccess
 }: SettingsTabProps) {
   const logoInputRef = useRef<HTMLInputElement>(null)
+  const [selectedModel, setSelectedModel] = useState(settings.gemini_model || "gemini-3.5-flash")
+  const [modelCheck, setModelCheck] = useState<any>(null)
+  const [checkingModel, setCheckingModel] = useState(false)
+
+  const cekUpdateModel = async () => {
+    setCheckingModel(true)
+    try {
+      const res = await fetch("/api/ai/models")
+      const json = await res.json()
+      if (!json.success) throw new Error(json.error || "Gagal cek model.")
+      setModelCheck(json)
+    } catch (err: any) {
+      showAppAlert("Gagal cek update model: " + err.message, { type: "error" })
+    } finally { setCheckingModel(false) }
+  }
 
   if (currentUser?.role !== "ADMIN") {
     return (
@@ -612,7 +627,7 @@ export default function SettingsTab({
               </label>
               <select
                 name="gemini_model"
-                defaultValue={settings.gemini_model || "gemini-3.5-flash"}
+                value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)}
                 className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium focus:outline-none focus:border-[#047857]"
               >
                 <option value="gemini-3.5-flash">
@@ -627,9 +642,30 @@ export default function SettingsTab({
                 <option value="gemini-3.5-flash-lite">
                   🍃 Gemini 3.5 Flash-Lite (Super Ringan & Hemat Kuota)
                 </option>
+                            {selectedModel && !["gemini-3.5-flash","gemini-3.8-flash","gemini-flash-latest","gemini-3.5-flash-lite"].includes(selectedModel) && (
+                <option value={selectedModel}>{selectedModel} (dipakai sekarang)</option>
+              )}
               </select>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button type="button" onClick={cekUpdateModel} disabled={checkingModel} className="min-h-[44px] px-4 rounded-xl border border-emerald-200 bg-white text-emerald-700 text-xs font-bold disabled:opacity-50">
+                  {checkingModel ? "Mengecek ke Google..." : "Cek Update Model"}
+                </button>
+                <span className="text-[11px] text-slate-500">Model tidak diganti otomatis.</span>
+              </div>
+              {modelCheck && (
+                <div className="mt-2 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
+                  <p>Dipakai sekarang: <strong className="font-mono">{modelCheck.currentModel}</strong>{modelCheck.currentAvailable ? "" : " (tidak ada lagi di daftar Google)"}</p>
+                  <p>Terbaru kelas cepat: <strong className="font-mono">{modelCheck.latestModel || "-"}</strong></p>
+                  {modelCheck.updateAvailable ? (
+                    <button type="button" onClick={() => { setSelectedModel(modelCheck.latestModel); showAppToast("Model dipilih. Tekan Simpan untuk memakai.", "success") }} className="min-h-[44px] px-4 rounded-xl bg-[#047857] text-white font-bold">
+                      Pakai {modelCheck.latestModel}
+                    </button>
+                  ) : <p className="text-emerald-700 font-semibold">Sudah memakai model terbaru kelas cepat.</p>}
+                  <p className="text-[11px] text-slate-400">Tersedia: {modelCheck.models.join(", ")}</p>
+                </div>
+              )}
               <p className="text-[11px] text-slate-400 mt-1">
-                Model Gemini 3.5 Flash sangat disarankan karena memiliki respons instan (~1 detik) dan terbukti paling stabil membaca foto nota/struk.
+                Cek update membaca daftar model resmi Google. Model baru bisa beda harga/kuota, jadi hanya dipakai bila Anda menekan tombolnya lalu Simpan.
               </p>
             </div>
           )}

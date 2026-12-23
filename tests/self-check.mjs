@@ -37,6 +37,7 @@ function loadProdTsModule(relPath) {
 }
 
 const { createToken, verifyToken, hashPassword, comparePassword } = loadProdTsModule("src/lib/auth.ts")
+const { urutkanModelGemini } = loadProdTsModule("src/lib/gemini-models.ts")
 const { aggregateNeracaFromLines, classifyCashEntriesForLak, computeRollForwardPreview } = loadProdTsModule("src/lib/reports.ts")
 const { getFiscalYearMonth, nextAssetCode, calculateInventoryValuation, validateLoanInstallment, USP_STANDARD_ACCOUNTS } = loadProdTsModule("src/lib/ledger.ts")
 
@@ -156,6 +157,11 @@ async function runSelfChecks() {
   }
   assert.strictEqual(attempts.size, 1, "Expired rate limit attempts must be pruned")
   assert.strictEqual(attempts.has("ip2:user2"), true, "Active rate limit must be retained")
+
+  assert.deepStrictEqual(
+    urutkanModelGemini(["models/gemini-3.5-flash","models/gemini-helium","models/gemini-4-hydrogen","models/gemini-3.5-flash-lite","models/gemini-4-live","models/gemini-9-preview"]),
+    ["gemini-helium","gemini-4-hydrogen","gemini-3.5-flash","gemini-3.5-flash-lite"]
+  )
 
   // 11. Local date string format check & UTC fiscal year-month check (src/lib/ledger.ts)
   const testDate = new Date(2026, 9, 29, 2, 30, 0)
