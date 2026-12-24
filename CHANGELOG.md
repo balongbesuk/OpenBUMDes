@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.2
+- Laporan Unit: kartu unit induk/umum (unit pertama di Pengaturan) menampilkan blok "Ringkasan laba unit" — pendapatan, beban, dan laba/rugi tiap unit lain pada tahun terpilih plus total laba unit. Murni tampilan untuk dibaca: tidak dijumlahkan lagi ke pendapatan/beban/total laporan, dan laporan SPJ 1–5 tidak berubah.
+
 ## v1.8.1
 - Satu form chat untuk semua transaksi: kotak "Catat Transaksi Otomatis dengan Chat Gemini AI" di Buku Kas & Jurnal kini juga mendeteksi mutasi Simpan Pinjam — angsuran empat komponen (pokok/bunga/administrasi/tabungan wajib), setor/tarik simpanan, dan pencairan pinjaman baru. Gemini hanya membaca maksud; aplikasi mencocokkan nama anggota secara deterministik, nama mirip beberapa orang atau rincian kurang ditampilkan sebagai pratinjau yang harus dilengkapi operator (tidak ditebak), dan simpan mutasi lewat jalur yang sama dengan form Bayar Angsuran sehingga buku bantu anggota dan jurnal berubah bersamaan. Transaksi umum dan Scan Nota tetap seperti sebelumnya, dan pratinjau bisa dialihkan kembali ke transaksi umum bila deteksi keliru.
 

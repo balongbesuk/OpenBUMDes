@@ -28,6 +28,25 @@ function UspBalance({ r }: { r: any }) {
       : "Saldo ini dari buku bantu anggota dan tidak ditambahkan ke pendapatan/total di atas."}</p>
   </div>
 }
+function UnitSummary({ rows }: { rows: any[] }) {
+  const others = (rows || []).slice(1)
+  if (!others.length) return null
+  const totalLaba = others.reduce((s, r) => s + (Number(r.laba) || 0), 0)
+  return <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
+    <p className="font-bold text-emerald-900">Ringkasan laba unit</p>
+    <div className="mt-2 space-y-2">
+      {others.map((r) => <div key={r.unit} className="min-w-0">
+        <p className="font-semibold break-words">{r.unit}</p>
+        <dl className="mt-0.5 grid grid-cols-3 gap-x-3 gap-y-1">
+          {[["Pendapatan", r.pendapatan], ["Beban", r.beban], ["Laba", r.laba]].map(([label, v]: any) =>
+            <div key={label} className="min-w-0"><dt className="text-[11px] text-slate-500">{label}</dt><dd className={`font-mono tabular-nums break-words ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</dd></div>)}
+        </dl>
+      </div>)}
+    </div>
+    <p className="mt-2 border-t border-emerald-200 pt-2 font-bold">Total laba unit: <span className="font-mono tabular-nums">{formatRupiah(totalLaba)}</span></p>
+    <p className="mt-1 text-[11px] text-slate-500">Ringkasan saja, tidak dijumlahkan lagi ke pendapatan/beban/total laporan.</p>
+  </div>
+}
 function Rincian({ r }: { r: any }) {
   if (!(r.transactions || []).length) return <div className="border border-slate-200 rounded-xl bg-white p-3 text-xs text-slate-500">Belum ada transaksi</div>
   return <div className="space-y-2">
@@ -108,10 +127,11 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
           <p className="text-[11px] text-slate-500 mb-3">Ketuk nama unit untuk rincian transaksinya. Unit mengikuti Pengaturan unit usaha instalasi ini.</p>
           {/* Mobile: kartu per unit, tanpa geser samping */}
           <div className="space-y-3 md:hidden">
-            {(unitData?.rows || []).map((r: any) => (
+            {(unitData?.rows || []).map((r: any, idx: number) => (
               <section key={r.unit} className="rounded-xl border border-slate-200 p-3">
                 <button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-bold text-sm text-[#065f46]"><span className="min-w-0 break-words">{r.unit}</span><span aria-hidden="true">{openUnit === r.unit ? "▾" : "▸"}</span></button>
                 <MetricGrid r={r} />
+                {idx === 0 && <UnitSummary rows={unitData.rows} />}
                 <UspBalance r={r} />
                 {openUnit === r.unit && <div className="mt-3 border-t border-slate-100 pt-3"><Rincian r={r} /></div>}
               </section>
@@ -123,9 +143,10 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
           <table className="w-full text-xs">
             <thead><tr className="text-left text-slate-500 border-b"><th className="py-2 pr-3">Unit</th>{["Pendapatan", "Beban", "Laba", "Kas Masuk", "Kas Keluar"].map((h) => <th key={h} className="py-2 px-3 text-right">{h}</th>)}<th className="py-2 pl-3 text-right">Transaksi</th></tr></thead>
             <tbody>
-              {(unitData?.rows || []).map((r: any) => (
+              {(unitData?.rows || []).map((r: any, idx: number) => (
                 <React.Fragment key={r.unit}>
                 <tr className="border-b border-slate-100"><td className="py-1 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="min-h-11 text-left font-semibold text-[#065f46]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td>{metrics(r).map(([label, v]) => <td key={label} className={`py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</td>)}<td className="py-2 pl-3 text-right">{r.jumlahTransaksi}</td></tr>
+                {idx === 0 && unitData.rows.length > 1 && <tr className="border-b border-slate-100"><td colSpan={7} className="pb-3"><UnitSummary rows={unitData.rows} /></td></tr>}
                 {r.uspBalance && <tr className="border-b border-slate-100"><td colSpan={7} className="pb-3"><UspBalance r={r} /></td></tr>}
                 {openUnit === r.unit && <tr className="bg-slate-50"><td colSpan={7} className="p-3"><Rincian r={r} /></td></tr>}
                 </React.Fragment>
