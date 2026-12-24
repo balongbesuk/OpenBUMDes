@@ -948,7 +948,7 @@ export default function LpjPrintModal({
                 className="text-[9.5px] font-semibold text-slate-500 uppercase tracking-wider"
                 style={{ fontSize: "9.5px", fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "4px" }}
               >
-                Unit Usaha: Gedung Serbaguna (GSG) &bull; Persewaan Kios Pasar &bull; Jasa PPOB &bull; Simpan Pinjam
+                Unit Usaha: {(settings.business_units || "Unit Umum").split(",").map((u: string) => u.trim()).filter(Boolean).join(" • ")}
               </div>
             </div>
 

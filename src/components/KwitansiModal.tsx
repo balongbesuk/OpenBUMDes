@@ -112,7 +112,7 @@ export default function KwitansiModal({
     "1.1.01.01": "Kas Tunai di Bendahara",
     "1.1.01.02": "Kas Kecil (Petty Cash)",
     "1.1.01.06": "Kas Rekening Bank Jatim",
-    "1.1.01.07": "Kas Rekening Bank Jombang",
+    "1.1.01.07": "Kas Rekening Bank Daerah",
     "1.1.03.01": "Piutang Usaha GSG & Sewa",
     "1.1.03.99": "Piutang Lain-lain (SPP / Pinjaman)",
     "1.1.04.01": "Penyisihan Piutang Usaha Tak Tertagih",
@@ -477,7 +477,7 @@ export default function KwitansiModal({
                     <div className="text-[10px] text-slate-300 italic">( Tanda Tangan )</div>
                     <div className="border-t border-dotted border-slate-400 pt-1">
                       <span className="font-bold text-slate-800 block text-[11px] truncate">
-                        {settings.treasurer_name || "Mamik Kurniawati"}
+                        {settings.treasurer_name || "Nama Bendahara"}
                       </span>
                       <span className="text-[9px] text-slate-400">Verifikator Kas/Bank</span>
                     </div>
@@ -505,7 +505,7 @@ export default function KwitansiModal({
                     <div className="text-[10px] text-slate-300 italic">( Tanda Tangan )</div>
                     <div className="border-t border-dotted border-slate-400 pt-1">
                       <span className="font-bold text-slate-800 block text-[11px] truncate">
-                        {settings.director_name || "Dodik Susanto, S.Fil.I"}
+                        {settings.director_name || "Nama Direktur"}
                       </span>
                       <span className="text-[9px] text-slate-400">Direktur / Ketua</span>
                     </div>
@@ -523,7 +523,7 @@ export default function KwitansiModal({
                     <div className="text-[10px] text-slate-300 italic">( Tanda Tangan )</div>
                     <div className="border-t border-dotted border-slate-400 pt-1">
                       <span className="font-bold text-slate-800 block text-[11px] truncate">
-                        {settings.operator_name || "Budi Santoso"}
+                        {settings.operator_name || "Nama Operator"}
                       </span>
                       <span className="text-[9px] text-slate-400">Pencatat</span>
                     </div>
@@ -551,7 +551,7 @@ export default function KwitansiModal({
                     <div className="text-[10px] text-slate-300 italic">( Tanda Tangan )</div>
                     <div className="border-t border-dotted border-slate-400 pt-1">
                       <span className="font-bold text-slate-800 block text-[11px] truncate">
-                        {settings.treasurer_name || "Siti Fatimah"}
+                        {settings.treasurer_name || "Nama Bendahara"}
                       </span>
                       <span className="text-[9px] text-slate-400">
                         {isBKM ? "Penerima Uang" : "Yang Menyerahkan"}

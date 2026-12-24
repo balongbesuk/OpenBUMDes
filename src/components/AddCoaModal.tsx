@@ -214,7 +214,7 @@ export default function AddCoaModal({
             </span>
           </div>
           <p className="text-[11px] text-slate-600">
-            Ketik usulan akun (misal: <em>Rekening Bank Jombang</em> atau <em>Sewa Lapak PKL</em>), AI akan mencarikan kelompok & nomor kosong:
+            Ketik usulan akun (misal: <em>Rekening Bank Daerah</em> atau <em>Sewa Lapak PKL</em>), AI akan mencarikan kelompok & nomor kosong:
           </p>
           <div className="flex gap-2">
             <input
@@ -222,7 +222,7 @@ export default function AddCoaModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAiRecommend())}
-              placeholder="Contoh: Rekening Bank Jombang..."
+              placeholder="Contoh: Rekening Bank Daerah..."
               className="flex-1 bg-white text-slate-800 text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-[#047857] transition-colors"
             />
             <button
@@ -352,7 +352,7 @@ export default function AddCoaModal({
             <input
               type="text"
               required
-              placeholder="Contoh: Kas di Bank Jombang atau Sewa Lapak PKL"
+              placeholder="Contoh: Kas di Bank Daerah atau Sewa Lapak PKL"
               value={form.name}
               onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
               className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#047857] transition-colors"

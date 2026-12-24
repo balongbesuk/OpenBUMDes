@@ -416,8 +416,8 @@ export async function parseTransactionWithGemini(userText: string, imageBase64?:
   }
 
   const standardUspExamples = `\n\nCONTOH STANDAR TRANSAKSI SIMPAN PINJAM (USP) KEPMENDES 136:
-Contoh Pembayaran Angsuran Majemuk: "Terima pembayaran dari Pak Ilham Hendrik total Rp 1.140.000 tunai dengan rincian: angsuran pokok pinjaman 1.000.000, simpanan 30.000, jasa bunga 90.000, admin 20.000" -> Jenis: BKM, Pihak: Pak Ilham Hendrik, Unit: Unit Simpan Pinjam (USP), Total: 1140000, Jurnal: [DEBIT 1.1.01.01 (1140000), KREDIT 1.1.02.01 (1000000), KREDIT 2.1.01.02 (30000), KREDIT 4.1.08.01 (90000), KREDIT 4.1.08.02 (20000)]
-Contoh Pencairan Pinjaman: "Pencairan pinjaman 1 juta tunai kepada Pak Ilham Hendrik" -> Jenis: BKK, Pihak: Pak Ilham Hendrik, Unit: Unit Simpan Pinjam (USP), Total: 1000000, Jurnal: [DEBIT 1.1.02.01 (1000000), KREDIT 1.1.01.01 (1000000)]`;
+Contoh Pembayaran Angsuran Majemuk: "Terima pembayaran dari Pak Budi total Rp 1.140.000 tunai dengan rincian: angsuran pokok pinjaman 1.000.000, simpanan 30.000, jasa bunga 90.000, admin 20.000" -> Jenis: BKM, Pihak: Pak Budi, Unit: Unit Simpan Pinjam (USP), Total: 1140000, Jurnal: [DEBIT 1.1.01.01 (1140000), KREDIT 1.1.02.01 (1000000), KREDIT 2.1.01.02 (30000), KREDIT 4.1.08.01 (90000), KREDIT 4.1.08.02 (20000)]
+Contoh Pencairan Pinjaman: "Pencairan pinjaman 1 juta tunai kepada Pak Budi" -> Jenis: BKK, Pihak: Pak Budi, Unit: Unit Simpan Pinjam (USP), Total: 1000000, Jurnal: [DEBIT 1.1.02.01 (1000000), KREDIT 1.1.01.01 (1000000)]`;
 
   // 2b. Ambil unit usaha aktif di BUMDes ini secara dinamis (dari Pengaturan atau riwayat transaksi)
   let activeBusinessUnits: string[] = []
@@ -491,7 +491,7 @@ ATURAN WAJIB:
    - Jika transaksi berkaitan dengan pinjaman, angsuran, simpanan anggota, jasa bunga, atau administrasi pinjaman:
      * Unit Usaha Penanggung Jawab (unitName) WAJIB: "Unit Simpan Pinjam (USP)".
      * Pokok Pinjaman Pribadi / Perorangan / Warga: WAJIB gunakan [1.1.02.01] Piutang Pinjaman Masyarakat (KREDIT saat terima angsuran/pelunasan pokok, DEBIT saat pencairan pinjaman baru).
-       JANGAN gunakan [1.1.02.02] kecuali jika teks secara eksplisit menyebut "kelompok tani", "poktan", atau "gapoktan". Jika menyebut nama warga individu (seperti Pak Ilham Hendrik, Bu Siti, dsb.), WAJIB gunakan [1.1.02.01].
+       JANGAN gunakan [1.1.02.02] kecuali jika teks secara eksplisit menyebut "kelompok tani", "poktan", atau "gapoktan". Jika menyebut nama warga individu (seperti Pak Budi, Bu Siti, dsb.), WAJIB gunakan [1.1.02.01].
      * Simpanan Anggota:
        - Simpanan Wajib: [2.1.01.02] Simpanan Wajib Anggota (KREDIT saat terima setoran).
        - Simpanan Sukarela: [2.1.01.03] Simpanan Sukarela Anggota (KREDIT saat terima setoran).

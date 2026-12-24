@@ -86,7 +86,7 @@ export async function GET(request: Request) {
   }
 }
 
-// POST: Add a new dynamic account to COA (e.g. 1.1.01.07 Kas di Bank Jombang)
+// POST: Add a new dynamic account to COA (e.g. 1.1.01.07 Kas di Bank Daerah)
 export async function POST(request: Request) {
   try {
     const session = await getUserSession()

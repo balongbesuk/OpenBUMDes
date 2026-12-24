@@ -86,7 +86,7 @@ async function main() {
     { key: "regency_name", value: "" },
     { key: "director_name", value: "" },
     { key: "treasurer_name", value: "" },
-    { key: "operator_name", value: "Budi Santoso" },
+    { key: "operator_name", value: "" },
     { key: "village_head", value: "" },
     { key: "supervisor_name", value: "" },
     { key: "business_units", value: "Unit Umum, Unit Simpan Pinjam (USP), Unit Perdagangan & Toko Desa, Unit Persewaan & Properti, Unit Jasa & Pariwisata Desa, Unit Digital & PPOB" },

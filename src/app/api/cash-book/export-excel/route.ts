@@ -32,10 +32,10 @@ export async function GET(request: Request) {
     settings.forEach((s) => {
       settingMap[s.key] = s.value
     })
-    const bumdesName = settingMap["bumdes_name"] || "BAROKAH"
-    const villageName = settingMap["village_name"] || "Balongbesuk"
-    const districtName = settingMap["subdistrict_name"] || settingMap["district_name"] || "Diwek"
-    const regencyName = settingMap["regency_name"] || "Jombang"
+    const bumdesName = settingMap["bumdes_name"] || "BUM Desa"
+    const villageName = settingMap["village_name"] || "Desa"
+    const districtName = settingMap["subdistrict_name"] || settingMap["district_name"] || ""
+    const regencyName = settingMap["regency_name"] || ""
 
     // 2. Fetch Chart of Accounts (COA)
     const coaList = await db.ledgerAccount.findMany()

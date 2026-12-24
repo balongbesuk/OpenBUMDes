@@ -1047,7 +1047,7 @@ export default function ClosingTab({
                   rows={2}
                   value={closingNotes}
                   onChange={(e) => setClosingNotes(e.target.value)}
-                  placeholder="Contoh: Disahkan dalam Musyawarah Desa LPJ Akhir Tahun BUMDes Barokah..."
+                  placeholder="Contoh: Disahkan dalam Musyawarah Desa LPJ Akhir Tahun BUM Desa..."
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>

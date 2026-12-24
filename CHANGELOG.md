@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.4
+- Audit hardcode agar bisa dipakai semua desa: identitas BUMDes/desa/kecamatan/kabupaten, nama direktur/bendahara/operator, dan daftar unit usaha kini selalu dari Pengaturan per instalasi (default netral "BUM Desa"/"Desa"/"Nama ..."), bukan nama desa tertentu. Akun standar 1.1.01.07 diganti "Kas di Bank Daerah". Fitur tombol "Contoh Data SPJ 2025" beserta aksi muat data contoh dihapus — data awal anggota diisi lewat Tambah Anggota/Impor, bukan data desa lain. Contoh teks isian digenerikkan.
+
 ## v1.8.3
 - Dashboard: kartu "Total Kas & Bank" dan Likuiditas Kas kini menampilkan kas tunai + bank saja (akun 1.1.01*), bukan subtotal aset lancar yang ikut menghitung piutang/persediaan/aset lain. Baris Struktur Modal diganti label "Aset Lancar" dengan nilai total aset lancar agar jumlahnya cocok ke Total Aset.
 

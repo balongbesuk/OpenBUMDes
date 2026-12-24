@@ -439,7 +439,7 @@ export default function SettingsTab({
               type="text"
               name="bumdes_address"
               defaultValue={settings.bumdes_address || ""}
-              placeholder="Contoh: Jl. Raya Balongbesuk No. 12, Kec. Diwek, Kab. Jombang"
+              placeholder="Contoh: Jl. Raya Desa No. 1, Kec. ..., Kab. ..."
               className="w-full p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#047857]"
             />
           </div>

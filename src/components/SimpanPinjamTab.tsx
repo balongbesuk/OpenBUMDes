@@ -302,37 +302,6 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
     }
   }
 
-  // Seed sample data from SPJ 2025 Balongbesuk
-  const handleSeedSampleData = async () => {
-    const confirmed = await showAppConfirm(
-      "Apakah Anda ingin memuat data awal Unit Simpan Pinjam BUMDes sesuai laporan riil SPJ 2025 Balongbesuk?\n\n• 65 Anggota Warga & Kelompok Tani (GAPOKTAN)\n• Total Simpanan Pokok & Wajib: Rp 17.840.000\n• Total Piutang Pinjaman USP: Rp 89.000.000\n\nSeluruh nama anggota dan saldo diisi secara rinci per orang sesuai dokumen SPJ asli.",
-      {
-        title: "Muat Data Rinci SPJ 2025 Balongbesuk",
-        confirmText: "Muat Data Rinci",
-        cancelText: "Batal",
-        type: "info"
-      }
-    )
-    if (!confirmed) return
-
-    try {
-      const res = await fetch("/api/loans", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "SEED_SAMPLE_DATA", force: true })
-      })
-      const json = await res.json()
-      if (json.success) {
-        showAppToast("Data contoh standar Simpan Pinjam berhasil dimuat!", "success")
-        loadData()
-      } else {
-        showAppAlert(json.error || "Gagal memuat data contoh", { type: "error" })
-      }
-    } catch (err: any) {
-      showAppAlert("Error: " + err.message, { type: "error" })
-    }
-  }
-
   // Delete member (Admin only)
   const handleDeleteMember = async (member: any) => {
     if (!isAdmin) {
@@ -416,15 +385,6 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {members.length === 0 && (
-            <button
-              onClick={handleSeedSampleData}
-              className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-all flex items-center gap-1.5"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-amber-600" />
-              Contoh Data SPJ 2025
-            </button>
-          )}
 
           <button
             onClick={() => {
@@ -797,7 +757,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 ) : members.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-12 text-center text-slate-400">
-                      Belum ada data anggota simpan pinjam. Klik tombol <strong>&quot;Tambah Anggota&quot;</strong> atau <strong>&quot;Contoh Data SPJ 2025&quot;</strong>.
+                      Belum ada data anggota simpan pinjam. Klik tombol <strong>&quot;Tambah Anggota&quot;</strong>.
                     </td>
                   </tr>
                 ) : (
