@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.0
+- Simpan Pinjam: form angsuran kini dipecah empat komponen dalam satu pembayaran — pokok, bunga, administrasi, dan tabungan wajib — dengan jurnal seimbang dan tabungan wajib anggota ikut bertambah.
+- Pendapatan Simpan Pinjam terpisah: bunga masyarakat (4.1.08.01), administrasi (4.1.08.02), dan bunga poktan/kelompok (4.1.08.03), supaya Laba Rugi bisa membedakan masyarakat vs poktan.
+- Rekap Simpan Pinjam menambah tabel arus kas unit per tahun: piutang masuk, tabungan masuk/keluar, bunga masyarakat/poktan, administrasi, penyaluran pinjaman, penyetoran ke pengurus, dan kas unit akhir menurut jurnal unit.
+- Cetak daftar piutang (tahun lalu, masuk, keluar, sisa) dan daftar tabungan pokok serta wajib sebagai dua daftar terpisah (saldo awal tahun, masuk, sisa).
+- Laporan Unit: kartu unit Simpan Pinjam menampilkan blok saldo berjalan (piutang beredar, tabungan anggota, peminjam aktif) tanpa ditambahkan ke pendapatan/total; bila belum ada jurnal tahun ini ada penjelasan kenapa pendapatan masih Rp0.
+- Bahasa operator: banner pencocokan tabungan/piutang dengan neraca diberi kalimat penjelas dan petunjuk, kartu ringkasan diberi penanda tanggal mutasi terakhir dan data belum lengkap, keterangan saldo awal di form Tambah Anggota, peringatan bila jurnal otomatis dimatikan, keterangan Penyisihan Piutang berlabel dengan konfirmasi sebelum jurnal penyesuaian, dan istilah disederhanakan (Anggota, Rekap Simpan Pinjam).
+
 ## v1.7.10
 - Menu "Laporan Unit & Impor" diganti judulnya menjadi "Laporan Unit" saja (sidebar dan judul halaman); sub-tab Impor Excel di dalamnya tetap ada.
 

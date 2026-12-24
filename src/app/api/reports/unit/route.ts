@@ -14,6 +14,23 @@ export async function GET(request: Request) {
     })
     const unitSetting = await db.setting.findUnique({ where: { key: "business_units" } })
     const units = parseBusinessUnits(unitSetting?.value)
-    return NextResponse.json({ success: true, data: { year, units, ...aggregateUnitReport(entries, units) } })
+    const report = aggregateUnitReport(entries, units)
+    // Saldo berjalan Simpan Pinjam dari buku bantu anggota: hanya ditampilkan
+    // di kartu unitnya, tidak ditambahkan ke pendapatan/total laporan unit.
+    const [uspSums, uspBorrowers, uspMembers] = await Promise.all([
+      db.loanMember.aggregate({ _sum: { sisaPinjaman: true, simpananPokok: true, simpananWajib: true, simpananSukarela: true } }),
+      db.loanMember.count({ where: { sisaPinjaman: { gt: 0 } } }),
+      db.loanMember.count()
+    ])
+    const uspBalance = {
+      piutang: uspSums._sum.sisaPinjaman || 0,
+      tabungan: (uspSums._sum.simpananPokok || 0) + (uspSums._sum.simpananWajib || 0) + (uspSums._sum.simpananSukarela || 0),
+      jumlahPeminjam: uspBorrowers,
+      jumlahAnggota: uspMembers
+    }
+    for (const row of report.rows) {
+      if (/SIMPAN PINJAM|\bUSP\b/i.test(row.unit)) row.uspBalance = uspBalance
+    }
+    return NextResponse.json({ success: true, data: { year, units, ...report } })
   } catch (e: any) { return NextResponse.json({ success: false, error: e.message }, { status: 500 }) }
 }

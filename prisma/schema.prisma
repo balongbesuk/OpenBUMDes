@@ -183,6 +183,8 @@ model LoanTransaction {
   amount          Float
   principalAmount Float       @default(0)
   interestAmount  Float       @default(0)
+  adminAmount     Float       @default(0)
+  savingsAmount   Float       @default(0)
   description     String
   journalEntryId  String?
   createdAt       DateTime    @default(now())

@@ -13,6 +13,21 @@ function MetricGrid({ r }: { r: any }) {
     <div><dt className="text-[11px] text-slate-500">Transaksi</dt><dd className="text-xs font-semibold">{r.jumlahTransaksi}</dd></div>
   </dl>
 }
+function UspBalance({ r }: { r: any }) {
+  if (!r.uspBalance) return null
+  const b = r.uspBalance
+  return <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
+    <p className="font-bold text-emerald-900">Saldo berjalan Simpan Pinjam</p>
+    <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
+      <div className="min-w-0"><dt className="text-[11px] text-slate-500">Piutang beredar</dt><dd className="font-mono tabular-nums break-words">{formatRupiah(b.piutang)}</dd></div>
+      <div className="min-w-0"><dt className="text-[11px] text-slate-500">Tabungan anggota</dt><dd className="font-mono tabular-nums break-words">{formatRupiah(b.tabungan)}</dd></div>
+      <div className="min-w-0"><dt className="text-[11px] text-slate-500">Peminjam aktif</dt><dd className="font-semibold">{b.jumlahPeminjam} dari {b.jumlahAnggota} anggota</dd></div>
+    </dl>
+    <p className="mt-1 text-[11px] text-slate-500">{r.jumlahTransaksi === 0
+      ? "Belum ada jurnal tahun ini, jadi pendapatan di atas masih Rp0. Saldo piutang dan tabungan berjalan ada di blok ini dan di menu Buku Simpan Pinjam."
+      : "Saldo ini dari buku bantu anggota dan tidak ditambahkan ke pendapatan/total di atas."}</p>
+  </div>
+}
 function Rincian({ r }: { r: any }) {
   if (!(r.transactions || []).length) return <div className="border border-slate-200 rounded-xl bg-white p-3 text-xs text-slate-500">Belum ada transaksi</div>
   return <div className="space-y-2">
@@ -97,6 +112,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
               <section key={r.unit} className="rounded-xl border border-slate-200 p-3">
                 <button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-bold text-sm text-[#065f46]"><span className="min-w-0 break-words">{r.unit}</span><span aria-hidden="true">{openUnit === r.unit ? "▾" : "▸"}</span></button>
                 <MetricGrid r={r} />
+                <UspBalance r={r} />
                 {openUnit === r.unit && <div className="mt-3 border-t border-slate-100 pt-3"><Rincian r={r} /></div>}
               </section>
             ))}
@@ -110,6 +126,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
               {(unitData?.rows || []).map((r: any) => (
                 <React.Fragment key={r.unit}>
                 <tr className="border-b border-slate-100"><td className="py-1 pr-3 font-semibold"><button aria-expanded={openUnit === r.unit} onClick={() => setOpenUnit(openUnit === r.unit ? null : r.unit)} className="min-h-11 text-left font-semibold text-[#065f46]">{openUnit === r.unit ? "▾" : "▸"} {r.unit}</button></td>{metrics(r).map(([label, v]) => <td key={label} className={`py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap ${label === "Laba" ? "font-bold" : ""}`}>{formatRupiah(v)}</td>)}<td className="py-2 pl-3 text-right">{r.jumlahTransaksi}</td></tr>
+                {r.uspBalance && <tr className="border-b border-slate-100"><td colSpan={7} className="pb-3"><UspBalance r={r} /></td></tr>}
                 {openUnit === r.unit && <tr className="bg-slate-50"><td colSpan={7} className="p-3"><Rincian r={r} /></td></tr>}
                 </React.Fragment>
               ))}

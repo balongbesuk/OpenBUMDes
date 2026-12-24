@@ -733,7 +733,19 @@
   },
   {
     "code": "4.1.08.01",
-    "name": "Pendapatan Simpan Pinjam",
+    "name": "Pendapatan Bunga Simpan Pinjam Masyarakat",
+    "type": "REVENUE",
+    "normal": "Kredit"
+  },
+  {
+    "code": "4.1.08.02",
+    "name": "Pendapatan Administrasi Simpan Pinjam",
+    "type": "REVENUE",
+    "normal": "Kredit"
+  },
+  {
+    "code": "4.1.08.03",
+    "name": "Pendapatan Bunga Simpan Pinjam Poktan/Kelompok",
     "type": "REVENUE",
     "normal": "Kredit"
   },

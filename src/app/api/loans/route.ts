@@ -165,11 +165,80 @@ export async function GET(request: Request) {
       isPiutangBalanced: Math.abs(summary.totalSisaPinjaman - glPiutangTotal) < 1
     }
 
+    // Rekap cash flow unit tahun terpilih (ala lembar ringkasan SP) dari buku
+    // bantu anggota + jurnal kas unit. Mutasi saldo awal tidak dihitung sebagai
+    // arus kas tahun berjalan. Angka ini tampilan rekap, bukan jurnal baru.
+    const allMembers = await db.loanMember.findMany({ select: { id: true, memberType: true, simpananPokok: true, simpananWajib: true, simpananSukarela: true, sisaPinjaman: true } })
+    const memberTypeById = new Map(allMembers.map((m) => [m.id, m.memberType]))
+    const allTx = await db.loanTransaction.findMany({
+      select: { memberId: true, date: true, type: true, amount: true, principalAmount: true, interestAmount: true, adminAmount: true, savingsAmount: true, description: true, journalEntryId: true },
+      orderBy: { date: "asc" }
+    })
+    const isSaldoAwal = (t: any) => /saldo awal/i.test(t.description || "")
+    const inYear = (t: any) => new Date(t.date).getUTCFullYear() === targetYear
+    const recap = {
+      year: targetYear, piutangMasuk: 0, tabunganMasuk: 0, tabunganKeluar: 0,
+      bungaMasyarakat: 0, bungaPoktan: 0, administrasi: 0, penyaluranPinjaman: 0,
+      penyetoranPengurus: 0, kasAwal: 0, kasAkhir: 0
+    }
+    const yearByMember = new Map<string, any>()
+    const ym = (id: string) => {
+      if (!yearByMember.has(id)) yearByMember.set(id, { piutangMasuk: 0, piutangKeluar: 0, pokokMasuk: 0, wajibMasuk: 0, sukarelaMasuk: 0, sukarelaKeluar: 0 })
+      return yearByMember.get(id)
+    }
+    for (const t of allTx) {
+      if (!inYear(t) || isSaldoAwal(t)) continue
+      const y = ym(t.memberId)
+      if (t.type === "ANGSURAN") {
+        recap.piutangMasuk += t.principalAmount || 0
+        recap.tabunganMasuk += t.savingsAmount || 0
+        recap.administrasi += t.adminAmount || 0
+        if (memberTypeById.get(t.memberId) === "KELOMPOK") recap.bungaPoktan += t.interestAmount || 0
+        else recap.bungaMasyarakat += t.interestAmount || 0
+        y.piutangMasuk += t.principalAmount || 0
+        y.wajibMasuk += t.savingsAmount || 0
+      } else if (t.type === "PENCAIRAN_PINJAMAN") {
+        recap.penyaluranPinjaman += t.amount; y.piutangKeluar += t.amount
+      } else if (t.type === "SIMPANAN_POKOK") { recap.tabunganMasuk += t.amount; y.pokokMasuk += t.amount }
+      else if (t.type === "SIMPANAN_WAJIB") { recap.tabunganMasuk += t.amount; y.wajibMasuk += t.amount }
+      else if (t.type === "SIMPANAN_SUKARELA") { recap.tabunganMasuk += t.amount; y.sukarelaMasuk += t.amount }
+      else if (t.type === "TARIK_SIMPANAN") { recap.tabunganKeluar += t.amount; y.sukarelaKeluar += t.amount }
+    }
+    // Kas unit menurut jurnal unit simpan pinjam; kas keluar yang bukan mutasi
+    // anggota (tidak terhubung buku bantu) = penyetoran ke pengurus/lainnya.
+    const linkedJournalIds = new Set(allTx.map((t) => t.journalEntryId).filter(Boolean))
+    const uspEntries = await db.journalEntry.findMany({
+      where: { unitName: { contains: "Simpan Pinjam" } },
+      select: { id: true, date: true, lines: { select: { accountCode: true, type: true, amount: true } } }
+    })
+    for (const e of uspEntries) {
+      const y = new Date(e.date).getUTCFullYear()
+      for (const l of e.lines) {
+        if (!l.accountCode.startsWith("1.1.01")) continue
+        const signed = l.type === "DEBIT" ? l.amount : -l.amount
+        if (y < targetYear) recap.kasAwal += signed
+        if (y <= targetYear) recap.kasAkhir += signed
+        if (y === targetYear && l.type === "CREDIT" && !linkedJournalIds.has(e.id)) recap.penyetoranPengurus += l.amount
+      }
+    }
+    const membersWithYear = members.map((m: any) => {
+      const y = ym(m.id)
+      return { ...m, yearSummary: {
+        ...y,
+        piutangAwal: (m.sisaPinjaman || 0) - y.piutangKeluar + y.piutangMasuk,
+        pokokAwal: (m.simpananPokok || 0) - y.pokokMasuk,
+        wajibAwal: (m.simpananWajib || 0) - y.wajibMasuk,
+        sukarelaAwal: (m.simpananSukarela || 0) - y.sukarelaMasuk + y.sukarelaKeluar
+      } }
+    })
+    const lastTx = allTx.length ? allTx[allTx.length - 1].date : null
+
     return NextResponse.json({
       success: true,
-      data: members,
-      summary,
-      reconciliation
+      data: membersWithYear,
+      summary: { ...summary, year: targetYear, lastTransactionDate: lastTx },
+      reconciliation,
+      recap
     })
   } catch (error: any) {
     console.error("GET /api/loans error:", error)
@@ -311,6 +380,8 @@ export async function POST(request: Request) {
         amount,
         principalAmount = 0,
         interestAmount = 0,
+        adminAmount = 0,
+        savingsAmount = 0,
         description,
         proofNumber,
         autoPostJournal = false
@@ -331,10 +402,12 @@ export async function POST(request: Request) {
       const numAmount = Number(amount)
       const numPrincipal = Number(principalAmount) || 0
       const numInterest = Number(interestAmount) || 0
+      const numAdmin = Number(adminAmount) || 0
+      const numSavings = Number(savingsAmount) || 0
 
       if (type === "ANGSURAN") {
-        if (!Number.isFinite(numPrincipal) || !Number.isFinite(numInterest) || numPrincipal + numInterest <= 0) {
-          return NextResponse.json({ success: false, error: "Nominal pokok atau bunga angsuran harus lebih dari 0" }, { status: 400 })
+        if (![numPrincipal, numInterest, numAdmin, numSavings].every((v) => Number.isFinite(v) && v >= 0) || numPrincipal + numInterest + numAdmin + numSavings <= 0) {
+          return NextResponse.json({ success: false, error: "Komponen angsuran (pokok/bunga/administrasi/tabungan wajib) tidak boleh negatif dan totalnya harus lebih dari 0" }, { status: 400 })
         }
       } else {
         if (!Number.isFinite(numAmount) || numAmount <= 0) {
@@ -358,7 +431,7 @@ export async function POST(request: Request) {
 
         const inst =
           type === "ANGSURAN"
-            ? validateLoanInstallment(freshMember.sisaPinjaman, numAmount || (numPrincipal + numInterest), numPrincipal, numInterest)
+            ? validateLoanInstallment(freshMember.sisaPinjaman, numAmount, numPrincipal, numInterest, numAdmin, numSavings)
             : null
 
         let updatedMemberData: any = {}
@@ -383,7 +456,8 @@ export async function POST(request: Request) {
         } else if (type === "ANGSURAN" && inst) {
           updatedMemberData = {
             sisaPinjaman: inst.newSisa,
-            statusPinjaman: inst.newStatus
+            statusPinjaman: inst.newStatus,
+            ...(inst.numSavings > 0 ? { simpananWajib: { increment: inst.numSavings } } : {})
           }
         }
 
@@ -427,6 +501,8 @@ export async function POST(request: Request) {
             amount: inst ? inst.totalCash : numAmount,
             principalAmount: inst ? inst.actualPrincipal : numPrincipal,
             interestAmount: inst ? inst.numInterest : numInterest,
+            adminAmount: inst ? inst.numAdmin : 0,
+            savingsAmount: inst ? inst.numSavings : 0,
             proofNumber: finalProofNumber,
             description: description || `Transaksi ${type} anggota ${freshMember.name}`
           }
@@ -503,7 +579,13 @@ export async function POST(request: Request) {
               lines.push({ accountCode: piutangCode, type: "CREDIT", amount: inst.actualPrincipal })
             }
             if (inst.numInterest > 0) {
-              lines.push({ accountCode: "4.1.08.01", type: "CREDIT", amount: inst.numInterest })
+              lines.push({ accountCode: freshMember.memberType === "KELOMPOK" ? "4.1.08.03" : "4.1.08.01", type: "CREDIT", amount: inst.numInterest })
+            }
+            if (inst.numAdmin > 0) {
+              lines.push({ accountCode: "4.1.08.02", type: "CREDIT", amount: inst.numAdmin })
+            }
+            if (inst.numSavings > 0) {
+              lines.push({ accountCode: "2.1.01.02", type: "CREDIT", amount: inst.numSavings })
             }
 
             const debits = lines.filter((l) => l.type === "DEBIT").reduce((s, l) => s + l.amount, 0)
@@ -664,7 +746,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error("POST /api/loans error:", error)
     const msg = error.message || "Gagal memproses permintaan"
-    const isValidation = /melebihi|tidak mencukupi|lebih dari 0|tidak seimbang|sudah digunakan/i.test(msg)
+    const isValidation = /melebihi|tidak mencukupi|lebih dari 0|tidak seimbang|sudah digunakan|negatif|tidak sama dengan jumlah/i.test(msg)
     return NextResponse.json({ success: false, error: msg }, { status: isValidation ? 400 : 500 })
   }
 }

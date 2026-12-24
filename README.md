@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.7.10-emerald.svg?style=flat-square" alt="Versi 1.7.10"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.8.0-emerald.svg?style=flat-square" alt="Versi 1.8.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square" alt="Lisensi GPL v3"></a>
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Framework-Next.js%2015-black?style=flat-square" alt="Next.js 15"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI-React%2019-61dafb?style=flat-square" alt="React 19"></a>
@@ -65,9 +65,9 @@ Aplikasi ini patuh penuh terhadap dua regulasi akuntansi utama:
   * Halaman 8 (Lembar Pengesahan Resmi bertanda tangan 4 Pilar: Bendahara, Direktur Utama, Ketua Badan Pengawas/BPD, dan Kepala Desa).
 
 ### 4. 🏦 Unit Simpan Pinjam (USP) & Kartu Anggota Digital
-* **Manajemen Simpanan & Pinjaman Anggota:** Pengawasan Simpanan Pokok, Simpanan Wajib, Simpanan Sukarela, dan kontrol sisa pokok pinjaman debitur.
+* **Manajemen Simpanan & Pinjaman Anggota:** Pengawasan Simpanan Pokok, Simpanan Wajib, Simpanan Sukarela, dan kontrol sisa pokok pinjaman anggota. Angsuran dicatat dalam satu pembayaran berisi pokok, bunga, administrasi, dan tabungan wajib; pendapatan bunga masyarakat, administrasi, dan bunga poktan/kelompok terpisah akunnya (4.1.08.01–03). Rekap Simpan Pinjam menampilkan arus kas unit per tahun, cetakan daftar piutang dan tabungan mengikuti format saldo awal–masuk–sisa, dan Laporan Unit menampilkan saldo berjalan piutang/tabungan tanpa mengubah total.
 * **Penomoran Bukti Sekuensial Resmi:** Mutasi simpanan dan pinjaman otomatis tersinkronisasi dengan BKU menggunakan format sekuensial `BKM/YYYY/MM/XXXX` dan `BKK/YYYY/MM/XXXX`.
-* **Cetak Resmi Kartu Simpan Pinjam Anggota:** Lembar kontrol resmi 2 bagian (Rincian Simpanan & Tabel Angsuran) ber-kop surat resmi dengan 3 penandatangan (Peminjam/Debitur, Pengelola USP, dan Direktur Utama BUMDes).
+* **Cetak Resmi Kartu Simpan Pinjam Anggota:** Lembar kontrol resmi 2 bagian (Rincian Simpanan & Tabel Angsuran) ber-kop surat resmi dengan 3 penandatangan (Anggota, Pengelola USP, dan Direktur Utama BUMDes).
 * **Validasi Anti-Overpayment:** Perlindungan otomatis agar pembayaran pokok angsuran tidak dapat melebihi sisa pinjaman anggota.
 
 ### 5. 🔍 Modul Audit Pemeriksaan & Buku Pembantu (Sub-Ledger Kepmendes 136)

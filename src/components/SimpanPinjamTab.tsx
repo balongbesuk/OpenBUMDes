@@ -62,6 +62,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
     totalSisaPinjaman: 0
   })
   const [reconciliation, setReconciliation] = useState<any>(null)
+  const [recap, setRecap] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [activeSubTab, setActiveSubTab] = useState<"members" | "loans" | "recap" | "penyisihan">("members")
   const [searchQuery, setSearchQuery] = useState("")
@@ -100,6 +101,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
     amount: "",
     principalAmount: "0",
     interestAmount: "0",
+    adminAmount: "0",
+    savingsAmount: "0",
     description: "",
     proofNumber: "",
     autoPostJournal: true
@@ -156,6 +159,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
         setMembers(json.data || [])
         setSummary(json.summary || {})
         setReconciliation(json.reconciliation || null)
+        setRecap(json.recap || null)
       } else {
         showAppToast(json.error || "Gagal memuat data simpan pinjam", "error")
       }
@@ -243,6 +247,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
       amount: defaultType === "SIMPANAN_WAJIB" ? "20000" : "",
       principalAmount: "0",
       interestAmount: "0",
+      adminAmount: "0",
+      savingsAmount: "0",
       description: "",
       proofNumber: "",
       autoPostJournal: true
@@ -273,6 +279,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
           amount: amountNum,
           principalAmount: parseFloat(txForm.principalAmount) || 0,
           interestAmount: parseFloat(txForm.interestAmount) || 0,
+          adminAmount: parseFloat(txForm.adminAmount) || 0,
+          savingsAmount: parseFloat(txForm.savingsAmount) || 0,
           description: txForm.description || `Transaksi ${txForm.type} - ${selectedMember.name}`,
           proofNumber: txForm.proofNumber,
           autoPostJournal: txForm.autoPostJournal
@@ -297,7 +305,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
   // Seed sample data from SPJ 2025 Balongbesuk
   const handleSeedSampleData = async () => {
     const confirmed = await showAppConfirm(
-      "Apakah Anda ingin memuat data awal Unit Simpan Pinjam BUMDes sesuai laporan riil SPJ 2025 Balongbesuk?\n\n• 65 Anggota Warga & Kelompok Tani (GAPOKTAN)\n• Total Simpanan Pokok & Wajib: Rp 17.840.000\n• Total Piutang Pinjaman USP: Rp 89.000.000\n\nSeluruh nama nasabah dan saldo diisi secara rinci per orang sesuai dokumen SPJ asli.",
+      "Apakah Anda ingin memuat data awal Unit Simpan Pinjam BUMDes sesuai laporan riil SPJ 2025 Balongbesuk?\n\n• 65 Anggota Warga & Kelompok Tani (GAPOKTAN)\n• Total Simpanan Pokok & Wajib: Rp 17.840.000\n• Total Piutang Pinjaman USP: Rp 89.000.000\n\nSeluruh nama anggota dan saldo diisi secara rinci per orang sesuai dokumen SPJ asli.",
       {
         title: "Muat Data Rinci SPJ 2025 Balongbesuk",
         confirmText: "Muat Data Rinci",
@@ -363,6 +371,29 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
     }
   }
 
+  const printYear = summary.year || new Date().getFullYear()
+  const printTable = (title: string, rows: any[], cols: [string, (m: any) => number][]) => (
+    <div className="mb-6">
+      <h3 className="text-sm font-bold uppercase tracking-wider mb-2">{title} Tahun {printYear}</h3>
+      <table className="w-full text-left text-xs text-slate-700">
+        <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b">
+          <tr><th className="py-2 px-3">No</th><th className="py-2 px-3">No. Anggota</th><th className="py-2 px-3">Nama Anggota</th>
+          {cols.map(([h]) => <th key={h} className="py-2 px-3 text-right">{h}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {rows.map((m, i) => (
+            <tr key={m.id}><td className="py-2 px-3">{i + 1}</td><td className="py-2 px-3 font-mono">{m.memberNo}</td><td className="py-2 px-3 font-semibold">{m.name}</td>
+            {cols.map(([h, f]) => <td key={h} className="py-2 px-3 text-right font-mono">{formatRupiah(f(m))}</td>)}</tr>
+          ))}
+        </tbody>
+        <tfoot className="bg-slate-50 font-bold border-t-2 border-slate-200">
+          <tr><td colSpan={3} className="py-2 px-3 text-right uppercase text-[11px]">Total</td>
+          {cols.map(([h, f]) => <td key={h} className="py-2 px-3 text-right font-mono">{formatRupiah(rows.reduce((sum, m) => sum + f(m), 0))}</td>)}</tr>
+        </tfoot>
+      </table>
+    </div>
+  )
+
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
@@ -373,13 +404,13 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-800">Buku Pembantu Simpan Pinjam (USP)</h1>
+              <h1 className="text-xl font-bold text-slate-800">Buku Simpan Pinjam (USP)</h1>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
                 Standar Kepmendes 136/2022
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Subsidiary Ledger unit usaha simpan pinjam, tabungan anggota, kartu pinjaman, dan integrasi rekonsiliasi buku besar otomatis.
+              Tabungan anggota, kartu pinjaman, dan pencocokan saldo anggota dengan neraca secara otomatis.
             </p>
           </div>
         </div>
@@ -450,11 +481,14 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               )}
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider">
-                  Audit Saldo Simpanan vs Akun 2.1.01
+                  Tabungan Anggota vs Neraca (2.1.01)
                 </div>
                 <div className="text-xs opacity-80 mt-0.5">
-                  Buku Bantu: <span className="font-semibold">{formatRupiah(reconciliation.subsidiarySimpanan)}</span> | Buku Besar: <span className="font-semibold">{formatRupiah(reconciliation.glSimpanan)}</span>
+                  Data anggota: <span className="font-semibold">{formatRupiah(reconciliation.subsidiarySimpanan)}</span> | Neraca: <span className="font-semibold">{formatRupiah(reconciliation.glSimpanan)}</span>
                 </div>
+                <p className="text-[11px] opacity-80 mt-1">{reconciliation.isSimpananBalanced
+                  ? "Saldo tabungan anggota sudah sama dengan neraca."
+                  : "Data tabungan per-anggota belum sama dengan neraca. Lengkapi anggota dan saldo awalnya; jangan mengubah jurnal untuk mengejar selisih ini."}</p>
               </div>
             </div>
             <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
@@ -462,7 +496,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 ? "bg-emerald-200/60 text-emerald-800"
                 : "bg-amber-200/60 text-amber-900"
             }`}>
-              {reconciliation.isSimpananBalanced ? "REKONSILIASI BALANCE" : `SELISIH: ${formatRupiah(Math.abs(reconciliation.diffSimpanan))}`}
+              {reconciliation.isSimpananBalanced ? "SUDAH SAMA" : `SELISIH: ${formatRupiah(Math.abs(reconciliation.diffSimpanan))}`}
             </span>
           </div>
 
@@ -480,11 +514,14 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               )}
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider">
-                  Audit Piutang Pinjaman vs Akun 1.1.02
+                  Piutang Anggota vs Neraca (1.1.02)
                 </div>
                 <div className="text-xs opacity-80 mt-0.5">
-                  Buku Bantu: <span className="font-semibold">{formatRupiah(reconciliation.subsidiaryPiutang)}</span> | Buku Besar: <span className="font-semibold">{formatRupiah(reconciliation.glPiutang)}</span>
+                  Data anggota: <span className="font-semibold">{formatRupiah(reconciliation.subsidiaryPiutang)}</span> | Neraca: <span className="font-semibold">{formatRupiah(reconciliation.glPiutang)}</span>
                 </div>
+                <p className="text-[11px] opacity-80 mt-1">{reconciliation.isPiutangBalanced
+                  ? "Saldo piutang anggota sudah sama dengan neraca."
+                  : "Data piutang per-anggota belum sama dengan neraca. Lengkapi peminjam dan saldo awalnya; jangan mengubah jurnal untuk mengejar selisih ini."}</p>
               </div>
             </div>
             <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
@@ -492,7 +529,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 ? "bg-emerald-200/60 text-emerald-800"
                 : "bg-amber-200/60 text-amber-900"
             }`}>
-              {reconciliation.isPiutangBalanced ? "REKONSILIASI BALANCE" : `SELISIH: ${formatRupiah(Math.abs(reconciliation.diffPiutang))}`}
+              {reconciliation.isPiutangBalanced ? "SUDAH SAMA" : `SELISIH: ${formatRupiah(Math.abs(reconciliation.diffPiutang))}`}
             </span>
           </div>
         </div>
@@ -507,10 +544,13 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
             <Users className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-bold text-slate-800">
-            {summary.totalMembers} <span className="text-xs font-normal text-slate-500">Nasabah</span>
+            {summary.totalMembers} <span className="text-xs font-normal text-slate-500">Anggota</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             {summary.totalActiveBorrowers} orang peminjam aktif
+          </div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            Saldo berjalan per hari ini{summary.lastTransactionDate ? `, mutasi terakhir ${new Date(summary.lastTransactionDate).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}` : ""}. Belum termasuk mutasi yang belum disetor/dicatat.
           </div>
         </div>
 
@@ -554,6 +594,11 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
           <div className="text-[11px] text-slate-500 mt-1">
             Dari plafon total {formatRupiah(summary.totalPinjamanDisalurkan)}
           </div>
+          {reconciliation && !reconciliation.isPiutangBalanced && (
+            <div className="text-[11px] font-semibold text-amber-700 mt-1">
+              Data anggota belum lengkap: terdata {formatRupiah(reconciliation.subsidiaryPiutang)} dari {formatRupiah(reconciliation.glPiutang)} di neraca.
+            </div>
+          )}
         </div>
       </div>
 
@@ -594,7 +639,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              Lembar Rekapitulasi USP
+              Rekap Simpan Pinjam
             </button>
             <button
               onClick={() => setActiveSubTab("penyisihan")}
@@ -712,7 +757,21 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 </div>
               </article>)})}
           </div>
-          <div className="hidden md:block print:block overflow-x-auto">
+          <div className="hidden print:block p-6">
+            {printTable("Daftar Tabungan Simpanan Pokok", members, [
+              ["Saldo Awal Tahun", (m) => m.yearSummary?.pokokAwal || 0],
+              ["Masuk Tahun Ini", (m) => m.yearSummary?.pokokMasuk || 0],
+              ["Sisa Tabungan", (m) => m.simpananPokok || 0],
+            ])}
+            {printTable("Daftar Tabungan Simpanan Wajib", members, [
+              ["Saldo Awal Tahun", (m) => m.yearSummary?.wajibAwal || 0],
+              ["Masuk Tahun Ini", (m) => m.yearSummary?.wajibMasuk || 0],
+              ["Sisa Tabungan", (m) => m.simpananWajib || 0],
+            ])}
+            <p className="text-xs text-slate-500">Simpanan sukarela seluruh anggota: {formatRupiah(summary.totalSimpananSukarela)}. Total seluruh tabungan: {formatRupiah(summary.totalSimpanan)}.</p>
+            {renderSignaturesBlock()}
+          </div>
+          <div className="hidden md:block print:hidden overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
@@ -837,13 +896,22 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 </div>
               </article>))}
           </div>
-          <div className="hidden md:block print:block overflow-x-auto">
+          <div className="hidden print:block p-6">
+            {printTable("Daftar Piutang Pinjaman Anggota", members.filter((m) => m.totalPinjaman > 0 || (m.yearSummary?.piutangAwal || 0) > 0), [
+              ["Piutang Tahun Lalu", (m) => m.yearSummary?.piutangAwal || 0],
+              ["Masuk (Angsuran Pokok)", (m) => m.yearSummary?.piutangMasuk || 0],
+              ["Keluar (Pinjaman Baru)", (m) => m.yearSummary?.piutangKeluar || 0],
+              ["Sisa Piutang", (m) => m.sisaPinjaman || 0],
+            ])}
+            {renderSignaturesBlock()}
+          </div>
+          <div className="hidden md:block print:hidden overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
                   <th className="py-3.5 px-4 font-bold text-center w-12">No</th>
                   <th className="py-3.5 px-4 font-bold">No. Anggota</th>
-                  <th className="py-3.5 px-4 font-bold">Nama Debitur</th>
+                  <th className="py-3.5 px-4 font-bold">Nama Anggota</th>
                   <th className="py-3.5 px-4 font-bold">Jenis / Kelompok</th>
                   <th className="py-3.5 px-4 font-bold text-right">Plafon Pinjaman</th>
                   <th className="py-3.5 px-4 font-bold text-right">Sisa Pokok (Piutang)</th>
@@ -995,6 +1063,39 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
               </div>
             </div>
 
+            {recap && (
+              <div className="border border-slate-200 rounded-2xl p-5 bg-white">
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-1">C. Arus Kas Unit Simpan Pinjam Tahun {recap.year}</h3>
+                <p className="text-[11px] text-slate-500 mb-3">Dari mutasi anggota tahun ini (saldo awal tidak dihitung) dan jurnal kas unit. Mutasi yang belum disetor/dicatat belum masuk angka ini.</p>
+                <div className="overflow-x-auto">
+                <table className="w-full text-xs min-w-[420px]">
+                  <tbody>
+                    {[
+                      ["Kas unit awal tahun", recap.kasAwal],
+                      ["Piutang masuk (angsuran pokok)", recap.piutangMasuk],
+                      ["Tabungan masuk (pokok, wajib, sukarela)", recap.tabunganMasuk],
+                      ["Pendapatan bunga pinjaman masyarakat", recap.bungaMasyarakat],
+                      ["Pendapatan bunga pinjaman poktan/kelompok", recap.bungaPoktan],
+                      ["Pendapatan administrasi", recap.administrasi],
+                      ["Tabungan keluar (penarikan sukarela)", -recap.tabunganKeluar],
+                      ["Penyaluran pinjaman baru", -recap.penyaluranPinjaman],
+                      ["Penyetoran ke pengurus / kas keluar lain unit", -recap.penyetoranPengurus],
+                    ].map(([label, v]: any) => (
+                      <tr key={label} className="border-b border-slate-100">
+                        <td className="py-1.5 text-slate-600">{label}</td>
+                        <td className="py-1.5 text-right font-mono font-semibold">{formatRupiah(v)}</td>
+                      </tr>
+                    ))}
+                    <tr className="font-bold text-emerald-800 bg-emerald-50/50">
+                      <td className="py-2 px-1">KAS UNIT AKHIR (menurut jurnal unit)</td>
+                      <td className="py-2 px-1 text-right font-mono">{formatRupiah(recap.kasAkhir)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                </div>
+              </div>
+            )}
+
             {/* Signature Block for Print */}
             {renderSignaturesBlock()}
           </div>
@@ -1064,7 +1165,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                     value={memberForm.name}
                     onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })}
                     className="w-full text-xs px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500/20"
-                    placeholder="Nama nasabah / debitur"
+                    placeholder="Nama anggota"
                   />
                 </div>
                 <div>
@@ -1104,8 +1205,9 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
 
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
                 <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Saldo Awal Simpanan (Optional)
+                  Saldo Awal Simpanan (bila ada)
                 </div>
+                <p className="text-[11px] text-slate-500">Hanya untuk memindahkan saldo lama anggota; tidak masuk kas/jurnal. Setoran baru dicatat lewat Catat Mutasi.</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">Simpanan Pokok (Rp)</label>
@@ -1130,8 +1232,9 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
 
               <div className="p-4 bg-amber-50/60 rounded-2xl border border-amber-200/80 space-y-3">
                 <div className="text-xs font-bold text-amber-900 uppercase tracking-wider">
-                  Pinjaman Langsung Awal (Optional)
+                  Sisa Pinjaman Awal (bila ada)
                 </div>
+                <p className="text-[11px] text-amber-800">Hanya untuk memindahkan sisa pinjaman lama; tidak masuk kas/jurnal. Pinjaman baru dicatat lewat Catat Mutasi.</p>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-amber-900 mb-1">Plafon Pinjaman (Rp)</label>
@@ -1272,42 +1375,30 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   <div className="text-xs text-amber-800">
                     Sisa Pokok Saat Ini: <strong>{formatRupiah(selectedMember.sisaPinjaman)}</strong>
                   </div>
+                  <p className="text-[11px] text-amber-800">Satu pembayaran dipecah empat: pokok mengurangi piutang, bunga dan administrasi jadi pendapatan, tabungan wajib menambah tabungan anggota.</p>
                   <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-amber-900 mb-1">Angsuran Pokok (Rp) *</label>
-                      <input
-                        type="number"
-                        required
-                        value={txForm.principalAmount}
-                        onChange={(e) => {
-                          const p = parseFloat(e.target.value) || 0
-                          const i = parseFloat(txForm.interestAmount) || 0
-                          setTxForm({
-                            ...txForm,
-                            principalAmount: e.target.value,
-                            amount: String(p + i)
-                          })
-                        }}
-                        className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-amber-500/20"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-amber-900 mb-1">Jasa / Bunga (Rp)</label>
-                      <input
-                        type="number"
-                        value={txForm.interestAmount}
-                        onChange={(e) => {
-                          const i = parseFloat(e.target.value) || 0
-                          const p = parseFloat(txForm.principalAmount) || 0
-                          setTxForm({
-                            ...txForm,
-                            interestAmount: e.target.value,
-                            amount: String(p + i)
-                          })
-                        }}
-                        className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-amber-500/20"
-                      />
-                    </div>
+                    {([
+                      ["principalAmount", "Angsuran Pokok (Rp)"],
+                      ["interestAmount", "Jasa / Bunga (Rp)"],
+                      ["adminAmount", "Administrasi (Rp)"],
+                      ["savingsAmount", "Tabungan Wajib (Rp)"],
+                    ] as const).map(([field, label]) => (
+                      <div key={field}>
+                        <label className="block text-[11px] font-semibold text-amber-900 mb-1">{label}</label>
+                        <input
+                          type="number"
+                          min="0"
+                          inputMode="numeric"
+                          value={txForm[field]}
+                          onChange={(e) => {
+                            const next = { ...txForm, [field]: e.target.value }
+                            const total = (parseFloat(next.principalAmount) || 0) + (parseFloat(next.interestAmount) || 0) + (parseFloat(next.adminAmount) || 0) + (parseFloat(next.savingsAmount) || 0)
+                            setTxForm({ ...next, amount: String(total) })
+                          }}
+                          className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-amber-500/20"
+                        />
+                      </div>
+                    ))}
                   </div>
                   <div className="text-right text-xs font-bold text-amber-900">
                     Total Diterima Kas: {formatRupiah(parseFloat(txForm.amount) || 0)}
@@ -1345,12 +1436,18 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 </div>
                 <input
                   type="checkbox"
+                  aria-label="Otomatis catat ke jurnal kas BUMDes"
                   checked={txForm.autoPostJournal}
                   onChange={(e) => setTxForm({ ...txForm, autoPostJournal: e.target.checked })}
                   className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
                 />
               </div>
 
+              {!txForm.autoPostJournal && (
+                <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                  Perhatian: transaksi ini tidak masuk jurnal, Buku Kas, Laporan Unit, dan neraca. Saldo anggota saja yang berubah.
+                </p>
+              )}
               <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
                 <button
                   type="button"
@@ -1383,7 +1480,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 <div>
                   <h3 className="font-bold text-slate-800 text-base">{selectedMember.name}</h3>
                   <p className="text-xs text-slate-500 font-mono">
-                    {selectedMember.memberNo} • {selectedMember.groupName || selectedMember.address || "Dusun Balongbesuk"}
+                    {selectedMember.memberNo} • {selectedMember.groupName || selectedMember.address || "-"}
                   </p>
                 </div>
               </div>
@@ -1482,7 +1579,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   </div>
                   <div className="flex">
                     <span className="w-28 text-slate-500 font-medium">Dusun / Alamat</span>
-                    <span className="text-slate-700">: {selectedMember.groupName || selectedMember.address || "Balongbesuk"}</span>
+                    <span className="text-slate-700">: {selectedMember.groupName || selectedMember.address || "-"}</span>
                   </div>
                 </div>
 
@@ -1573,6 +1670,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                         <th className="py-2 px-2.5 border-r border-slate-200">No. Bukti / Ket</th>
                         <th className="py-2 px-2.5 text-right border-r border-slate-200">Angsuran Pokok</th>
                         <th className="py-2 px-2.5 text-right border-r border-slate-200">Jasa / Bunga</th>
+                        <th className="py-2 px-2.5 text-right border-r border-slate-200">Admin</th>
+                        <th className="py-2 px-2.5 text-right border-r border-slate-200">Tab. Wajib</th>
                         <th className="py-2 px-2.5 text-right border-r border-slate-200">Total Bayar</th>
                         <th className="py-2 px-2.5 text-right border-r border-slate-200">Sisa Pokok</th>
                         <th className="py-2 px-2 text-center w-16">Paraf</th>
@@ -1591,6 +1690,8 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                         <td className="py-2 px-2.5 text-right font-mono text-slate-500 border-r border-slate-200">-</td>
                         <td className="py-2 px-2.5 text-right font-mono text-slate-500 border-r border-slate-200">-</td>
                         <td className="py-2 px-2.5 text-right font-mono text-slate-500 border-r border-slate-200">-</td>
+                        <td className="py-2 px-2.5 text-right font-mono text-slate-500 border-r border-slate-200">-</td>
+                        <td className="py-2 px-2.5 text-right font-mono text-slate-500 border-r border-slate-200">-</td>
                         <td className="py-2 px-2.5 text-right font-mono font-bold text-slate-900 border-r border-slate-200">
                           {formatRupiah(selectedMember.plafonPinjaman || selectedMember.sisaPinjaman)}
                         </td>
@@ -1600,7 +1701,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                       {/* Baris Transaksi Angsuran */}
                       {detailLoading ? (
                         <tr>
-                          <td colSpan={8} className="py-6 text-center text-slate-400">
+                          <td colSpan={10} className="py-6 text-center text-slate-400">
                             <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-1 text-emerald-600" />
                             Memuat data mutasi...
                           </td>
@@ -1626,8 +1727,14 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                               <td className="py-2 px-2.5 text-right font-mono text-slate-600 border-r border-slate-200">
                                 {formatRupiah(tx.interestAmount || 0)}
                               </td>
+                              <td className="py-2 px-2.5 text-right font-mono text-slate-600 border-r border-slate-200">
+                                {formatRupiah(tx.adminAmount || 0)}
+                              </td>
+                              <td className="py-2 px-2.5 text-right font-mono text-slate-600 border-r border-slate-200">
+                                {formatRupiah(tx.savingsAmount || 0)}
+                              </td>
                               <td className="py-2 px-2.5 text-right font-mono font-bold text-slate-900 border-r border-slate-200">
-                                {formatRupiah(tx.amount + (tx.interestAmount || 0))}
+                                {formatRupiah(tx.amount)}
                               </td>
                               <td className="py-2 px-2.5 text-right font-mono font-semibold text-rose-700 border-r border-slate-200">
                                 {formatRupiah(selectedMember.sisaPinjaman)}
@@ -1637,7 +1744,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                           ))
                       ) : (
                         <tr>
-                          <td colSpan={8} className="py-4 text-center text-slate-400 italic">
+                          <td colSpan={10} className="py-4 text-center text-slate-400 italic">
                             Belum ada catatan angsuran tunai yang masuk untuk periode pinjaman ini.
                           </td>
                         </tr>
@@ -1648,7 +1755,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                         <td colSpan={3} className="py-2 px-2.5 text-right uppercase tracking-wider text-slate-700 border-r border-slate-200">
                           Sisa Pokok Pinjaman Saat Ini :
                         </td>
-                        <td colSpan={3} className="py-2 px-2.5 font-mono text-xs text-rose-600 border-r border-slate-200">
+                        <td colSpan={5} className="py-2 px-2.5 font-mono text-xs text-rose-600 border-r border-slate-200">
                           {formatRupiah(selectedMember.sisaPinjaman)}
                         </td>
                         <td colSpan={2} className="py-2 px-2.5 text-center text-[10px] text-slate-500">
@@ -1665,10 +1772,10 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 <table className="w-full border-none text-xs" style={{ borderCollapse: "collapse", width: "100%", border: "none" }}>
                   <tbody>
                     <tr style={{ border: "none" }}>
-                      {/* Kolom 1: Nasabah / Debitur */}
+                      {/* Kolom 1: Anggota */}
                       <td style={{ width: "33.33%", textAlign: "center", verticalAlign: "top", padding: "0 8px", border: "none" }}>
                         <div style={{ height: "18px" }}></div>
-                        <p style={{ margin: 0, fontWeight: 600, color: "#334155" }}>Nasabah / Debitur,</p>
+                        <p style={{ margin: 0, fontWeight: 600, color: "#334155" }}>Anggota,</p>
                         <div style={{ height: "60px" }}></div>
                         <p style={{ margin: 0, fontWeight: 700, textDecoration: "underline", color: "#0f172a" }}>
                           {selectedMember.name}

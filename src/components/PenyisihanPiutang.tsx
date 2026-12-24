@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useState } from "react"
 import { formatRupiah, getLocalDateString } from "@/lib/utils"
-import { showAppToast } from "@/components/ui/AppDialog"
+import { showAppToast, showAppConfirm } from "@/components/ui/AppDialog"
 
 const btnCls = "px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] disabled:opacity-50 text-white font-bold text-xs"
 const btnGhost = "px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 font-bold text-xs text-slate-700"
@@ -35,7 +35,12 @@ export default function PenyisihanPiutang() {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-bold text-sm mb-1">Penyisihan Piutang Simpan Pinjam</h3>
-          <p className="text-[11px] text-slate-500 mb-3">Lancar 0,5% · Kurang lancar 10% · Diragukan 50% · Macet 100%. Piutang {formatRupiah(data.totalPiutang)} · target penyisihan {formatRupiah(data.totalPenyisihan)} · saldo akun 1.1.04.01 {formatRupiah(data.saldoPenyisihan)} · selisih {formatRupiah(data.selisih)}</p>
+          <div className="text-xs text-slate-600 mb-3 space-y-0.5">
+            <p>Tarif: Lancar 0,5% · Kurang lancar 10% · Diragukan 50% · Macet 100%.</p>
+            <p>Piutang anggota terdata: <strong className="font-mono">{formatRupiah(data.totalPiutang)}</strong></p>
+            <p>Target penyisihan: <strong className="font-mono">{formatRupiah(data.totalPenyisihan)}</strong> · sudah dijurnal (akun 1.1.04.01): <strong className="font-mono">{formatRupiah(data.saldoPenyisihan)}</strong> · selisih: <strong className="font-mono">{formatRupiah(data.selisih)}</strong></p>
+            <p className="text-[11px] text-slate-500">Target dihitung hanya dari anggota yang sudah masuk menu Simpan Pinjam. Bila data anggota belum lengkap, targetnya ikut belum penuh.</p>
+          </div>
         </div>
         <button onClick={load} disabled={loading} className={btnGhost}>{loading ? "Memuat..." : "Muat Ulang"}</button>
       </div>
@@ -50,7 +55,13 @@ export default function PenyisihanPiutang() {
             <td className="py-2 pr-3">{r.rate}%</td><td className="py-2 font-mono font-bold">{formatRupiah(r.penyisihan)}</td>
           </tr>))}</tbody>
       </table>
-      <button disabled={loading || data.selisih === 0} onClick={() => post({ action: "jurnal", date: getLocalDateString() })} className={`${btnCls} mt-3`}>
+      <button disabled={loading || data.selisih === 0} onClick={async () => {
+        const ok = await showAppConfirm(
+          `Jurnal penyesuaian penyisihan sebesar ${formatRupiah(Math.abs(data.selisih))} akan dicatat ke Buku Kas & Jurnal dan mengubah laporan keuangan. Lanjutkan?`,
+          { title: "Konfirmasi Jurnal Penyisihan", confirmText: "Ya, Jurnalkan", cancelText: "Batal", type: "warning" }
+        )
+        if (ok) post({ action: "jurnal", date: getLocalDateString() })
+      }} className={`${btnCls} mt-3`}>
         {data.selisih === 0 ? "Penyisihan Sudah Sesuai" : `Jurnal Penyesuaian ${formatRupiah(Math.abs(data.selisih))}`}
       </button>
     </div>

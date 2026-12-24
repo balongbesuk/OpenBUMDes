@@ -7,7 +7,9 @@ export const USP_STANDARD_ACCOUNTS = [
   { code: "2.1.01.02", name: "Simpanan Wajib Anggota", type: "LIABILITY", normal: "Kredit" },
   { code: "2.1.01.03", name: "Simpanan Sukarela Anggota", type: "LIABILITY", normal: "Kredit" },
   { code: "3.1.01.01", name: "Penyertaan Modal Desa", type: "EQUITY", normal: "Kredit" },
-  { code: "4.1.08.01", name: "Pendapatan Simpan Pinjam", type: "REVENUE", normal: "Kredit" }
+  { code: "4.1.08.01", name: "Pendapatan Bunga Simpan Pinjam Masyarakat", type: "REVENUE", normal: "Kredit" },
+  { code: "4.1.08.02", name: "Pendapatan Administrasi Simpan Pinjam", type: "REVENUE", normal: "Kredit" },
+  { code: "4.1.08.03", name: "Pendapatan Bunga Simpan Pinjam Poktan/Kelompok", type: "REVENUE", normal: "Kredit" }
 ]
 
 export function getFiscalYearMonth(date: Date): { year: number; month: string } {
@@ -81,14 +83,21 @@ export function validateLoanInstallment(
   sisaPinjaman: number,
   amount: number,
   principalAmount: number,
-  interestAmount: number
+  interestAmount: number,
+  adminAmount: number = 0,
+  savingsAmount: number = 0
 ) {
-  const numAmount = Math.max(0, Number(amount) || 0)
-  const numPrincipal = Math.max(0, Number(principalAmount) || 0)
-  const numInterest = Math.max(0, Number(interestAmount) || 0)
-  const hasSplit = numPrincipal > 0 || numInterest > 0
+  const parts = [amount, principalAmount, interestAmount, adminAmount, savingsAmount].map((v) => Number(v) || 0)
+  if (parts.some((v) => !Number.isFinite(v) || v < 0)) {
+    throw new Error("Komponen angsuran tidak boleh negatif.")
+  }
+  const [numAmount, numPrincipal, numInterest, numAdmin, numSavings] = parts
+  const hasSplit = numPrincipal > 0 || numInterest > 0 || numAdmin > 0 || numSavings > 0
   const actualPrincipal = hasSplit ? numPrincipal : numAmount
-  const totalCash = hasSplit ? numPrincipal + numInterest : numAmount
+  const totalCash = hasSplit ? numPrincipal + numInterest + numAdmin + numSavings : numAmount
+  if (hasSplit && numAmount > 0 && Math.abs(numAmount - totalCash) >= 0.01) {
+    throw new Error("Total angsuran tidak sama dengan jumlah pokok + bunga + administrasi + tabungan wajib.")
+  }
 
   if (totalCash <= 0) {
     throw new Error("Nominal angsuran harus lebih dari 0.")
@@ -103,6 +112,8 @@ export function validateLoanInstallment(
   return {
     actualPrincipal,
     numInterest,
+    numAdmin,
+    numSavings,
     totalCash,
     newSisa,
     newStatus: newSisa <= 0.01 ? "LUNAS" : "BERJALAN"

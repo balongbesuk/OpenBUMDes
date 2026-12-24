@@ -229,6 +229,15 @@ async function runSelfChecks() {
     /melebihi sisa pinjaman/,
     "Overpaying loan principal must throw instead of diverging Subsidiary Ledger vs General Ledger"
   )
+  const fourPart = validateLoanInstallment(5000000, 1140000, 1000000, 90000, 20000, 30000)
+  assert.strictEqual(fourPart.totalCash, 1140000, "Angsuran 4 komponen: total kas = pokok+bunga+admin+tabungan wajib")
+  assert.strictEqual(fourPart.newSisa, 4000000, "Angsuran 4 komponen: sisa hanya berkurang pokok")
+  assert.strictEqual(fourPart.numAdmin, 20000)
+  assert.strictEqual(fourPart.numSavings, 30000)
+  assert.throws(() => validateLoanInstallment(5000000, 999999, 1000000, 90000, 20000, 30000), /tidak sama dengan jumlah/)
+  assert.throws(() => validateLoanInstallment(5000000, 0, 100000, 0, -1, 0), /negatif/)
+  const uspCodes = USP_STANDARD_ACCOUNTS.map((a) => a.code)
+  assert.ok(uspCodes.includes("4.1.08.02") && uspCodes.includes("4.1.08.03"), "Akun admin dan bunga poktan terpisah tersedia")
 
   // 14. Asset sequence collision-free generator (src/lib/ledger.ts)
   assert.strictEqual(
@@ -417,7 +426,7 @@ async function runSelfChecks() {
 
   // 26. USP Standard Accounts completeness check (Kepmendes 136/2022)
   assert(Array.isArray(USP_STANDARD_ACCOUNTS), "USP_STANDARD_ACCOUNTS must be an exported array")
-  assert.strictEqual(USP_STANDARD_ACCOUNTS.length, 8, "USP_STANDARD_ACCOUNTS must define exactly 8 Kepmendes accounts")
+  assert.strictEqual(USP_STANDARD_ACCOUNTS.length, 10, "USP_STANDARD_ACCOUNTS must define exactly 10 Kepmendes accounts")
   const requiredUspCodes = [
     "1.1.01.01", "1.1.02.01", "1.1.02.02",
     "2.1.01.01", "2.1.01.02", "2.1.01.03",
