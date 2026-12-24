@@ -487,6 +487,52 @@ export default function StislaApp() {
   // Save AI Generated Transaction
   const handleSaveAiTransaction = async () => {
     if (!aiResult) return
+    // Mutasi Simpan Pinjam dari chat disimpan lewat jalur yang sama dengan
+    // form Bayar Angsuran (buku bantu anggota + jurnal seimbang).
+    if (aiResult.usp) {
+      const u = aiResult.usp
+      const sum = (Number(u.principalAmount) || 0) + (Number(u.interestAmount) || 0) + (Number(u.adminAmount) || 0) + (Number(u.savingsAmount) || 0)
+      if (!u.type || !u.memberId) {
+        showAppAlert("Lengkapi dulu jenis mutasi dan anggota Simpan Pinjam pada pratinjau.", { type: "warning" })
+        return
+      }
+      if (u.type === "ANGSURAN" ? sum <= 0 : !(Number(u.amount) > 0)) {
+        showAppAlert("Nominal/rincian mutasi Simpan Pinjam belum lengkap.", { type: "warning" })
+        return
+      }
+      try {
+        const res = await fetch("/api/loans", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "ADD_TRANSACTION",
+            memberId: u.memberId,
+            type: u.type,
+            date: aiResult.date || getLocalDateString(),
+            amount: u.type === "ANGSURAN" ? sum : Number(u.amount),
+            principalAmount: Number(u.principalAmount) || 0,
+            interestAmount: Number(u.interestAmount) || 0,
+            adminAmount: Number(u.adminAmount) || 0,
+            savingsAmount: Number(u.savingsAmount) || 0,
+            description: aiResult.description,
+            autoPostJournal: true
+          })
+        })
+        const json = await res.json()
+        if (json.success) {
+          showAppToast("Mutasi Simpan Pinjam berhasil dicatat (buku bantu anggota + jurnal)!", "success")
+          setAiPrompt("")
+          setReceiptImage(null)
+          setAiResult(null)
+          loadData()
+        } else {
+          showAppAlert("Gagal menyimpan: " + json.error, { type: "error" })
+        }
+      } catch (e: any) {
+        showAppAlert("Error: " + e.message, { type: "error" })
+      }
+      return
+    }
     const totalDebit = aiResult.lines?.filter((l: any) => l.type === "DEBIT").reduce((sum: number, l: any) => sum + (Number(l.amount) || 0), 0) || 0
     const totalCredit = aiResult.lines?.filter((l: any) => l.type === "CREDIT").reduce((sum: number, l: any) => sum + (Number(l.amount) || 0), 0) || 0
     if (Math.abs(totalDebit - totalCredit) >= 0.01) {
@@ -1690,7 +1736,7 @@ export default function StislaApp() {
                   </div>
                   <p className="text-xs text-emerald-100 max-w-2xl mb-4">
                     {isAiConfigured
-                      ? "Ketik transaksi harian seperti pembukuan biasa. Gemini AI akan otomatis menentukan jenis bukti (BKM/BKK), akun Kepmendes 136, dan komponen Arus Kas."
+                      ? "Satu form untuk semua: transaksi umum maupun angsuran, tabungan, dan pinjaman Simpan Pinjam. Gemini membaca maksudnya, aplikasi mencocokkan anggota, Anda cek pratinjaunya lalu simpan."
                       : "Ketik transaksi harian seperti biasa. Sistem aturan cerdas otomatis menentukan jenis bukti (BKM/BKK), akun Kepmendes 136, dan komponen Arus Kas tanpa butuh internet & kuota token."}
                   </p>
 
@@ -1700,7 +1746,7 @@ export default function StislaApp() {
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleAiProcess()}
-                      placeholder={receiptImage ? `Foto: ${receiptImage.name}. Ketik instruksi tambahan bila ada...` : "Contoh: Terima sewa gedung dari pak budi 1,5 juta tunai..."}
+                      placeholder={receiptImage ? `Foto: ${receiptImage.name}. Ketik instruksi tambahan bila ada...` : "Contoh: Angsuran Siti pokok 500rb bunga 25rb admin 5rb tabungan 30rb / Terima sewa gedung 1,5 juta..."}
                       className="flex-1 bg-white/10 text-white placeholder-emerald-200 border border-white/20 rounded-xl px-3.5 py-2.5 sm:py-3 text-xs sm:text-sm focus:outline-none focus:bg-white focus:text-slate-900 transition-all shadow-inner"
                     />
 
@@ -1924,8 +1970,123 @@ export default function StislaApp() {
                         </div>
                       </div>
 
+                      {/* === PRATINJAU MUTASI SIMPAN PINJAM DARI CHAT === */}
+                      {aiResult.usp && (() => {
+                        const u = aiResult.usp
+                        const members = aiResult.uspMembers?.length ? aiResult.uspMembers : loanMembers
+                        const setUsp = (patch: any) => setAiResult({ ...aiResult, usp: { ...u, ...patch } })
+                        const sum = (Number(u.principalAmount) || 0) + (Number(u.interestAmount) || 0) + (Number(u.adminAmount) || 0) + (Number(u.savingsAmount) || 0)
+                        const missing: string[] = []
+                        if (!u.type) missing.push("jenis mutasi")
+                        if (!u.memberId) missing.push(u.candidates?.length > 1 ? "anggota yang dimaksud (nama mirip beberapa orang)" : "anggota Simpan Pinjam")
+                        if (u.type === "ANGSURAN" && sum <= 0) missing.push("rincian angsuran (pokok/bunga/administrasi/tabungan wajib)")
+                        if (u.type === "ANGSURAN" && sum > 0 && Number(u.amount) > 0 && Math.abs(sum - Number(u.amount)) >= 0.01)
+                          missing.push(`rincian belum sama dengan total (${formatRupiah(sum)} vs ${formatRupiah(Number(u.amount))})`)
+                        if (u.type && u.type !== "ANGSURAN" && !(Number(u.amount) > 0)) missing.push("nominal")
+                        const numField = (label: string, key: string) => (
+                          <div key={key}>
+                            <label className="text-[11px] font-bold text-slate-600 block mb-1">{label}:</label>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              value={u[key] || 0}
+                              onChange={(e) => setUsp({ [key]: Math.max(0, parseFloat(e.target.value) || 0) })}
+                              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857]"
+                            />
+                          </div>
+                        )
+                        return (
+                          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-3 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                              <span className="font-bold text-emerald-800">Terdeteksi: Mutasi Simpan Pinjam</span>
+                              <button
+                                type="button"
+                                onClick={() => setAiResult({ ...aiResult, usp: null })}
+                                className="text-[11px] font-semibold text-slate-500 underline cursor-pointer"
+                              >
+                                Bukan, ini transaksi umum
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div>
+                                <label className="text-[11px] font-bold text-slate-600 block mb-1">Jenis Mutasi:</label>
+                                <select
+                                  value={u.type || ""}
+                                  onChange={(e) => setUsp({ type: e.target.value })}
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] cursor-pointer"
+                                >
+                                  <option value="">— Pilih jenis mutasi —</option>
+                                  <option value="ANGSURAN">Pembayaran Angsuran Pinjaman</option>
+                                  <option value="SIMPANAN_WAJIB">Setor Simpanan Wajib</option>
+                                  <option value="SIMPANAN_POKOK">Setor Simpanan Pokok</option>
+                                  <option value="SIMPANAN_SUKARELA">Setor Simpanan Sukarela</option>
+                                  <option value="TARIK_SIMPANAN">Tarik Simpanan Sukarela</option>
+                                  <option value="PENCAIRAN_PINJAMAN">Pencairan Pinjaman Baru</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                                  Anggota{u.memberName ? ` (tertulis: ${u.memberName})` : ""}:
+                                </label>
+                                <select
+                                  value={u.memberId || ""}
+                                  onChange={(e) => setUsp({ memberId: e.target.value })}
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857] cursor-pointer"
+                                >
+                                  <option value="">— Pilih anggota —</option>
+                                  {members.map((m: any) => (
+                                    <option key={m.id} value={m.id}>
+                                      {m.memberNo} — {m.name} (sisa pinjaman {formatRupiah(m.sisaPinjaman || 0)})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+                            {u.candidates?.length > 0 && !u.memberId && (
+                              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                <span className="text-[11px] font-bold text-amber-700">Nama mirip, pilih yang benar:</span>
+                                {u.candidates.map((c: any) => (
+                                  <button
+                                    key={c.id}
+                                    type="button"
+                                    onClick={() => setUsp({ memberId: c.id })}
+                                    className="px-2 py-1 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold cursor-pointer"
+                                  >
+                                    {c.memberNo} {c.name}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                            {u.type === "ANGSURAN" ? (
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
+                                {numField("Pokok", "principalAmount")}
+                                {numField("Bunga/Jasa", "interestAmount")}
+                                {numField("Administrasi", "adminAmount")}
+                                {numField("Tabungan Wajib", "savingsAmount")}
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">
+                                {numField("Nominal", "amount")}
+                              </div>
+                            )}
+                            <div className="mt-2 text-[11px] text-emerald-800">
+                              {u.type === "ANGSURAN"
+                                ? <>Total bayar dari rincian: <strong>{formatRupiah(sum)}</strong>. Piutang anggota berkurang sebesar pokok, tabungan wajib bertambah, jurnal dibuat seimbang.</>
+                                : <>Saldo anggota dan jurnal kas berubah bersamaan saat disimpan.</>}
+                            </div>
+                            {missing.length > 0 && (
+                              <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 text-[11px] text-amber-800 flex items-start gap-1.5">
+                                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                                <span>Lengkapi dulu: {missing.join(", ")}. Aplikasi tidak menebak.</span>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })()}
+
                       {/* === DETEKSI ANGGOTA SIMPAN PINJAM (USP) & SUMBER KAS CEPAT (0 TOKEN COST) === */}
-                      {(() => {
+                      {!aiResult.usp && (() => {
                         const rawParty = (aiResult.payeeOrPayer || "").trim()
                         const cleanName = rawParty.replace(/^(pak|bpk|bapak|ibu|bu|sdr|sdri)\.?\s+/i, "").trim().toLowerCase()
                         const isUspTx =
@@ -2076,7 +2237,7 @@ export default function StislaApp() {
                         )
                       })()}
 
-                      {(() => {
+                      {!aiResult.usp && (() => {
                         const aiDebitTotal = aiResult.lines?.filter((l: any) => l.type === "DEBIT").reduce((sum: number, l: any) => sum + (Number(l.amount) || 0), 0) || 0
                         const aiCreditTotal = aiResult.lines?.filter((l: any) => l.type === "CREDIT").reduce((sum: number, l: any) => sum + (Number(l.amount) || 0), 0) || 0
                         const aiDiff = Math.abs(aiDebitTotal - aiCreditTotal)
@@ -2245,7 +2406,7 @@ export default function StislaApp() {
                           onClick={handleSaveAiTransaction}
                           className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#047857] text-white hover:bg-[#065f46] shadow"
                         >
-                          Simpan ke Kas
+                          {aiResult.usp ? "Simpan Mutasi Simpan Pinjam" : "Simpan ke Kas"}
                         </button>
                       </div>
                     </div>

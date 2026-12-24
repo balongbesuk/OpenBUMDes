@@ -1,6 +1,7 @@
 import { GoogleGenAI, Type } from "@google/genai"
 import { db } from "./db"
 import { calculateFinancialReports } from "./reports"
+import { detectUspChat } from "./chat-transaksi"
 
 /**
  * Smart Rule-Based NLP Parser untuk Transaksi BUMDes (Kepmendes 136/2022)
@@ -160,10 +161,10 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
           lines.push({ accountCode: simpCode, type: "CREDIT", amount: simpananAmt })
         }
         if (bungaAmt > 0) {
-          lines.push({ accountCode: "4.1.08.01", type: "CREDIT", amount: bungaAmt })
+          lines.push({ accountCode: isKelompok ? "4.1.08.03" : "4.1.08.01", type: "CREDIT", amount: bungaAmt })
         }
         if (adminAmt > 0) {
-          lines.push({ accountCode: "4.1.05.99", type: "CREDIT", amount: adminAmt })
+          lines.push({ accountCode: "4.1.08.02", type: "CREDIT", amount: adminAmt })
         }
 
         let description = text
@@ -339,6 +340,22 @@ export function getSmartFilteredCOA(accounts: any[], activeAccountCodes: Set<str
  * 1. Jika API Key ada -> Gunakan Gemini AI (Online).
  * 2. Jika API Key tidak ada atau error/kuota habis -> Otomatis beralih ke Rule-Based NLP (Offline).
  */
+
+// Satu form chat untuk semua: hasil parse (Gemini/offline/scan) diperkaya
+// deteksi mutasi Simpan Pinjam + pencocokan anggota deterministik.
+async function enrichUspChat(result: any, userText: string) {
+  try {
+    const members = await db.loanMember.findMany({
+      select: { id: true, memberNo: true, name: true, memberType: true, sisaPinjaman: true, simpananPokok: true, simpananWajib: true, simpananSukarela: true }
+    })
+    const usp = detectUspChat(userText || "", result, members)
+    if (usp) return { ...result, usp, uspMembers: members }
+  } catch (err) {
+    console.warn("Deteksi mutasi Simpan Pinjam dari chat gagal:", err)
+  }
+  return result
+}
+
 export async function parseTransactionWithGemini(userText: string, imageBase64?: string, mimeType?: string) {
   const accounts = await db.ledgerAccount.findMany({
     select: { code: true, name: true, type: true }
@@ -354,7 +371,7 @@ export async function parseTransactionWithGemini(userText: string, imageBase64?:
     if (imageBase64) {
       throw new Error("Pemindaian nota/struk foto membutuhkan Google Gemini AI aktif. Silakan masukkan API Key di menu Pengaturan.")
     }
-    return parseTransactionOffline(userText, accounts)
+    return enrichUspChat(parseTransactionOffline(userText, accounts), userText)
   }
 
   // 1. Ambil statistik akun yang pernah dipakai di database secara otomatis
@@ -399,7 +416,7 @@ export async function parseTransactionWithGemini(userText: string, imageBase64?:
   }
 
   const standardUspExamples = `\n\nCONTOH STANDAR TRANSAKSI SIMPAN PINJAM (USP) KEPMENDES 136:
-Contoh Pembayaran Angsuran Majemuk: "Terima pembayaran dari Pak Ilham Hendrik total Rp 1.140.000 tunai dengan rincian: angsuran pokok pinjaman 1.000.000, simpanan 30.000, jasa bunga 90.000, admin 20.000" -> Jenis: BKM, Pihak: Pak Ilham Hendrik, Unit: Unit Simpan Pinjam (USP), Total: 1140000, Jurnal: [DEBIT 1.1.01.01 (1140000), KREDIT 1.1.02.01 (1000000), KREDIT 2.1.01.02 (30000), KREDIT 4.1.08.01 (90000), KREDIT 4.1.05.99 (20000)]
+Contoh Pembayaran Angsuran Majemuk: "Terima pembayaran dari Pak Ilham Hendrik total Rp 1.140.000 tunai dengan rincian: angsuran pokok pinjaman 1.000.000, simpanan 30.000, jasa bunga 90.000, admin 20.000" -> Jenis: BKM, Pihak: Pak Ilham Hendrik, Unit: Unit Simpan Pinjam (USP), Total: 1140000, Jurnal: [DEBIT 1.1.01.01 (1140000), KREDIT 1.1.02.01 (1000000), KREDIT 2.1.01.02 (30000), KREDIT 4.1.08.01 (90000), KREDIT 4.1.08.02 (20000)]
 Contoh Pencairan Pinjaman: "Pencairan pinjaman 1 juta tunai kepada Pak Ilham Hendrik" -> Jenis: BKK, Pihak: Pak Ilham Hendrik, Unit: Unit Simpan Pinjam (USP), Total: 1000000, Jurnal: [DEBIT 1.1.02.01 (1000000), KREDIT 1.1.01.01 (1000000)]`;
 
   // 2b. Ambil unit usaha aktif di BUMDes ini secara dinamis (dari Pengaturan atau riwayat transaksi)
@@ -456,6 +473,7 @@ ${coaContext}
 ${exampleContext}
 
 ATURAN WAJIB:
+0. Tentukan intent: "USP" hanya untuk mutasi anggota Simpan Pinjam (angsuran, setor/tarik simpanan, pencairan pinjaman) beserta uspType, memberName persis seperti tertulis, dan komponen pokok/bunga/administrasi/tabungan wajib apa adanya (0 bila tidak disebut, jangan mengarang rincian). Selain itu "UMUM".
 1. Tentukan jenis transaksi: Kas Masuk (BKM) atau Kas Keluar (BKK).
 2. Jika BKM: Akun kas (1.1.01.xx) di posisi DEBIT, akun lawan di posisi KREDIT.
 3. Jika BKK: Akun beban/perlengkapan/aset/pengurang ekuitas di posisi DEBIT, akun kas (1.1.01.xx) di posisi KREDIT.
@@ -483,7 +501,7 @@ ATURAN WAJIB:
        - Jasa pinjaman yang dibayar warga adalah PENDAPATAN OPERASIONAL USP: WAJIB gunakan [4.1.08.01] Pendapatan Simpan Pinjam (KREDIT).
        - DILARANG KERAS menggunakan akun [7.1.01.01] (Pendapatan Bunga Bank), karena 7.1.01.01 HANYA untuk bunga/jasa giro rekening bank milik BUMDes di bank komersial!
      * Biaya Administrasi dari Warga Peminjam:
-       - Biaya administrasi pinjaman yang dipungut dari warga adalah PENDAPATAN OPERASIONAL: gunakan [4.1.08.01] Pendapatan Simpan Pinjam atau [4.1.05.99] Pendapatan Jasa Pelayanan lainnya (KREDIT).
+       - Biaya administrasi pinjaman yang dipungut dari warga adalah PENDAPATAN OPERASIONAL: gunakan [4.1.08.01] Pendapatan Simpan Pinjam [4.1.08.02] Pendapatan Administrasi Simpan Pinjam (KREDIT).
        - DILARANG KERAS menggunakan [7.1.01.01] (Pendapatan Bunga Bank) atau [7.2.01.01] (Beban Administrasi Bank). Administrasi pinjaman dari warga BUKAN dari bank dan BUKAN beban bagi BUMDes!
      * Transaksi Majemuk Pembayaran Angsuran USP:
        Total penerimaan kas (DEBIT 1.1.01.01 Kas Tunai) harus sama persis dengan penjumlahan baris KREDIT (Pokok + Simpanan + Bunga + Administrasi).
@@ -547,6 +565,24 @@ ${unitListStr}
         enum: ["Aktivitas Operasi", "Aktivitas Investasi", "Aktivitas Pendanaan"],
         description: "Kelompok arus kas"
       },
+      intent: {
+        type: Type.STRING,
+        enum: ["UMUM", "USP"],
+        description: "USP bila mutasi anggota Simpan Pinjam (angsuran, setor/tarik simpanan, pinjaman baru), selain itu UMUM"
+      },
+      uspType: {
+        type: Type.STRING,
+        enum: ["", "ANGSURAN", "SIMPANAN_POKOK", "SIMPANAN_WAJIB", "SIMPANAN_SUKARELA", "TARIK_SIMPANAN", "PENCAIRAN_PINJAMAN"],
+        description: "Jenis mutasi Simpan Pinjam bila intent USP, kosong bila UMUM/belum jelas"
+      },
+      memberName: {
+        type: Type.STRING,
+        description: "Nama anggota Simpan Pinjam persis seperti tertulis, kosong bila bukan USP"
+      },
+      principalAmount: { type: Type.NUMBER, description: "Komponen pokok angsuran, 0 bila tidak disebut" },
+      interestAmount: { type: Type.NUMBER, description: "Komponen bunga/jasa angsuran, 0 bila tidak disebut" },
+      adminAmount: { type: Type.NUMBER, description: "Komponen administrasi angsuran, 0 bila tidak disebut" },
+      savingsAmount: { type: Type.NUMBER, description: "Komponen tabungan wajib dalam angsuran, 0 bila tidak disebut" },
       lines: {
         type: Type.ARRAY,
         items: {
@@ -610,11 +646,10 @@ ${unitListStr}
       const text = response.text
       if (text) {
         const parsed = JSON.parse(text)
-        return {
-          ...parsed,
-          engine: "GEMINI_AI",
-          modelUsed: model
-        }
+        return enrichUspChat(
+          { ...parsed, engine: "GEMINI_AI", modelUsed: model },
+          userText
+        )
       }
     } catch (err: any) {
       console.warn(`Model ${model} gagal, mencoba cadangan atau offline rule:`, err?.message || err)
@@ -628,10 +663,7 @@ ${unitListStr}
 
   console.log("Semua model AI gagal/offline, beralih ke Offline Rule-Based Engine.")
   const offlineResult = parseTransactionOffline(userText, accounts)
-  return {
-    ...offlineResult,
-    engine: "OFFLINE_RULES"
-  }
+  return enrichUspChat({ ...offlineResult, engine: "OFFLINE_RULES" }, userText)
 }
 
 /**

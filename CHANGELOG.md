@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.1
+- Satu form chat untuk semua transaksi: kotak "Catat Transaksi Otomatis dengan Chat Gemini AI" di Buku Kas & Jurnal kini juga mendeteksi mutasi Simpan Pinjam — angsuran empat komponen (pokok/bunga/administrasi/tabungan wajib), setor/tarik simpanan, dan pencairan pinjaman baru. Gemini hanya membaca maksud; aplikasi mencocokkan nama anggota secara deterministik, nama mirip beberapa orang atau rincian kurang ditampilkan sebagai pratinjau yang harus dilengkapi operator (tidak ditebak), dan simpan mutasi lewat jalur yang sama dengan form Bayar Angsuran sehingga buku bantu anggota dan jurnal berubah bersamaan. Transaksi umum dan Scan Nota tetap seperti sebelumnya, dan pratinjau bisa dialihkan kembali ke transaksi umum bila deteksi keliru.
+
 ## v1.8.0
 - Simpan Pinjam: form angsuran kini dipecah empat komponen dalam satu pembayaran — pokok, bunga, administrasi, dan tabungan wajib — dengan jurnal seimbang dan tabungan wajib anggota ikut bertambah.
 - Pendapatan Simpan Pinjam terpisah: bunga masyarakat (4.1.08.01), administrasi (4.1.08.02), dan bunga poktan/kelompok (4.1.08.03), supaya Laba Rugi bisa membedakan masyarakat vs poktan.

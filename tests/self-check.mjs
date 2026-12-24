@@ -543,3 +543,37 @@ runSelfChecks().catch((err) => {
   assert.equal(aggregateUnitReport(entries, custom).total.jumlahTransaksi, entries.length)
   console.log("unit configurable ok, total sebelum=sesudah", sebelum)
 }
+
+// Satu form chat untuk semua: deteksi mutasi Simpan Pinjam + cocok anggota
+{
+  const { detectUspChat } = loadProdTsModule("src/lib/chat-transaksi.ts")
+  const members = [
+    { id: "m1", memberNo: "ANG-001", name: "Siti Aminah" },
+    { id: "m2", memberNo: "ANG-002", name: "Siti Rahayu" },
+    { id: "m3", memberNo: "ANG-003", name: "Budi Santoso" }
+  ]
+  // angsuran 4 komponen, nama lengkap persis
+  const a = detectUspChat("Angsuran Siti Aminah pokok 500rb bunga 25rb admin 5rb tabungan 30rb", { payeeOrPayer: "Siti Aminah" }, members)
+  assert.equal(a.type, "ANGSURAN"); assert.equal(a.memberId, "m1")
+  assert.deepEqual([a.principalAmount, a.interestAmount, a.adminAmount, a.savingsAmount], [500000, 25000, 5000, 30000])
+  assert.equal(a.amount, 560000); assert.deepEqual(a.missing, [])
+  // setor tabungan wajib
+  const b = detectUspChat("Setor simpanan wajib Budi Santoso 50rb", { payeeOrPayer: "Budi Santoso" }, members)
+  assert.equal(b.type, "SIMPANAN_WAJIB"); assert.equal(b.memberId, "m3"); assert.equal(b.amount, 50000)
+  // pinjaman baru
+  const c = detectUspChat("Pencairan pinjaman baru 2jt kepada Budi Santoso", { payeeOrPayer: "Budi Santoso" }, members)
+  assert.equal(c.type, "PENCAIRAN_PINJAMAN"); assert.equal(c.amount, 2000000)
+  // transaksi umum bukan USP
+  assert.equal(detectUspChat("Terima sewa gedung dari pak budi 1,5 juta tunai", { payeeOrPayer: "Pak Budi" }, members), null)
+  // nama ambigu: tidak ditebak, calon ditawarkan
+  const d = detectUspChat("Angsuran Siti pokok 500rb", { payeeOrPayer: "Siti" }, members)
+  assert.equal(d.memberId, ""); assert.equal(d.candidates.length, 2)
+  assert.ok(d.missing.some((x) => x.includes("nama mirip")))
+  // rincian kurang: total saja tanpa komponen
+  const e = detectUspChat("Angsuran Budi Santoso total 560rb", { payeeOrPayer: "Budi Santoso" }, members)
+  assert.equal(e.memberId, "m3"); assert.ok(e.missing.some((x) => x.includes("rincian angsuran")))
+  // jenis simpanan belum disebut
+  const f = detectUspChat("Setor tabungan Budi Santoso 50rb", { payeeOrPayer: "Budi Santoso" }, members)
+  assert.equal(f.type, ""); assert.ok(f.missing.some((x) => x.includes("jenis mutasi")))
+  console.log("chat satu form ok: angsuran/setor/pinjaman/umum/ambigu/kurang")
+}
