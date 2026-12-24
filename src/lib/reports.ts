@@ -8,6 +8,7 @@ export interface FinancialReportsResult {
   }
   neraca: {
     currentAssets: { name: string; amount: number }[]
+    totalKas: number
     totalCurrentAssets: number
     fixedAssets: { peralatan: number; akumulasiPenyusutan: number; net: number }
     totalAssets: number
@@ -178,6 +179,7 @@ export function aggregateNeracaFromLines(
     totalKas,
     neraca: {
       currentAssets,
+      totalKas,
       totalCurrentAssets,
       fixedAssets: { peralatan: asetTetap, akumulasiPenyusutan: accumPenyusutan, net: netFixedAssets },
       totalAssets,

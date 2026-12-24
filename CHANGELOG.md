@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.3
+- Dashboard: kartu "Total Kas & Bank" dan Likuiditas Kas kini menampilkan kas tunai + bank saja (akun 1.1.01*), bukan subtotal aset lancar yang ikut menghitung piutang/persediaan/aset lain. Baris Struktur Modal diganti label "Aset Lancar" dengan nilai total aset lancar agar jumlahnya cocok ke Total Aset.
+
 ## v1.8.2
 - Laporan Unit: kartu unit induk/umum (unit pertama di Pengaturan) menampilkan blok "Ringkasan laba unit" — pendapatan, beban, dan laba/rugi tiap unit lain pada tahun terpilih plus total laba unit. Murni tampilan untuk dibaca: tidak dijumlahkan lagi ke pendapatan/beban/total laporan, dan laporan SPJ 1–5 tidak berubah.
 

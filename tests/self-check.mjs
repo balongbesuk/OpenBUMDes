@@ -294,6 +294,8 @@ async function runSelfChecks() {
   ], testAccMap, 0, startDate, endDate)
   assert.strictEqual(neraca.totalAssets, 55000000, "Total Assets must include 1.2.01.01 Deposito > 3 bulan")
   assert.strictEqual(neraca.totalAssets, neraca.totalLiabilitiesAndEquity, "Neraca must stay strictly balanced with 1.2.xx and 3.4.xx")
+  assert.strictEqual(neraca.totalKas, 45000000, "totalKas must be cash/bank only (1.1.01*), not total current assets")
+  assert.ok(neraca.totalCurrentAssets > neraca.totalKas, "totalCurrentAssets includes non-cash current assets")
 
   // Check 16b: Production Simpanan Sukarela (2.1.01.03) must be mapped to liabilities correctly
   const { neraca: neracaUsp } = aggregateNeracaFromLines([

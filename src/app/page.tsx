@@ -572,7 +572,7 @@ export default function StislaApp() {
 
 
   // Calculate BUMDes Health Metrics
-  const totalKas = reports?.neraca?.totalCurrentAssets || 0
+  const totalKas = reports?.neraca?.totalKas ?? reports?.lak?.saldoKasAkhir ?? 0
   const totalPendapatan = reports?.labaRugi?.totalRevenue || 0
   const totalBeban = reports?.labaRugi?.totalExpense || 0
   const labaBersih = reports?.labaRugi?.netProfit || 0
@@ -1609,8 +1609,8 @@ export default function StislaApp() {
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs py-2 border-b border-slate-50">
-                        <span className="text-slate-600 font-medium">Aset Lancar (Kas & Bank)</span>
-                        <span className="font-bold text-slate-900">{formatRupiah(totalKas)}</span>
+                        <span className="text-slate-600 font-medium">Aset Lancar</span>
+                        <span className="font-bold text-slate-900">{formatRupiah(reports?.neraca?.totalCurrentAssets || 0)}</span>
                       </div>
                       <div className="flex items-center justify-between text-xs py-2 border-b border-slate-50">
                         <span className="text-slate-600 font-medium">Aset Tetap Bersih</span>
