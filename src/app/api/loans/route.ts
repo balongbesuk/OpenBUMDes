@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
-import { getFiscalYearMonth, validateLoanInstallment, USP_STANDARD_ACCOUNTS } from "@/lib/ledger"
+import { getFiscalYearMonth, validateLoanInstallment, validateSavingsWithdrawal, USP_STANDARD_ACCOUNTS } from "@/lib/ledger"
 
 export async function GET(request: Request) {
   try {
@@ -183,7 +183,7 @@ export async function GET(request: Request) {
     }
     const yearByMember = new Map<string, any>()
     const ym = (id: string) => {
-      if (!yearByMember.has(id)) yearByMember.set(id, { piutangMasuk: 0, piutangKeluar: 0, pokokMasuk: 0, wajibMasuk: 0, sukarelaMasuk: 0, sukarelaKeluar: 0 })
+      if (!yearByMember.has(id)) yearByMember.set(id, { piutangMasuk: 0, piutangKeluar: 0, pokokMasuk: 0, wajibMasuk: 0, sukarelaMasuk: 0, pokokKeluar: 0, wajibKeluar: 0, sukarelaKeluar: 0 })
       return yearByMember.get(id)
     }
     for (const t of allTx) {
@@ -202,7 +202,14 @@ export async function GET(request: Request) {
       } else if (t.type === "SIMPANAN_POKOK") { recap.tabunganMasuk += t.amount; y.pokokMasuk += t.amount }
       else if (t.type === "SIMPANAN_WAJIB") { recap.tabunganMasuk += t.amount; y.wajibMasuk += t.amount }
       else if (t.type === "SIMPANAN_SUKARELA") { recap.tabunganMasuk += t.amount; y.sukarelaMasuk += t.amount }
-      else if (t.type === "TARIK_SIMPANAN") { recap.tabunganKeluar += t.amount; y.sukarelaKeluar += t.amount }
+      else if (t.type === "TARIK_SIMPANAN") {
+        recap.tabunganKeluar += t.amount
+        // Rincian penarikan disimpan di kolom komponen; data lama tanpa
+        // rincian seluruhnya penarikan sukarela.
+        const tp = t.principalAmount || 0, tw = t.savingsAmount || 0, ts = t.interestAmount || 0
+        if (tp + tw + ts > 0) { y.pokokKeluar += tp; y.wajibKeluar += tw; y.sukarelaKeluar += ts }
+        else y.sukarelaKeluar += t.amount
+      }
     }
     // Kas unit menurut jurnal unit simpan pinjam; kas keluar yang bukan mutasi
     // anggota (tidak terhubung buku bantu) = penyetoran ke pengurus/lainnya.
@@ -226,8 +233,8 @@ export async function GET(request: Request) {
       return { ...m, yearSummary: {
         ...y,
         piutangAwal: (m.sisaPinjaman || 0) - y.piutangKeluar + y.piutangMasuk,
-        pokokAwal: (m.simpananPokok || 0) - y.pokokMasuk,
-        wajibAwal: (m.simpananWajib || 0) - y.wajibMasuk,
+        pokokAwal: (m.simpananPokok || 0) - y.pokokMasuk + (y.pokokKeluar || 0),
+        wajibAwal: (m.simpananWajib || 0) - y.wajibMasuk + (y.wajibKeluar || 0),
         sukarelaAwal: (m.simpananSukarela || 0) - y.sukarelaMasuk + y.sukarelaKeluar
       } }
     })
@@ -382,6 +389,9 @@ export async function POST(request: Request) {
         interestAmount = 0,
         adminAmount = 0,
         savingsAmount = 0,
+        tarikPokok = 0,
+        tarikWajib = 0,
+        tarikSukarela = 0,
         description,
         proofNumber,
         autoPostJournal = false
@@ -409,6 +419,11 @@ export async function POST(request: Request) {
         if (![numPrincipal, numInterest, numAdmin, numSavings].every((v) => Number.isFinite(v) && v >= 0) || numPrincipal + numInterest + numAdmin + numSavings <= 0) {
           return NextResponse.json({ success: false, error: "Komponen angsuran (pokok/bunga/administrasi/tabungan wajib) tidak boleh negatif dan totalnya harus lebih dari 0" }, { status: 400 })
         }
+      } else if (type === "TARIK_SIMPANAN") {
+        const parts = [numAmount, Number(tarikPokok) || 0, Number(tarikWajib) || 0, Number(tarikSukarela) || 0]
+        if (parts.some((v) => !Number.isFinite(v) || v < 0) || Math.max(...parts) <= 0) {
+          return NextResponse.json({ success: false, error: "Komponen penarikan simpanan (pokok/wajib/sukarela) tidak boleh negatif dan totalnya harus lebih dari 0" }, { status: 400 })
+        }
       } else {
         if (!Number.isFinite(numAmount) || numAmount <= 0) {
           return NextResponse.json({ success: false, error: "Nominal transaksi harus berupa angka positif lebih dari 0" }, { status: 400 })
@@ -433,6 +448,10 @@ export async function POST(request: Request) {
           type === "ANGSURAN"
             ? validateLoanInstallment(freshMember.sisaPinjaman, numAmount, numPrincipal, numInterest, numAdmin, numSavings)
             : null
+        const tarik =
+          type === "TARIK_SIMPANAN"
+            ? validateSavingsWithdrawal(freshMember, numAmount, Number(tarikPokok) || 0, Number(tarikWajib) || 0, Number(tarikSukarela) || 0)
+            : null
 
         let updatedMemberData: any = {}
 
@@ -442,11 +461,12 @@ export async function POST(request: Request) {
           updatedMemberData = { simpananWajib: { increment: numAmount } }
         } else if (type === "SIMPANAN_SUKARELA") {
           updatedMemberData = { simpananSukarela: { increment: numAmount } }
-        } else if (type === "TARIK_SIMPANAN") {
-          if (freshMember.simpananSukarela < numAmount) {
-            throw new Error(`Saldo simpanan sukarela tidak mencukupi (Tersedia: Rp ${freshMember.simpananSukarela.toLocaleString("id-ID")})`)
+        } else if (type === "TARIK_SIMPANAN" && tarik) {
+          updatedMemberData = {
+            ...(tarik.pokok > 0 ? { simpananPokok: { decrement: tarik.pokok } } : {}),
+            ...(tarik.wajib > 0 ? { simpananWajib: { decrement: tarik.wajib } } : {}),
+            ...(tarik.sukarela > 0 ? { simpananSukarela: { decrement: tarik.sukarela } } : {})
           }
-          updatedMemberData = { simpananSukarela: { decrement: numAmount } }
         } else if (type === "PENCAIRAN_PINJAMAN") {
           updatedMemberData = {
             totalPinjaman: { increment: numAmount },
@@ -498,11 +518,11 @@ export async function POST(request: Request) {
             memberId,
             date: txDate,
             type,
-            amount: inst ? inst.totalCash : numAmount,
-            principalAmount: inst ? inst.actualPrincipal : numPrincipal,
-            interestAmount: inst ? inst.numInterest : numInterest,
+            amount: inst ? inst.totalCash : tarik ? tarik.total : numAmount,
+            principalAmount: inst ? inst.actualPrincipal : tarik ? tarik.pokok : numPrincipal,
+            interestAmount: inst ? inst.numInterest : tarik ? tarik.sukarela : numInterest,
             adminAmount: inst ? inst.numAdmin : 0,
-            savingsAmount: inst ? inst.numSavings : 0,
+            savingsAmount: inst ? inst.numSavings : tarik ? tarik.wajib : 0,
             proofNumber: finalProofNumber,
             description: description || `Transaksi ${type} anggota ${freshMember.name}`
           }
@@ -538,7 +558,30 @@ export async function POST(request: Request) {
             creditCode = "1.1.01.01"
           }
 
-          if (type !== "ANGSURAN") {
+          if (type === "TARIK_SIMPANAN" && tarik) {
+            const lines: any[] = []
+            if (tarik.pokok > 0) lines.push({ accountCode: "2.1.01.01", type: "DEBIT", amount: tarik.pokok })
+            if (tarik.wajib > 0) lines.push({ accountCode: "2.1.01.02", type: "DEBIT", amount: tarik.wajib })
+            if (tarik.sukarela > 0) lines.push({ accountCode: "2.1.01.03", type: "DEBIT", amount: tarik.sukarela })
+            lines.push({ accountCode: "1.1.01.01", type: "CREDIT", amount: tarik.total, cashFlowGroup: "Aktivitas Operasi" })
+            const debits = lines.filter((l) => l.type === "DEBIT").reduce((sum, l) => sum + l.amount, 0)
+            if (Math.abs(debits - tarik.total) >= 0.01) {
+              throw new Error(`Jurnal tidak seimbang: Total Debit (Rp ${debits}) != Total Kredit (Rp ${tarik.total})`)
+            }
+            const entry = await tx.journalEntry.create({
+              data: {
+                proofNumber: finalProofNumber,
+                proofType: "BKK",
+                date: txDate,
+                description: entryDesc,
+                payeeOrPayer: freshMember.name,
+                unitName: "Unit Simpan Pinjam",
+                verificationStatus: "VERIFIED",
+                lines: { create: lines }
+              }
+            })
+            await tx.loanTransaction.update({ where: { id: txRecord.id }, data: { journalEntryId: entry.id } })
+          } else if (type !== "ANGSURAN") {
             const entry = await tx.journalEntry.create({
               data: {
                 proofNumber: finalProofNumber,

@@ -579,3 +579,21 @@ runSelfChecks().catch((err) => {
   assert.equal(f.type, ""); assert.ok(f.missing.some((x) => x.includes("jenis mutasi")))
   console.log("chat satu form ok: angsuran/setor/pinjaman/umum/ambigu/kurang")
 }
+
+// Penarikan simpanan pokok/wajib/sukarela (anggota lunas ambil semua)
+{
+  const { validateSavingsWithdrawal } = loadProdTsModule("src/lib/ledger.ts")
+  const saldo = { simpananPokok: 50000, simpananWajib: 210000, simpananSukarela: 0 }
+  const semua = validateSavingsWithdrawal(saldo, 260000, 50000, 210000, 0)
+  assert.deepEqual([semua.total, semua.pokok, semua.wajib, semua.sukarela], [260000, 50000, 210000, 0])
+  assert.equal(saldo.simpananPokok - semua.pokok, 0)
+  assert.equal(saldo.simpananWajib - semua.wajib, 0)
+  // cara lama nominal saja tetap tarik sukarela
+  const lama = validateSavingsWithdrawal({ simpananPokok: 0, simpananWajib: 0, simpananSukarela: 100000 }, 40000)
+  assert.deepEqual([lama.total, lama.sukarela], [40000, 40000])
+  // melebihi saldo per jenis ditolak, walau total saldo cukup
+  assert.throws(() => validateSavingsWithdrawal(saldo, 60000, 60000, 0, 0), /pokok tidak mencukupi/)
+  assert.throws(() => validateSavingsWithdrawal(saldo, 260000, 50000, 200000, 0), /tidak sama dengan jumlah/)
+  assert.throws(() => validateSavingsWithdrawal(saldo, 0, -1, 0, 0), /negatif/)
+  console.log("tarik simpanan pokok/wajib/sukarela ok")
+}

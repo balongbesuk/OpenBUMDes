@@ -514,6 +514,9 @@ export default function StislaApp() {
             interestAmount: Number(u.interestAmount) || 0,
             adminAmount: Number(u.adminAmount) || 0,
             savingsAmount: Number(u.savingsAmount) || 0,
+            tarikPokok: Number(u.tarikPokok) || 0,
+            tarikWajib: Number(u.tarikWajib) || 0,
+            tarikSukarela: Number(u.tarikSukarela) || 0,
             description: aiResult.description,
             autoPostJournal: true
           })
@@ -2021,7 +2024,7 @@ export default function StislaApp() {
                                   <option value="SIMPANAN_WAJIB">Setor Simpanan Wajib</option>
                                   <option value="SIMPANAN_POKOK">Setor Simpanan Pokok</option>
                                   <option value="SIMPANAN_SUKARELA">Setor Simpanan Sukarela</option>
-                                  <option value="TARIK_SIMPANAN">Tarik Simpanan Sukarela</option>
+                                  <option value="TARIK_SIMPANAN">Tarik Simpanan (Pokok/Wajib/Sukarela)</option>
                                   <option value="PENCAIRAN_PINJAMAN">Pencairan Pinjaman Baru</option>
                                 </select>
                               </div>
@@ -2064,6 +2067,13 @@ export default function StislaApp() {
                                 {numField("Bunga/Jasa", "interestAmount")}
                                 {numField("Administrasi", "adminAmount")}
                                 {numField("Tabungan Wajib", "savingsAmount")}
+                              </div>
+                            ) : u.type === "TARIK_SIMPANAN" ? (
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
+                                {numField("Tarik Pokok", "tarikPokok")}
+                                {numField("Tarik Wajib", "tarikWajib")}
+                                {numField("Tarik Sukarela", "tarikSukarela")}
+                                {numField("Total Nominal", "amount")}
                               </div>
                             ) : (
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">

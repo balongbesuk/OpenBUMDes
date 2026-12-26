@@ -103,6 +103,9 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
     interestAmount: "0",
     adminAmount: "0",
     savingsAmount: "0",
+    tarikPokok: "0",
+    tarikWajib: "0",
+    tarikSukarela: "0",
     description: "",
     proofNumber: "",
     autoPostJournal: true
@@ -249,6 +252,9 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
       interestAmount: "0",
       adminAmount: "0",
       savingsAmount: "0",
+      tarikPokok: "0",
+      tarikWajib: "0",
+      tarikSukarela: "0",
       description: "",
       proofNumber: "",
       autoPostJournal: true
@@ -281,6 +287,9 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
           interestAmount: parseFloat(txForm.interestAmount) || 0,
           adminAmount: parseFloat(txForm.adminAmount) || 0,
           savingsAmount: parseFloat(txForm.savingsAmount) || 0,
+          tarikPokok: parseFloat(txForm.tarikPokok) || 0,
+          tarikWajib: parseFloat(txForm.tarikWajib) || 0,
+          tarikSukarela: parseFloat(txForm.tarikSukarela) || 0,
           description: txForm.description || `Transaksi ${txForm.type} - ${selectedMember.name}`,
           proofNumber: txForm.proofNumber,
           autoPostJournal: txForm.autoPostJournal
@@ -1037,7 +1046,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                       ["Pendapatan bunga pinjaman masyarakat", recap.bungaMasyarakat],
                       ["Pendapatan bunga pinjaman poktan/kelompok", recap.bungaPoktan],
                       ["Pendapatan administrasi", recap.administrasi],
-                      ["Tabungan keluar (penarikan sukarela)", -recap.tabunganKeluar],
+                      ["Tabungan keluar (penarikan simpanan)", -recap.tabunganKeluar],
                       ["Penyaluran pinjaman baru", -recap.penyaluranPinjaman],
                       ["Penyetoran ke pengurus / kas keluar lain unit", -recap.penyetoranPengurus],
                     ].map(([label, v]: any) => (
@@ -1293,7 +1302,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                   <option value="SIMPANAN_WAJIB">Setor Simpanan Wajib (Rutin)</option>
                   <option value="SIMPANAN_POKOK">Setor Simpanan Pokok (Awal)</option>
                   <option value="SIMPANAN_SUKARELA">Setor Simpanan Sukarela / Tabungan</option>
-                  <option value="TARIK_SIMPANAN">Penarikan Simpanan Sukarela</option>
+                  <option value="TARIK_SIMPANAN">Penarikan Simpanan (Pokok/Wajib/Sukarela)</option>
                   <option value="PENCAIRAN_PINJAMAN">Penyaluran / Pencairan Pinjaman Baru</option>
                   <option value="ANGSURAN">Pembayaran Angsuran Pinjaman</option>
                 </select>
@@ -1327,7 +1336,42 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
                 </div>
               </div>
 
-              {txForm.type === "ANGSURAN" ? (
+              {txForm.type === "TARIK_SIMPANAN" ? (
+                <div className="p-4 bg-rose-50/70 rounded-2xl border border-rose-200/80 space-y-3">
+                  <div className="text-xs font-bold text-rose-900 uppercase tracking-wider">Rincian Penarikan Simpanan</div>
+                  <p className="text-[11px] text-rose-800">Isi per jenis sesuai saldo anggota. Anggota yang sudah lunas dan keluar bisa mengambil semua simpanan pokok, wajib, dan sukarela sampai nol.</p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {([
+                      ["tarikPokok", "Pokok", selectedMember.simpananPokok || 0],
+                      ["tarikWajib", "Wajib", selectedMember.simpananWajib || 0],
+                      ["tarikSukarela", "Sukarela", selectedMember.simpananSukarela || 0],
+                    ] as const).map(([field, label, saldo]) => (
+                      <div key={field}>
+                        <label className="block text-[11px] font-semibold text-rose-900 mb-1">{label} (Rp)</label>
+                        <input type="number" min="0" inputMode="numeric" value={txForm[field]}
+                          onChange={(e) => {
+                            const next = { ...txForm, [field]: e.target.value }
+                            const total = (parseFloat(next.tarikPokok) || 0) + (parseFloat(next.tarikWajib) || 0) + (parseFloat(next.tarikSukarela) || 0)
+                            setTxForm({ ...next, amount: String(total) })
+                          }}
+                          className="w-full text-xs px-3 py-2 border rounded-xl font-mono focus:ring-2 focus:ring-rose-500/20" />
+                        <span className="text-[10px] text-rose-700">Saldo {formatRupiah(saldo)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <button type="button"
+                      onClick={() => {
+                        const tp = selectedMember.simpananPokok || 0, tw = selectedMember.simpananWajib || 0, ts = selectedMember.simpananSukarela || 0
+                        setTxForm({ ...txForm, tarikPokok: String(tp), tarikWajib: String(tw), tarikSukarela: String(ts), amount: String(tp + tw + ts) })
+                      }}
+                      className="px-3 py-1.5 text-[11px] font-bold text-rose-700 bg-white border border-rose-200 rounded-lg">
+                      Ambil Semua
+                    </button>
+                    <span className="text-xs font-bold text-rose-900">Total Keluar Kas: {formatRupiah(parseFloat(txForm.amount) || 0)}</span>
+                  </div>
+                </div>
+              ) : txForm.type === "ANGSURAN" ? (
                 <div className="p-4 bg-amber-50/70 rounded-2xl border border-amber-200/80 space-y-3">
                   <div className="text-xs font-bold text-amber-900 uppercase tracking-wider">
                     Rincian Pembayaran Angsuran

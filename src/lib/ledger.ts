@@ -79,6 +79,39 @@ export function calculateInventoryValuation(item: {
   }
 }
 
+export function validateSavingsWithdrawal(
+  balances: { simpananPokok: number; simpananWajib: number; simpananSukarela: number },
+  amount: number,
+  tarikPokok: number = 0,
+  tarikWajib: number = 0,
+  tarikSukarela: number = 0
+) {
+  const parts = [amount, tarikPokok, tarikWajib, tarikSukarela].map((v) => Number(v) || 0)
+  if (parts.some((v) => !Number.isFinite(v) || v < 0)) {
+    throw new Error("Komponen penarikan simpanan tidak boleh negatif.")
+  }
+  let [total, pokok, wajib, sukarela] = parts
+  // Cara lama (chat/form lama): nominal saja = tarik sukarela.
+  if (pokok + wajib + sukarela <= 0) sukarela = total
+  const sum = pokok + wajib + sukarela
+  if (sum <= 0) throw new Error("Nominal penarikan simpanan harus lebih dari 0.")
+  if (total > 0 && Math.abs(total - sum) >= 0.01) {
+    throw new Error("Total penarikan tidak sama dengan jumlah simpanan pokok + wajib + sukarela yang ditarik.")
+  }
+  total = sum
+  const checks: [string, number, number][] = [
+    ["pokok", pokok, balances.simpananPokok || 0],
+    ["wajib", wajib, balances.simpananWajib || 0],
+    ["sukarela", sukarela, balances.simpananSukarela || 0]
+  ]
+  for (const [label, tarik, saldo] of checks) {
+    if (tarik > saldo + 0.01) {
+      throw new Error(`Saldo simpanan ${label} tidak mencukupi (Tersedia: Rp ${saldo.toLocaleString("id-ID")})`)
+    }
+  }
+  return { total, pokok, wajib, sukarela }
+}
+
 export function validateLoanInstallment(
   sisaPinjaman: number,
   amount: number,
