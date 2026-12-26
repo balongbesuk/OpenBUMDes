@@ -397,7 +397,7 @@
   },
   {
     "code": "2.1.01.01",
-    "name": "Utang Usaha",
+    "name": "Simpanan Pokok Anggota",
     "type": "LIABILITY",
     "normal": "Kredit"
   },

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.8.5-emerald.svg?style=flat-square" alt="Versi 1.8.5"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.8.7-emerald.svg?style=flat-square" alt="Versi 1.8.7"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square" alt="Lisensi GPL v3"></a>
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Framework-Next.js%2015-black?style=flat-square" alt="Next.js 15"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI-React%2019-61dafb?style=flat-square" alt="React 19"></a>
@@ -75,7 +75,8 @@ Aplikasi ini patuh penuh terhadap dua regulasi akuntansi utama:
 * **Buku Kas Pembantu Bank:** Kontrol mutasi per rekening bank BUMDes (Bank Jombang, Bank Jatim, BNI, Mandiri, BRI, BCA) lengkap dengan fitur auto-jurnal cepat untuk bunga bank (`7.1.01`), admin bank (`7.2.01`), dan pajak bunga (`7.3.01`).
 * **Buku Pembantu Pajak (NTPN):** Pelaporan pajak potong/pungut desa (`2.1.02.xx`) dan beban pajak langsung (`7.3.01.xx`) disertai input lencana nomor **NTPN / ID Billing**.
 * **Buku Pembantu Persediaan & Kartu Stok:** Master SKU barang dagang, mutasi stok (Masuk/Keluar/Opname), kalkulasi biaya rata-rata bergerak (*Moving Average*), dan Berita Acara Rekapitulasi Stok.
-* **Register & Jadwal Penyusutan Aset Tetap:** Pencatatan barang modal BUMDes, penyusutan otomatis metode garis lurus (*Straight-Line*), dan filter perolehan tahun berjalan.
+* **Register & Jadwal Penyusutan Aset Tetap:** Pencatatan barang modal BUMDes, penyusutan garis lurus mulai bulan sesudah perolehan, jurnal penyusutan terposting dari menu aset/Tutup Buku, dan filter perolehan tahun berjalan.
+* **Catatan saldo awal simpanan:** saldo awal simpanan pokok/wajib/sukarela dicatat terpisah di akun 2.1.01.01/02/03. Bila instalasi lama melumped simpanan pokok di utang pihak ketiga (2.1.05), buat satu jurnal reklasifikasi memorial debit 2.1.05.01 kredit 2.1.01.01 sebesar saldo pokok awal agar rincian neraca sama dengan kartu anggota.
 * **Indikator Kontrol Rekonsiliasi Neraca:** Banner audit visual *real-time* yang memastikan fisik buku pembantu cocok 100% (selisih Rp 0) dengan akun terkait di Neraca.
 
 ### 6. 📱 Mobile AI Receipt Scanner (`/scan`)

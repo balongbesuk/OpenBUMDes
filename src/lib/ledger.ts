@@ -12,6 +12,17 @@ export const USP_STANDARD_ACCOUNTS = [
   { code: "4.1.08.03", name: "Pendapatan Bunga Simpan Pinjam Poktan/Kelompok", type: "REVENUE", normal: "Kredit" }
 ]
 
+// Nama kanonis akun yang dipakai aplikasi. Master COA instalasi lama bisa
+// menyimpan nama lain untuk kode yang sama (mis. 1.1.02.01 "Deposito",
+// 2.1.01.01 "Utang Usaha") padahal jurnalnya piutang/simpanan anggota;
+// laporan wajib menampilkan nama sesuai pemakaian agar tidak terbaca bank.
+export const CANONICAL_ACCOUNT_NAMES: Record<string, string> = Object.fromEntries(
+  USP_STANDARD_ACCOUNTS.map((a) => [a.code, a.name])
+)
+export function canonicalAccountName(code: string, fallback?: string | null): string {
+  return CANONICAL_ACCOUNT_NAMES[code] || fallback || `Akun ${code}`
+}
+
 export function getFiscalYearMonth(date: Date): { year: number; month: string } {
   return {
     year: date.getUTCFullYear(),

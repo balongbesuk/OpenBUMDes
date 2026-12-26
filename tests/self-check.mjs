@@ -25,6 +25,7 @@ function loadProdTsModule(relPath) {
     if (id === "next/headers") return { cookies: async () => ({ get: () => null }) }
     if (id === "@/lib/db" || id === "./db") return { db: {} }
     if (id === "@/lib/auth") return loadProdTsModule("src/lib/auth.ts")
+    if (id === "./ledger" || id === "@/lib/ledger") return loadProdTsModule("src/lib/ledger.ts")
     if (id === "./operasional" || id === "@/lib/operasional") return loadProdTsModule("src/lib/operasional.ts")
     return require(id)
   }
@@ -634,14 +635,52 @@ runSelfChecks().catch((err) => {
 
   const { accumulatedDepreciation, planDepreciationJournal } = loadProdTsModule("src/lib/depreciation.ts")
   const aset = { acquisitionDate: "2026-01-15", acquisitionCost: 12000000, salvageValue: 0, usefulLifeYears: 4, deprAccountCode: "1.3.07.02", expAccountCode: "6.1.05.01" }
-  assert.equal(accumulatedDepreciation(aset, 2026), 3000000)
+  assert.equal(accumulatedDepreciation(aset, 2026), 2750000) // mulai bulan sesudah perolehan: 11 bulan
   assert.equal(accumulatedDepreciation(aset, 2030), 12000000)
   const rencana = planDepreciationJournal([aset], 2026, {})
-  assert.equal(rencana.total, 3000000)
-  assert.deepEqual(rencana.lines.map((l) => [l.accountCode, l.type, l.amount]), [["6.1.05.01", "DEBIT", 3000000], ["1.3.07.02", "CREDIT", 3000000]])
+  assert.equal(rencana.total, 2750000)
+  assert.deepEqual(rencana.lines.map((l) => [l.accountCode, l.type, l.amount]), [["6.1.05.01", "DEBIT", 2750000], ["1.3.07.02", "CREDIT", 2750000]])
   // sudah terposting penuh: tidak dobel
-  assert.equal(planDepreciationJournal([aset], 2026, { "1.3.07.02": 3000000 }).total, 0)
+  assert.equal(planDepreciationJournal([aset], 2026, { "1.3.07.02": 2750000 }).total, 0)
   // terposting sebagian (saldo awal): hanya selisih
-  assert.equal(planDepreciationJournal([aset], 2026, { "1.3.07.02": 1000000 }).total, 2000000)
+  assert.equal(planDepreciationJournal([aset], 2026, { "1.3.07.02": 1000000 }).total, 1750000)
   console.log("goldfish v1.8.6 ok: secret/rollback/impor/penyusutan")
+}
+
+// Pembukuan v1.8.7: label piutang, rincian simpanan, SHU, arus kas, sewa gedung
+{
+  const { canonicalAccountName } = loadProdTsModule("src/lib/ledger.ts")
+  assert.equal(canonicalAccountName("1.1.02.01", "Deposito <= 3 bulan"), "Piutang Pinjaman Masyarakat")
+  assert.equal(canonicalAccountName("2.1.01.01", "Utang Usaha"), "Simpanan Pokok Anggota")
+  const meta = { date: new Date(Date.UTC(2026, 5, 10)), proofType: "MEMORIAL", proofNumber: "SA/2026/01/0001" }
+  const { neraca, lpe } = aggregateNeracaFromLines([
+    { accountCode: "1.1.01.01", type: "DEBIT", amount: 17620000, journalEntry: meta },
+    { accountCode: "2.1.01.01", type: "CREDIT", amount: 2650000, journalEntry: meta },
+    { accountCode: "2.1.01.02", type: "CREDIT", amount: 14970000, journalEntry: meta },
+    { accountCode: "2.1.05.01", type: "CREDIT", amount: 2750000, journalEntry: meta },
+    { accountCode: "1.1.01.01", type: "DEBIT", amount: 2750000, journalEntry: meta },
+    { accountCode: "3.3.01.01", type: "CREDIT", amount: 4225000, journalEntry: meta },
+    { accountCode: "3.3.01.01", type: "DEBIT", amount: 1000000, journalEntry: { date: new Date(Date.UTC(2026,2,1)), proofType:"BKK", proofNumber:"BKK/2026/03/0001", description:"Setor PADes ke kas desa", payeeOrPayer:"Pemerintah Desa" } },
+    { accountCode: "3.3.01.01", type: "DEBIT", amount: 3225000, journalEntry: { date: new Date(Date.UTC(2026,2,2)), proofType:"BKK", proofNumber:"BKK/2026/03/0002", description:"Bagian SHU pengurus", payeeOrPayer:"Pengurus" } },
+    { accountCode: "1.1.01.01", type: "CREDIT", amount: 4225000, journalEntry: meta },
+  ], new Map(), 0, new Date(Date.UTC(2026,0,1)), new Date(Date.UTC(2026,11,31)))
+  const liab = Object.fromEntries(neraca.liabilities.map(l=>[l.name,l.amount]))
+  assert.equal(liab["Simpanan Pokok Anggota"], 2650000)
+  assert.equal(liab["Simpanan Wajib Anggota"], 14970000) // 2.1.05 bukan simpanan wajib
+  assert.equal(liab["Utang & Kewajiban Lainnya"], 2750000)
+  assert.equal(lpe.bagiHasilDesa, 1000000)
+  assert.equal(lpe.bagiHasilLainnya, 3225000)
+  const lak2 = classifyCashEntriesForLak([
+    { lines:[{accountCode:"1.1.02.01",type:"DEBIT",amount:5000000},{accountCode:"1.1.01.01",type:"CREDIT",amount:5000000,cashFlowGroup:"Aktivitas Pendanaan"}]},
+    { lines:[{accountCode:"1.1.01.07",type:"DEBIT",amount:100000000},{accountCode:"1.1.03.99",type:"CREDIT",amount:100000000,cashFlowGroup:"Aktivitas Pendanaan"}]},
+    { lines:[{accountCode:"2.1.01.02",type:"DEBIT",amount:30000},{accountCode:"1.1.01.01",type:"CREDIT",amount:30000}]},
+  ])
+  assert.equal(lak2.operasi.keluar, 5030000)
+  assert.equal(lak2.operasi.masuk, 100000000)
+  assert.equal(lak2.pendanaan.keluar + lak2.pendanaan.masuk, 0)
+  const geminiSrc = fs.readFileSync("src/lib/gemini.ts","utf8")
+  assert.ok(geminiSrc.includes('lower.includes("gedung") ? "4.1.04.03"'), "sewa gedung ke 4.1.04.03")
+  const subSrc = fs.readFileSync("src/app/api/audit/subsidiary-ledger/route.ts","utf8")
+  assert.ok(!subSrc.includes('{ accountCode: { startsWith: "1.1.02" } }'), "buku bank tidak menghitung piutang")
+  console.log("pembukuan v1.8.7 ok")
 }

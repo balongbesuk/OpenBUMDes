@@ -1,3 +1,5 @@
+import { canonicalAccountName } from "./ledger"
+
 export interface FinancialReportsResult {
   labaRugi: {
     revenues: { code: string; name: string; amount: number }[]
@@ -29,6 +31,7 @@ export interface FinancialReportsResult {
     labaPeriodeBerjalan: number
     bagiHasilDesa: number
     bagiHasilMasyarakat: number
+    bagiHasilLainnya: number
     saldoLabaAkhir: number
     ekuitasAkhir: number
   }
@@ -70,6 +73,7 @@ export function aggregateNeracaFromLines(
   let eqCadanganLabaDitahan = 0
   let bagiHasilDesaBerjalan = 0
   let bagiHasilMasyBerjalan = 0
+  let bagiHasilLainnyaBerjalan = 0
 
   allBalanceLines.forEach((l) => {
     const code = l.accountCode
@@ -105,7 +109,6 @@ export function aggregateNeracaFromLines(
       if (code === "2.1.01.01") liabPokok += netCredit
       else if (code === "2.1.01.02") liabWajib += netCredit
       else if (code === "2.1.01.03" || code.startsWith("2.1.01.03")) liabSukarela += netCredit
-      else if (code.startsWith("2.1.05")) liabWajib += netCredit
     }
 
     if (code.startsWith("3.1.01")) {
@@ -123,8 +126,12 @@ export function aggregateNeracaFromLines(
         l.journalEntry.date >= startDate &&
         l.journalEntry.date <= endDate
       ) {
+        // Akun saldo laba yang sama dipakai PADes dan bagian pengurus;
+        // bedakan dari uraian/pihak, jangan labeli semua sebagai PADes.
+        const desc = `${(l.journalEntry as any).description || ""} ${(l.journalEntry as any).payeeOrPayer || ""}`.toLowerCase()
         if (code.startsWith("3.2.02") || code === "3.3.01.02") bagiHasilMasyBerjalan += l.amount
-        else bagiHasilDesaBerjalan += l.amount
+        else if (code.startsWith("3.2.01") || /pades|kas desa|pemerintah desa|pemdes|bagi hasil desa/.test(desc)) bagiHasilDesaBerjalan += l.amount
+        else bagiHasilLainnyaBerjalan += l.amount
       }
     }
   })
@@ -159,7 +166,7 @@ export function aggregateNeracaFromLines(
   const totalEquity = eqModalDesa + eqModalMasy + eqCadanganLabaDitahan + netProfit
   const totalLiabilitiesAndEquity = totalLiabilities + totalEquity
 
-  const saldoLabaAwalTahun = eqCadanganLabaDitahan + bagiHasilDesaBerjalan + bagiHasilMasyBerjalan
+  const saldoLabaAwalTahun = eqCadanganLabaDitahan + bagiHasilDesaBerjalan + bagiHasilMasyBerjalan + bagiHasilLainnyaBerjalan
   const saldoLabaAkhirTahun = eqCadanganLabaDitahan + netProfit
   const lpe = {
     modalAwalDesa: eqModalDesa,
@@ -171,6 +178,7 @@ export function aggregateNeracaFromLines(
     labaPeriodeBerjalan: netProfit,
     bagiHasilDesa: bagiHasilDesaBerjalan,
     bagiHasilMasyarakat: bagiHasilMasyBerjalan,
+    bagiHasilLainnya: bagiHasilLainnyaBerjalan,
     saldoLabaAkhir: saldoLabaAkhirTahun,
     ekuitasAkhir: eqModalDesa + eqModalMasy + saldoLabaAkhirTahun
   }
@@ -215,6 +223,14 @@ export function classifyCashEntriesForLak(
     const hasFinanceContra = nonCashLines.some(
       (c) => c.accountCode.startsWith("3.") || c.accountCode.startsWith("2.2.")
     )
+    // Pinjaman anggota/piutang usaha dan simpanan anggota adalah kegiatan
+    // operasi utama BUMDes, bukan pendanaan, walau jurnal lama terlabeli lain.
+    const hasOperatingContra = nonCashLines.some(
+      (c) =>
+        c.accountCode.startsWith("1.1.02") ||
+        c.accountCode.startsWith("1.1.03") ||
+        c.accountCode.startsWith("2.1.01")
+    )
 
     for (const l of entry.lines) {
       if (!l.accountCode.startsWith("1.1.01")) continue
@@ -228,7 +244,7 @@ export function classifyCashEntriesForLak(
       ) {
         if (isDebit) arusKasMasukInvestasi += l.amount
         else arusKasKeluarInvestasi += l.amount
-      } else if (group.includes("modal") || group.includes("pendanaan") || hasFinanceContra) {
+      } else if (!hasOperatingContra && (group.includes("modal") || group.includes("pendanaan") || hasFinanceContra)) {
         if (isDebit) arusKasMasukPendanaan += l.amount
         else arusKasKeluarPendanaan += l.amount
       } else {
@@ -376,7 +392,7 @@ export async function calculateFinancialReports(year: number): Promise<Financial
   revMap.forEach((amt, code) => {
     if (amt !== 0) {
       const acc = accountMap.get(code)
-      revenues.push({ code, name: acc?.name || `Akun ${code}`, amount: amt })
+      revenues.push({ code, name: canonicalAccountName(code, acc?.name), amount: amt })
     }
   })
 
@@ -384,7 +400,7 @@ export async function calculateFinancialReports(year: number): Promise<Financial
   expMap.forEach((amt, code) => {
     if (amt !== 0) {
       const acc = accountMap.get(code)
-      expenses.push({ code, name: acc?.name || `Akun ${code}`, amount: amt })
+      expenses.push({ code, name: canonicalAccountName(code, acc?.name), amount: amt })
     }
   })
 

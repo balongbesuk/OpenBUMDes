@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
+import { canonicalAccountName } from "@/lib/ledger"
 
 export async function GET(request: Request) {
   try {
@@ -139,7 +140,7 @@ export async function GET(request: Request) {
 
       rows.push({
         code: acc.code,
-        name: acc.name,
+        name: canonicalAccountName(acc.code, acc.name),
         type: acc.type,
         normal: acc.normal,
         grossDebit: grossDeb,

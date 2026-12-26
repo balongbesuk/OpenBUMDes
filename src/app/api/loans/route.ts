@@ -119,7 +119,6 @@ export async function GET(request: Request) {
       where: {
         OR: [
           { accountCode: { startsWith: "2.1.01" } },
-          { accountCode: { startsWith: "2.1.05" } },
           { accountCode: { startsWith: "1.1.02" } },
           { accountCode: { startsWith: "1.1.03" } }
         ],
@@ -131,7 +130,7 @@ export async function GET(request: Request) {
     let glPiutangTotal = 0
 
     glLines.forEach((l) => {
-      if (l.accountCode.startsWith("2.1.01") || l.accountCode.startsWith("2.1.05")) {
+      if (l.accountCode.startsWith("2.1.01")) {
         glSimpananTotal += l.type === "CREDIT" ? l.amount : -l.amount
       } else if (l.accountCode.startsWith("1.1.02") || l.accountCode.startsWith("1.1.03")) {
         glPiutangTotal += l.type === "DEBIT" ? l.amount : -l.amount
@@ -538,7 +537,9 @@ export async function POST(request: Request) {
           for (const acc of USP_STANDARD_ACCOUNTS) {
             await tx.ledgerAccount.upsert({
               where: { code: acc.code },
-              update: {},
+              // Samakan nama master lama (mis. "Deposito"/"Utang Usaha")
+              // dengan pemakaian akunnya sebagai piutang/simpanan anggota.
+              update: { name: acc.name, type: acc.type, normal: acc.normal },
               create: acc
             })
           }

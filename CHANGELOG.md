@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.8.7
+- Label akun piutang/simpanan dibetulkan: 1.1.02.01 selalu tampil "Piutang Pinjaman Masyarakat" dan 2.1.01.01 "Simpanan Pokok Anggota" walau master COA instalasi lama masih bernama "Deposito"/"Utang Usaha"; nama master disamakan saat mutasi Simpan Pinjam berikutnya. Buku Pembantu Bank tidak lagi menghitung akun piutang 1.1.02 sebagai rekening bank.
+- Rincian simpanan di neraca tidak lagi menggeser utang pihak ketiga (2.1.05) ke Simpanan Wajib; rekonsiliasi tabungan anggota hanya memakai akun simpanan 2.1.01. Instalasi yang saldo awal simpanan pokoknya terlanjur lumped di 2.1.05 perlu satu jurnal reklasifikasi memorial (debit 2.1.05.01, kredit 2.1.01.01) sebesar saldo pokok awal itu agar rincian pokok/wajib sama dengan kartu anggota.
+- Penyusutan garis lurus mulai bulan sesudah perolehan sesuai Kepmendesa 136; posting jurnal penyusutan (menu aset/Tutup Buku) tetap sebesar selisih jadwal vs GL dan idempoten.
+- Laporan Perubahan Ekuitas membedakan penyetoran PADes dari pembagian SHU lainnya (pengurus/pelaksana, sosial, pendidikan) berdasarkan akun/uraian, tidak lagi melabeli semuanya PADes.
+- Arus kas: penyaluran/pengembalian pinjaman anggota, piutang usaha/lainnya, dan simpanan anggota diklasifikasikan aktivitas operasi. Sewa gedung dari chat offline masuk Pendapatan Sewa Gedung (4.1.04.03), bukan sewa outbound.
+
 ## v1.8.6
 - Keamanan instalasi: secret contoh nyata di `.env.example` diganti placeholder; aplikasi menolak jalan bila `AUTH_SECRET`/`JWT_SECRET` masih placeholder/contoh lama/kurang dari 32 karakter, dan token sesi tanpa tanda password ditolak. Daftar pengguna hanya untuk Administrator.
 - Hapus jurnal kini membalik saldo anggota persis dari baris jurnalnya (penarikan simpanan per jenis dan tabungan wajib angsuran ikut kembali, tidak mengurangi dua kali), hanya mutasi yang tertaut jurnal itu yang terhapus, dan penghapusan ditolak bila pemilik saldo tidak dapat dipastikan. Jurnal Simpan Pinjam di Buku Kas wajib cocok tepat satu anggota bernama persis; nama mirip/ambigu ditolak, bukan ditebak.

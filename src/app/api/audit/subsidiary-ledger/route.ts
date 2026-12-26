@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
-import { postJournalEntry } from "@/lib/ledger"
+import { postJournalEntry, canonicalAccountName } from "@/lib/ledger"
 
 export async function GET(request: Request) {
   try {
@@ -44,14 +44,10 @@ export async function GET(request: Request) {
         NOT: { accountCode: { startsWith: "2.1.02" } } // Pisahkan Utang Pajak ke Buku Pajak
       }
     } else if (type === "BANK") {
+      // 1.1.02 adalah piutang pinjaman anggota, bukan rekening bank/deposito.
       whereAccount = {
-        OR: [
-          {
-            accountCode: { startsWith: "1.1.01." },
-            NOT: { accountCode: { in: ["1.1.01.01", "1.1.01.98"] } }
-          },
-          { accountCode: { startsWith: "1.1.02" } }
-        ]
+        accountCode: { startsWith: "1.1.01." },
+        NOT: { accountCode: { in: ["1.1.01.01", "1.1.01.98"] } }
       }
     } else if (type === "PAJAK") {
       // Sesuai Kepmendes 136: Tarik Utang Pajak Pungut/Potong (2.1.02.xx) DAN Beban Pajak Badan/Final (7.3.01.xx)
@@ -84,18 +80,10 @@ export async function GET(request: Request) {
       ]
     })
 
-    // Disambiguasi kode 1.1.02 (Deposito Bank vs Piutang USP) & batasi beban pajak 7.3.01 di tahun berjalan:
+    // Batasi beban pajak 7.3.01 di tahun berjalan saja.
     const lines = rawLines.filter((l) => {
       if (l.accountCode.startsWith("7.3.01") && new Date(l.journalEntry.date) < startOfYear) return false
-      if (!l.accountCode.startsWith("1.1.02")) return true
-      const accName = (accountMap.get(l.accountCode)?.name || "").toLowerCase()
-      const desc = (l.journalEntry.description || "").toLowerCase()
-      const isUspReceivable =
-        accName.includes("piutang") ||
-        accName.includes("pinjaman") ||
-        l.journalEntry.proofNumber.startsWith("SA-USP") ||
-        desc.includes("simpan pinjam")
-      return type === "PIUTANG" ? isUspReceivable : !isUspReceivable
+      return true
     })
 
     const partyMap = new Map<string, any>()
@@ -111,12 +99,10 @@ export async function GET(request: Request) {
         entries: []
       })
       const bankAccounts = allAccounts.filter(
-        (a) =>
-          (a.code.startsWith("1.1.01.") && a.code !== "1.1.01.01" && a.code !== "1.1.01.98") ||
-          (a.code.startsWith("1.1.02.") && !a.name.toLowerCase().includes("piutang"))
+        (a) => a.code.startsWith("1.1.01.") && a.code !== "1.1.01.01" && a.code !== "1.1.01.98"
       )
       for (const acc of bankAccounts) {
-        const key = `${acc.code} - ${acc.name}`
+        const key = `${acc.code} - ${canonicalAccountName(acc.code, acc.name)}`
         partyMap.set(key, {
           name: key,
           accountCode: acc.code,
@@ -139,7 +125,7 @@ export async function GET(request: Request) {
         (a) => a.code.startsWith("2.1.02") || a.code.startsWith("7.3.01")
       )
       for (const acc of taxAccounts) {
-        const key = `${acc.code} - ${acc.name}`
+        const key = `${acc.code} - ${canonicalAccountName(acc.code, acc.name)}`
         partyMap.set(key, {
           name: key,
           accountCode: acc.code,
@@ -204,7 +190,7 @@ export async function GET(request: Request) {
       const contraNames = contraLines
         .map((l: any) => {
           const acc = accountMap.get(l.accountCode)
-          return acc ? `${acc.name} (${l.accountCode})` : l.accountCode
+          return acc ? `${canonicalAccountName(l.accountCode, acc.name)} (${l.accountCode})` : l.accountCode
         })
         .join(", ")
 
@@ -214,7 +200,7 @@ export async function GET(request: Request) {
         proofNumber: entry.proofNumber,
         proofType: entry.proofType,
         accountCode: line.accountCode,
-        accountName: accountMap.get(line.accountCode)?.name || line.accountCode,
+        accountName: canonicalAccountName(line.accountCode, accountMap.get(line.accountCode)?.name),
         payeeOrPayer: entry.payeeOrPayer || "-",
         description: entry.description,
         note: entry.note || null,
@@ -228,7 +214,7 @@ export async function GET(request: Request) {
     lines.forEach((line) => {
       const entry = line.journalEntry
       const acc = accountMap.get(line.accountCode)
-      const accLabel = acc ? `${acc.code} - ${acc.name}` : line.accountCode
+      const accLabel = acc ? `${acc.code} - ${canonicalAccountName(acc.code, acc.name)}` : line.accountCode
 
       if (type === "BANK") {
         pushLineToBucket("Semua Rekening Bank (Gabungan)", line, true)

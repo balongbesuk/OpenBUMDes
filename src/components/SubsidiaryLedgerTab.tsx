@@ -622,7 +622,6 @@ export default function SubsidiaryLedgerTab({ settings = {} }: SubsidiaryLedgerT
                       <option value="1.1.01.05">1.1.01.05 - Kas di Bank BCA</option>
                       <option value="1.1.01.07">1.1.01.07 - Kas di Bank Daerah</option>
                       <option value="1.1.01.06">1.1.01.06 - Kas di Bank Jatim</option>
-                      <option value="1.1.02.01">1.1.02.01 - Deposito &lt;= 3 bulan</option>
                     </select>
                   </div>
 

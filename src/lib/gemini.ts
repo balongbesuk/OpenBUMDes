@@ -95,7 +95,7 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
   const isUSP = lower.includes("pinjam") || lower.includes("angsuran") || lower.includes("simpanan") || lower.includes("usp")
   const isCairPinjaman = isUSP && (lower.includes("cair") || (lower.includes("pinjam") && (lower.includes("ke ") || lower.includes("kepada ") || lower.includes("penyaluran"))))
 
-  let targetAccount = proofType === "BKM" ? "4.1.04.01" : "6.1.02.99"
+  let targetAccount = proofType === "BKM" ? "4.1.05.99" : "6.1.02.99"
   let cashFlowGroup = "Aktivitas Operasi"
   let unitName = "Kantor Umum / Sekretariat"
 
@@ -211,7 +211,7 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
     targetAccount = "4.1.03.01"
     unitName = "Unit Pengelolaan Sampah"
   } else if (lower.includes("sewa") || lower.includes("gedung") || lower.includes("kios") || lower.includes("lapak") || lower.includes("tenda") || lower.includes("sound")) {
-    targetAccount = lower.includes("gedung") ? "4.1.04.01" : "4.1.04.02"
+    targetAccount = lower.includes("gedung") ? "4.1.04.03" : lower.includes("outbound") ? "4.1.04.01" : "4.1.04.02"
     unitName = "Unit Persewaan & Properti"
   } else if (lower.includes("jual") || lower.includes("dagang") || lower.includes("toko") || lower.includes("sembako") || lower.includes("minimarket") || lower.includes("mart")) {
     targetAccount = proofType === "BKM" ? "4.1.01.01" : "5.1.01.01"

@@ -1546,6 +1546,14 @@ export default function LpjPrintModal({
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-bold text-rose-600">({formatRupiah(lpe.bagiHasilDesa || 0)})</td>
                     </tr>
+                        <tr className="hover:bg-slate-50/70">
+                          <td className="py-2 px-3 border-r border-slate-200 text-center font-mono text-slate-500">7</td>
+                          <td className="py-2 px-3 border-r border-slate-200 text-slate-800 font-medium">Pembagian SHU Lainnya (Pengurus/Pelaksana, Sosial, Pendidikan)</td>
+                          <td className="py-2 px-3 border-r border-slate-200 text-center">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Distribusi SHU</span>
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono font-bold text-rose-600">({formatRupiah((lpe.bagiHasilLainnya || 0) + (lpe.bagiHasilMasyarakat || 0))})</td>
+                        </tr>
                     <tr className="hover:bg-slate-50/70">
                       <td className="py-2 px-3 border-r border-slate-200 text-center font-mono text-slate-500">6</td>
                       <td className="py-2 px-3 border-r border-slate-200 text-slate-800 font-medium">Sisa Hasil Usaha / Laba Bersih Tahun Berjalan</td>

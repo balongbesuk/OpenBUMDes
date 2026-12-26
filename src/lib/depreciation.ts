@@ -13,7 +13,7 @@ export interface DepreciableAsset {
 }
 
 // Akumulasi penyusutan menurut jadwal sampai akhir tahun target.
-// Sama dengan hitungan register: bulan perolehan ikut dihitung,
+// Penyusutan mulai bulan sesudah perolehan (Kepmendesa 136),
 // dibatasi nilai yang dapat disusutkan (harga - nilai sisa).
 export function accumulatedDepreciation(asset: DepreciableAsset, targetYear: number): number {
   const acq = new Date(asset.acquisitionDate)
@@ -23,7 +23,7 @@ export function accumulatedDepreciation(asset: DepreciableAsset, targetYear: num
   const depreciable = Math.max(0, (Number(asset.acquisitionCost) || 0) - Math.max(0, Number(asset.salvageValue) || 0))
   const usefulYears = Math.max(1, Number(asset.usefulLifeYears) || 1)
   const monthly = depreciable / usefulYears / 12
-  const monthsElapsed = (targetYear - acqYear) * 12 + (12 - acqMonth + 1)
+  const monthsElapsed = (targetYear - acqYear) * 12 + (12 - acqMonth)
   const activeMonths = Math.min(monthsElapsed, usefulYears * 12)
   return Math.min(depreciable, activeMonths * monthly)
 }
