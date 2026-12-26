@@ -68,6 +68,7 @@ import OperasionalTab from "@/components/OperasionalTab"
 import SimpanPinjamTab from "@/components/SimpanPinjamTab"
 import ReportHeader from "@/components/ReportHeader"
 import { APP_VERSION } from "@/lib/version"
+import { CANONICAL_ACCOUNT_NAMES } from "@/lib/ledger"
 import { HandCoins } from "lucide-react"
 import { showAppAlert, showAppConfirm, showAppToast } from "@/components/ui/AppDialog"
 import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
@@ -112,10 +113,11 @@ export default function StislaApp() {
 
   // Helper mendapatkan nama akun dari COA / Standar Kepmendesa 136
   const getAccountName = (code: string) => {
-    if (code === "1.1.02.01") return "Piutang Pinjaman Masyarakat"
-    if (code === "1.1.02.02") return "Piutang Pinjaman Poktan/Kelompok"
+    // Nama kanonis kode standar menang atas nama master lama yang salah
+    // label (deposito/cadangan piutang/utang usaha untuk piutang/simpanan).
+    if (CANONICAL_ACCOUNT_NAMES[code]) return CANONICAL_ACCOUNT_NAMES[code]
     const found = coaList.find((a: any) => a.code === code)
-    if (found && found.name && !found.name.toLowerCase().includes("deposito")) return found.name
+    if (found && found.name) return found.name
     const fallbackNames: Record<string, string> = {
       "1.1.01.01": "Kas Tunai di Bendahara",
       "1.1.01.02": "Kas Kecil (Petty Cash)",
@@ -125,16 +127,18 @@ export default function StislaApp() {
       "1.1.02.02": "Piutang Pinjaman Poktan/Kelompok",
       "1.1.03.01": "Piutang Usaha GSG & Sewa",
       "1.1.03.99": "Piutang Lain-lain (SPP / Pinjaman)",
-      "1.1.04.01": "Persediaan Barang Dagangan",
+      "1.1.04.01": "Penyisihan Piutang Usaha Tak Tertagih",
       "1.1.05.01": "Uang Muka Operasional",
       "1.3.01.01": "Tanah / Lahan Usaha",
       "1.3.02.01": "Gedung & Bangunan Serbaguna",
       "1.3.03.01": "Peralatan & Inventaris Kantor",
       "1.3.07.01": "Akumulasi Penyusutan Bangunan",
       "1.3.07.02": "Akumulasi Penyusutan Peralatan",
-      "2.1.01.01": "Hutang Usaha / Operasional",
-      "2.1.05.01": "Hutang Bagi Hasil SHU (Kas Desa / PADes)",
-      "2.2.01.01": "Hutang Jangka Panjang Bank",
+      "2.1.01.01": "Simpanan Pokok Anggota",
+      "2.1.01.02": "Simpanan Wajib Anggota",
+      "2.1.01.03": "Simpanan Sukarela Anggota",
+      "2.1.05.01": "Utang kepada Pihak Ketiga Jk. Pendek",
+      "2.2.01.01": "Utang ke Bank",
       "3.1.01.01": "Penyertaan Modal Desa (APBDes)",
       "3.1.02.01": "Penyertaan Modal Masyarakat",
       "3.1.03.01": "Cadangan Umum / Cadangan Modal",
@@ -2283,9 +2287,7 @@ export default function StislaApp() {
                                       >
                                         {coaList.length > 0 ? (
                                           coaList.map((acc: any) => {
-                                            const accDisplayName = acc.code === "1.1.02.01"
-                                              ? "Piutang Pinjaman Masyarakat"
-                                              : (acc.code === "1.1.02.02" ? "Piutang Pinjaman Poktan/Kelompok" : acc.name)
+                                            const accDisplayName = CANONICAL_ACCOUNT_NAMES[acc.code] || acc.name
                                             return (
                                               <option key={acc.code} value={acc.code}>
                                                 {acc.code} - {accDisplayName} ({acc.type})

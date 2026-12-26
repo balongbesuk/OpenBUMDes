@@ -920,10 +920,10 @@ export async function runFinancialHealthAudit(year: number) {
     const totalPiutang = memberAgg._sum.sisaPinjaman || 0
 
     const neracaLiabUSP = (neraca.liabilities || [])
-      .filter((l: any) => /simpanan|pihak ketiga/i.test(l.name))
+      .filter((l: any) => (l.code ? String(l.code).startsWith("2.1.01") : /simpanan/i.test(l.name)))
       .reduce((s: number, l: any) => s + (l.amount || 0), 0)
     const neracaPiutangUSP = (neraca.currentAssets || [])
-      .filter((a: any) => /piutang/i.test(a.name))
+      .filter((a: any) => (a.code ? String(a.code).startsWith("1.1.02") : /piutang pinjaman/i.test(a.name)))
       .reduce((s: number, a: any) => s + (a.amount || 0), 0)
 
     const diffSimpanan = Math.abs(totalSimpanan - neracaLiabUSP)

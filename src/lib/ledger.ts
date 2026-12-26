@@ -16,9 +16,24 @@ export const USP_STANDARD_ACCOUNTS = [
 // menyimpan nama lain untuk kode yang sama (mis. 1.1.02.01 "Deposito",
 // 2.1.01.01 "Utang Usaha") padahal jurnalnya piutang/simpanan anggota;
 // laporan wajib menampilkan nama sesuai pemakaian agar tidak terbaca bank.
-export const CANONICAL_ACCOUNT_NAMES: Record<string, string> = Object.fromEntries(
-  USP_STANDARD_ACCOUNTS.map((a) => [a.code, a.name])
-)
+export const CANONICAL_ACCOUNT_NAMES: Record<string, string> = {
+  ...Object.fromEntries(USP_STANDARD_ACCOUNTS.map((a) => [a.code, a.name])),
+  // Akun standar lain yang namanya di master lama sering tertukar:
+  // 1.1.03.01 pernah berlabel "Cadangan Piutang" padahal isinya piutang
+  // usaha debit, 1.1.04.01 adalah penyisihan (kontra, kredit) bukan
+  // persediaan, dan 2.1.05.01 utang pihak ketiga jangka pendek, bukan
+  // simpanan anggota maupun utang jangka panjang.
+  "1.1.03.01": "Piutang Usaha",
+  "1.1.03.02": "Piutang kepada Pegawai",
+  "1.1.03.99": "Piutang Lainnya",
+  "1.1.04.01": "Penyisihan Piutang Usaha Tak Tertagih",
+  "1.1.04.02": "Penyisihan Piutang kepada Pegawai Tak Tertagih",
+  "1.1.04.99": "Penyisihan Piutang Lainnya Tak Tertagih",
+  "2.1.05.01": "Utang kepada Pihak Ketiga Jk. Pendek",
+  "2.1.05.99": "Utang kepada Pihak Ketiga Jk. Pendek Lainnya",
+  "2.1.09.99": "Utang Jangka Pendek Lainnya",
+  "2.2.01.01": "Utang ke Bank"
+}
 export function canonicalAccountName(code: string, fallback?: string | null): string {
   return CANONICAL_ACCOUNT_NAMES[code] || fallback || `Akun ${code}`
 }

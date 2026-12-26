@@ -9,12 +9,12 @@ export interface FinancialReportsResult {
     netProfit: number
   }
   neraca: {
-    currentAssets: { name: string; amount: number }[]
+    currentAssets: { code?: string; name: string; amount: number }[]
     totalKas: number
     totalCurrentAssets: number
     fixedAssets: { peralatan: number; akumulasiPenyusutan: number; net: number }
     totalAssets: number
-    liabilities: { name: string; amount: number }[]
+    liabilities: { code?: string; name: string; amount: number }[]
     totalCurrentLiabilities: number
     totalLiabilities: number
     equity: { name: string; amount: number }[]
@@ -68,6 +68,8 @@ export function aggregateNeracaFromLines(
   let liabPokok = 0
   let liabWajib = 0
   let liabSukarela = 0
+  const piutangByCode = new Map<string, number>()
+  const otherLiabByCode = new Map<string, number>()
   let eqModalDesa = 0
   let eqModalMasy = 0
   let eqCadanganLabaDitahan = 0
@@ -91,6 +93,7 @@ export function aggregateNeracaFromLines(
       totalKas += netDebit
     } else if (code.startsWith("1.1.02") || code.startsWith("1.1.03") || code.startsWith("1.1.04")) {
       totalPiutang += netDebit
+      piutangByCode.set(code, (piutangByCode.get(code) || 0) + netDebit)
     } else if (code.startsWith("1.1.05") || code.startsWith("1.1.06")) {
       totalPersediaan += netDebit
     } else if (code.startsWith("1.3")) {
@@ -109,6 +112,7 @@ export function aggregateNeracaFromLines(
       if (code === "2.1.01.01") liabPokok += netCredit
       else if (code === "2.1.01.02") liabWajib += netCredit
       else if (code === "2.1.01.03" || code.startsWith("2.1.01.03")) liabSukarela += netCredit
+      else otherLiabByCode.set(code, (otherLiabByCode.get(code) || 0) + netCredit)
     }
 
     if (code.startsWith("3.1.01")) {
@@ -136,9 +140,21 @@ export function aggregateNeracaFromLines(
     }
   })
 
+  // Rincian piutang per kode akun jurnal apa adanya (bukan kode karangan
+  // neraca): piutang pinjaman anggota 1.1.02 terpisah dari piutang
+  // usaha/lainnya 1.1.03 dan penyisihan 1.1.04, supaya selisih kartu
+  // anggota vs neraca langsung terlihat penyebabnya.
+  const piutangLines = [...piutangByCode.entries()]
+    .filter(([, amount]) => amount !== 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([code, amount]) => ({
+      code,
+      name: `${code} ${canonicalAccountName(code, accountMap.get(code)?.name)}`,
+      amount
+    }))
   const currentAssets = [
     { name: "Kas & Setara Kas (Kas Tunai & Rekening Bank)", amount: totalKas },
-    { name: "Piutang Usaha / Pinjaman", amount: totalPiutang },
+    ...(piutangLines.length ? piutangLines : [{ name: "Piutang Usaha / Pinjaman", amount: totalPiutang }]),
     { name: "Persediaan / Perlengkapan (ATK)", amount: totalPersediaan }
   ]
   if (totalAsetLancarLain !== 0) {
@@ -149,12 +165,22 @@ export function aggregateNeracaFromLines(
   const netFixedAssets = asetTetap - accumPenyusutan
   const totalAssets = totalCurrentAssets + netFixedAssets
 
-  const otherLiabilities = totalLiabilities - liabPokok - liabWajib - liabSukarela
+  // Kewajiban selain simpanan anggota dirinci per kode jurnal (mis.
+  // 2.1.05.01 utang pihak ketiga jk. pendek), tidak dilump ke satu baris
+  // "lainnya" dan tidak digeser jadi simpanan wajib/utang jangka panjang.
+  const otherLiabLines = [...otherLiabByCode.entries()]
+    .filter(([, amount]) => amount !== 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([code, amount]) => ({
+      code,
+      name: `${code} ${canonicalAccountName(code, accountMap.get(code)?.name)}`,
+      amount
+    }))
   const liabilities = [
-    { name: "Simpanan Pokok Anggota", amount: liabPokok },
-    { name: "Simpanan Wajib Anggota", amount: liabWajib },
-    { name: "Simpanan Sukarela Anggota", amount: liabSukarela },
-    { name: "Utang & Kewajiban Lainnya", amount: otherLiabilities }
+    { code: "2.1.01.01", name: "Simpanan Pokok Anggota", amount: liabPokok },
+    { code: "2.1.01.02", name: "Simpanan Wajib Anggota", amount: liabWajib },
+    { code: "2.1.01.03", name: "Simpanan Sukarela Anggota", amount: liabSukarela },
+    ...otherLiabLines
   ]
 
   const equity = [

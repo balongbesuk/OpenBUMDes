@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.8.7-emerald.svg?style=flat-square" alt="Versi 1.8.7"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v1.8.8-emerald.svg?style=flat-square" alt="Versi 1.8.8"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square" alt="Lisensi GPL v3"></a>
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Framework-Next.js%2015-black?style=flat-square" alt="Next.js 15"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI-React%2019-61dafb?style=flat-square" alt="React 19"></a>
@@ -76,7 +76,7 @@ Aplikasi ini patuh penuh terhadap dua regulasi akuntansi utama:
 * **Buku Pembantu Pajak (NTPN):** Pelaporan pajak potong/pungut desa (`2.1.02.xx`) dan beban pajak langsung (`7.3.01.xx`) disertai input lencana nomor **NTPN / ID Billing**.
 * **Buku Pembantu Persediaan & Kartu Stok:** Master SKU barang dagang, mutasi stok (Masuk/Keluar/Opname), kalkulasi biaya rata-rata bergerak (*Moving Average*), dan Berita Acara Rekapitulasi Stok.
 * **Register & Jadwal Penyusutan Aset Tetap:** Pencatatan barang modal BUMDes, penyusutan garis lurus mulai bulan sesudah perolehan, jurnal penyusutan terposting dari menu aset/Tutup Buku, dan filter perolehan tahun berjalan.
-* **Catatan saldo awal simpanan:** saldo awal simpanan pokok/wajib/sukarela dicatat terpisah di akun 2.1.01.01/02/03. Bila instalasi lama melumped simpanan pokok di utang pihak ketiga (2.1.05), buat satu jurnal reklasifikasi memorial debit 2.1.05.01 kredit 2.1.01.01 sebesar saldo pokok awal agar rincian neraca sama dengan kartu anggota.
+* **Catatan saldo awal simpanan & piutang anggota (reklasifikasi):** saldo awal simpanan pokok/wajib/sukarela dicatat terpisah di akun 2.1.01.01/02/03, dan saldo awal pinjaman anggota di 1.1.02.01 (masyarakat) / 1.1.02.02 (poktan/kelompok). Bila instalasi lama melumped-nya di akun lain, betulkan dengan jurnal reklasifikasi **memorial** (bukan BKM/BKK, tanpa kas, tanggal saldo awal, backup dulu, satu jurnal per pos, cek tidak dobel): simpanan pokok debit 2.1.05.01 kredit 2.1.01.01; simpanan wajib debit 2.1.05.01 kredit 2.1.01.02; pinjaman masyarakat debit 1.1.02.01 kredit akun lama (mis. 1.1.03.01); pinjaman poktan debit 1.1.02.02 kredit akun lama (mis. 1.1.03.99) — masing-masing sebesar saldo awal pos itu saja, bukan seluruh saldo akun lama bila akun lama juga berisi pos lain (mis. modal kerja sama mitra tetap di piutang lainnya). Reklasifikasi tidak mengubah total aset/kewajiban/SHU; sesudahnya rincian neraca per kode dan rekonsiliasi kartu anggota (piutang hanya 1.1.02, simpanan hanya 2.1.01) harus sama. Jurnal memorial agregat seperti ini tidak mengubah kartu anggota per orang.
 * **Indikator Kontrol Rekonsiliasi Neraca:** Banner audit visual *real-time* yang memastikan fisik buku pembantu cocok 100% (selisih Rp 0) dengan akun terkait di Neraca.
 
 ### 6. 📱 Mobile AI Receipt Scanner (`/scan`)

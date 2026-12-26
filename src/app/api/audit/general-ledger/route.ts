@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
+import { canonicalAccountName } from "@/lib/ledger"
 
 export async function GET(request: Request) {
   try {
@@ -56,7 +57,7 @@ export async function GET(request: Request) {
       .sort((a, b) => a.code.localeCompare(b.code))
       .map((acc) => ({
         code: acc.code,
-        name: acc.name,
+        name: canonicalAccountName(acc.code, acc.name),
         type: acc.type,
         normal: acc.normal,
         hasTransactions: activeCodeSet.has(acc.code)
@@ -242,7 +243,7 @@ export async function GET(request: Request) {
       const contraNames = contraLines
         .map((l) => {
           const acc = accountMap.get(l.accountCode)
-          return acc ? `${acc.name} (${l.accountCode})` : l.accountCode
+          return acc ? `${canonicalAccountName(l.accountCode, acc.name)} (${l.accountCode})` : l.accountCode
         })
         .join(", ")
 
@@ -269,7 +270,7 @@ export async function GET(request: Request) {
         year,
         month,
         periodLabel: month ? `Bulan ${month} Tahun ${year}` : `Tahun ${year} Penuh`,
-        account: selectedAccount,
+        account: { ...selectedAccount, name: canonicalAccountName(selectedAccount.code, selectedAccount.name) },
         openingBalance,
         totalDebit,
         totalCredit,

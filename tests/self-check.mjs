@@ -667,7 +667,7 @@ runSelfChecks().catch((err) => {
   const liab = Object.fromEntries(neraca.liabilities.map(l=>[l.name,l.amount]))
   assert.equal(liab["Simpanan Pokok Anggota"], 2650000)
   assert.equal(liab["Simpanan Wajib Anggota"], 14970000) // 2.1.05 bukan simpanan wajib
-  assert.equal(liab["Utang & Kewajiban Lainnya"], 2750000)
+  assert.equal(liab["2.1.05.01 Utang kepada Pihak Ketiga Jk. Pendek"], 2750000)
   assert.equal(lpe.bagiHasilDesa, 1000000)
   assert.equal(lpe.bagiHasilLainnya, 3225000)
   const lak2 = classifyCashEntriesForLak([
@@ -683,4 +683,57 @@ runSelfChecks().catch((err) => {
   const subSrc = fs.readFileSync("src/app/api/audit/subsidiary-ledger/route.ts","utf8")
   assert.ok(!subSrc.includes('{ accountCode: { startsWith: "1.1.02" } }'), "buku bank tidak menghitung piutang")
   console.log("pembukuan v1.8.7 ok")
+}
+
+// Klasifikasi v1.8.8: label cadangan/deposito, rincian neraca per kode,
+// piutang anggota hanya 1.1.02, simpanan wajib awal di utang pihak ketiga
+{
+  const { canonicalAccountName } = loadProdTsModule("src/lib/ledger.ts")
+  assert.equal(canonicalAccountName("1.1.03.01", "Cadangan Piutang"), "Piutang Usaha")
+  assert.equal(canonicalAccountName("1.1.04.01", "Persediaan Barang Dagangan"), "Penyisihan Piutang Usaha Tak Tertagih")
+  assert.equal(canonicalAccountName("2.1.05.01", "Hutang Bagi Hasil SHU"), "Utang kepada Pihak Ketiga Jk. Pendek")
+  const meta = { date: new Date(Date.UTC(2026, 0, 1)), proofType: "MEMORIAL", proofNumber: "SA/2026/01/0001" }
+  const lines = [
+    { accountCode: "1.1.01.01", type: "DEBIT", amount: 1000000, journalEntry: meta },
+    { accountCode: "1.1.02.01", type: "DEBIT", amount: 38000000, journalEntry: meta },
+    { accountCode: "1.1.02.02", type: "CREDIT", amount: 2000000, journalEntry: meta },
+    { accountCode: "1.1.03.01", type: "DEBIT", amount: 61000000, journalEntry: meta },
+    { accountCode: "1.1.03.99", type: "DEBIT", amount: 128000000, journalEntry: meta },
+    { accountCode: "2.1.01.01", type: "CREDIT", amount: 2650000, journalEntry: meta },
+    { accountCode: "2.1.01.02", type: "DEBIT", amount: 120000, journalEntry: meta },
+    { accountCode: "2.1.05.01", type: "CREDIT", amount: 15090000, journalEntry: meta },
+    { accountCode: "3.1.01.01", type: "CREDIT", amount: 208380000, journalEntry: meta },
+  ]
+  const { neraca } = aggregateNeracaFromLines(lines, new Map([
+    ["1.1.03.01", { code: "1.1.03.01", name: "Cadangan Piutang", type: "ASSET", normal: "Debit" }],
+    ["1.1.02.01", { code: "1.1.02.01", name: "Deposito <= 3 bulan", type: "ASSET", normal: "Debit" }],
+  ]), 0, new Date(Date.UTC(2026,0,1)), new Date(Date.UTC(2026,11,31)))
+  const aset = Object.fromEntries(neraca.currentAssets.map(a => [a.name, a.amount]))
+  assert.equal(aset["1.1.02.01 Piutang Pinjaman Masyarakat"], 38000000)
+  assert.equal(aset["1.1.03.01 Piutang Usaha"], 61000000) // bukan Cadangan Piutang
+  assert.equal(aset["1.1.03.99 Piutang Lainnya"], 128000000)
+  assert.equal(neraca.currentAssets.reduce((sum,a)=>sum+a.amount,0), neraca.totalCurrentAssets)
+  const liab = Object.fromEntries(neraca.liabilities.map(l => [l.name, l.amount]))
+  assert.equal(liab["Simpanan Wajib Anggota"], -120000) // belum reklasifikasi: terlihat apa adanya
+  assert.equal(liab["2.1.05.01 Utang kepada Pihak Ketiga Jk. Pendek"], 15090000)
+  assert.equal(neraca.totalAssets, neraca.totalLiabilitiesAndEquity)
+  // sesudah jurnal reklasifikasi memorial: wajib & piutang anggota klop
+  const reclass = [
+    { accountCode: "2.1.05.01", type: "DEBIT", amount: 15090000, journalEntry: meta },
+    { accountCode: "2.1.01.02", type: "CREDIT", amount: 15090000, journalEntry: meta },
+    { accountCode: "1.1.02.01", type: "DEBIT", amount: 61000000, journalEntry: meta },
+    { accountCode: "1.1.03.01", type: "CREDIT", amount: 61000000, journalEntry: meta },
+    { accountCode: "1.1.02.02", type: "DEBIT", amount: 28000000, journalEntry: meta },
+    { accountCode: "1.1.03.99", type: "CREDIT", amount: 28000000, journalEntry: meta },
+  ]
+  const sesudah = aggregateNeracaFromLines([...lines, ...reclass], new Map(), 0, new Date(Date.UTC(2026,0,1)), new Date(Date.UTC(2026,11,31))).neraca
+  const liab2 = Object.fromEntries(sesudah.liabilities.map(l => [l.name, l.amount]))
+  assert.equal(liab2["Simpanan Wajib Anggota"], 14970000)
+  assert.equal(liab2["2.1.05.01 Utang kepada Pihak Ketiga Jk. Pendek"], undefined)
+  const piutangAnggota = sesudah.currentAssets.filter(a => a.code?.startsWith("1.1.02")).reduce((sum,a)=>sum+a.amount,0)
+  assert.equal(piutangAnggota, 125000000)
+  assert.equal(sesudah.totalAssets, neraca.totalAssets) // reklasifikasi tidak mengubah total
+  const loansSrc = fs.readFileSync("src/app/api/loans/route.ts", "utf8")
+  assert.ok(!loansSrc.includes('{ accountCode: { startsWith: "1.1.03" } }'), "rekonsiliasi piutang anggota tidak menghitung 1.1.03")
+  console.log("klasifikasi v1.8.8 ok")
 }

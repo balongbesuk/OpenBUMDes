@@ -119,8 +119,7 @@ export async function GET(request: Request) {
       where: {
         OR: [
           { accountCode: { startsWith: "2.1.01" } },
-          { accountCode: { startsWith: "1.1.02" } },
-          { accountCode: { startsWith: "1.1.03" } }
+          { accountCode: { startsWith: "1.1.02" } }
         ],
         ...(dateCondition ? { journalEntry: { date: dateCondition } } : {})
       }
@@ -132,7 +131,12 @@ export async function GET(request: Request) {
     glLines.forEach((l) => {
       if (l.accountCode.startsWith("2.1.01")) {
         glSimpananTotal += l.type === "CREDIT" ? l.amount : -l.amount
-      } else if (l.accountCode.startsWith("1.1.02") || l.accountCode.startsWith("1.1.03")) {
+      } else if (l.accountCode.startsWith("1.1.02")) {
+        // Piutang anggota hanya 1.1.02; piutang usaha/lainnya 1.1.03
+        // (mis. modal kerja sama mitra) bukan pinjaman anggota dan tidak
+        // boleh menutupi selisih kartu anggota. Saldo awal pinjaman
+        // anggota yang terlanjur di 1.1.03 direklasifikasi lewat jurnal
+        // memorial ke 1.1.02.01/.02 (lihat README).
         glPiutangTotal += l.type === "DEBIT" ? l.amount : -l.amount
       }
     })

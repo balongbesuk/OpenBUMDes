@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react"
 import { Printer, X, Download, CheckCircle, ShieldCheck, Upload, RefreshCw, Eye, Camera } from "lucide-react"
 import { formatRupiah, terbilang } from "@/lib/utils"
 import { showAppAlert, showAppToast } from "@/components/ui/AppDialog"
+import { CANONICAL_ACCOUNT_NAMES } from "@/lib/ledger"
 
 export interface KwitansiModalProps {
   entry: any | null
@@ -122,9 +123,11 @@ export default function KwitansiModal({
     "1.3.03.01": "Peralatan & Inventaris Kantor",
     "1.3.07.01": "Akumulasi Penyusutan Bangunan",
     "1.3.07.02": "Akumulasi Penyusutan Peralatan",
-    "2.1.01.01": "Hutang Usaha / Operasional",
-    "2.1.05.01": "Hutang Bagi Hasil SHU (Kas Desa / PADes)",
-    "2.2.01.01": "Hutang Jangka Panjang Bank",
+    "2.1.01.01": "Simpanan Pokok Anggota",
+    "2.1.01.02": "Simpanan Wajib Anggota",
+    "2.1.01.03": "Simpanan Sukarela Anggota",
+    "2.1.05.01": "Utang kepada Pihak Ketiga Jk. Pendek",
+    "2.2.01.01": "Utang ke Bank",
     "3.1.01.01": "Penyertaan Modal Desa (APBDes)",
     "3.1.02.01": "Penyertaan Modal Masyarakat",
     "3.1.03.01": "Cadangan Umum / Cadangan Modal",
@@ -355,7 +358,7 @@ export default function KwitansiModal({
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {entry.lines?.map((line: any, idx: number) => {
-                      const accName = ACCOUNT_NAMES[line.accountCode] || line.accountName || (line.type === "DEBIT" ? "Pos Aset / Aktiva" : "Pos Kewajiban / Modal")
+                      const accName = CANONICAL_ACCOUNT_NAMES[line.accountCode] || ACCOUNT_NAMES[line.accountCode] || line.accountName || (line.type === "DEBIT" ? "Pos Aset / Aktiva" : "Pos Kewajiban / Modal")
                       return (
                         <tr key={idx} className={idx % 2 === 1 ? "bg-slate-50/50" : "bg-white"}>
                           <td className="py-1.5 px-3 text-slate-400 font-mono border-r border-slate-200 text-center">{idx + 1}</td>
@@ -414,7 +417,7 @@ export default function KwitansiModal({
                           {it.accountCode}
                         </td>
                         <td className="py-1.5 px-3 text-slate-800 border-r border-slate-200">
-                          {it.accountName || ACCOUNT_NAMES[it.accountCode] || entry.description}
+                          {CANONICAL_ACCOUNT_NAMES[it.accountCode] || it.accountName || ACCOUNT_NAMES[it.accountCode] || entry.description}
                         </td>
                         <td className="py-1.5 px-3 text-right font-mono font-bold text-slate-900">
                           {formatRupiah(it.amount)}
