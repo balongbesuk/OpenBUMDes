@@ -4,6 +4,7 @@ import path from "path"
 import { db } from "@/lib/db"
 import { postJournalEntry, nextAssetCode } from "@/lib/ledger"
 import { getUserSession } from "@/lib/auth"
+import { memberDeltasFromLines, negateDeltas, hasMemberDeltas, USP_SAVINGS_ACCOUNTS } from "@/lib/usp-sync"
 
 export async function GET(request: Request) {
   try {
@@ -179,152 +180,101 @@ export async function POST(request: Request) {
           }
         }
 
-        // Otomatis Sinkronisasi ke Buku Pembantu Simpan Pinjam jika transaksi USP
-        const isUspTx =
-          unitName?.toLowerCase().includes("simpan pinjam") ||
-          lines.some(
-            (l: any) =>
-              l.accountCode?.startsWith("1.1.02") ||
-              l.accountCode === "2.1.01.02" ||
-              l.accountCode === "2.1.01.03" ||
-              l.accountCode === "4.1.08.01"
-          )
-
-        if (isUspTx && payeeOrPayer) {
-          const cleanParty = payeeOrPayer.replace(/^(?:Pak|Bpk|Bapak|Ibu|Bu|Sdr|Sdri)\s+/i, "").trim()
-          const member = await tx.loanMember.findFirst({
-            where: {
-              OR: [
-                { name: { equals: cleanParty } },
-                { name: { contains: cleanParty } },
-                { name: { equals: payeeOrPayer.trim() } }
-              ]
+        // Sinkronisasi kartu anggota Simpan Pinjam dari baris jurnal.
+        // Akun saldo anggota (simpanan/piutang) wajib cocok tepat satu
+        // anggota bernama persis sama; nama mirip/ambigu/tidak ketemu
+        // ditolak agar GL dan kartu anggota tidak selisih permanen.
+        const deltas = memberDeltasFromLines(lines)
+        if (hasMemberDeltas(deltas)) {
+          const cleanParty = String(payeeOrPayer || "").replace(/^(?:Pak|Bpk|Bapak|Ibu|Bu|Sdr|Sdri)\s+/i, "").trim()
+          const candidates = await tx.loanMember.findMany({
+            where: { name: { equals: cleanParty } }
+          })
+          if (candidates.length !== 1) {
+            throw new Error(
+              candidates.length === 0
+                ? `Jurnal menyentuh akun simpanan/piutang anggota, tetapi anggota bernama persis "${cleanParty}" tidak ditemukan. Catat lewat menu Simpan Pinjam agar kartu anggota ikut berubah.`
+                : `Nama "${cleanParty}" cocok ke ${candidates.length} anggota. Catat lewat menu Simpan Pinjam dan pilih anggota yang tepat.`
+            )
+          }
+          const member = candidates[0]
+          const entryId = result?.entry?.id
+          const finalProof = result?.entry?.proofNumber || proofType
+          const newSisa = member.sisaPinjaman + deltas.sisaPinjaman
+          if (newSisa < -0.001) throw new Error(`Angsuran pokok melebihi sisa pinjaman ${member.name}.`)
+          for (const field of ["simpananPokok", "simpananWajib", "simpananSukarela"] as const) {
+            if (member[field] + deltas[field] < -0.001) {
+              throw new Error(`Penarikan melebihi saldo ${field} ${member.name}.`)
+            }
+          }
+          await tx.loanMember.update({
+            where: { id: member.id },
+            data: {
+              simpananPokok: { increment: deltas.simpananPokok },
+              simpananWajib: { increment: deltas.simpananWajib },
+              simpananSukarela: { increment: deltas.simpananSukarela },
+              sisaPinjaman: { increment: deltas.sisaPinjaman },
+              totalPinjaman: { increment: deltas.totalPinjaman },
+              statusPinjaman: newSisa > 0.001 ? "BERJALAN" : "LUNAS"
             }
           })
-
-          if (member) {
-            const entryId = result?.entry?.id
-            const finalProof = result?.entry?.proofNumber || proofType
-
-            // 1. Simpanan Wajib (Kredit saat BKM, Debit saat BKK)
-            const swLine = lines.find((l: any) => l.accountCode === "2.1.01.02" && l.type === (proofType === "BKM" ? "CREDIT" : "DEBIT"))
-            if (swLine && swLine.amount > 0) {
-              const amt = Number(swLine.amount)
-              await tx.loanMember.update({
-                where: { id: member.id },
-                data: { simpananWajib: { increment: proofType === "BKM" ? amt : -amt } }
-              })
-              await tx.loanTransaction.create({
-                data: {
-                  memberId: member.id,
-                  date: txDate,
-                  proofNumber: finalProof,
-                  type: "SIMPANAN_WAJIB",
-                  amount: amt,
-                  description: description || `Setoran Simpanan Wajib (${finalProof})`,
-                  journalEntryId: entryId
-                }
-              })
-            }
-
-            // 2. Simpanan Sukarela
-            const ssLine = lines.find((l: any) => l.accountCode === "2.1.01.03" && l.type === (proofType === "BKM" ? "CREDIT" : "DEBIT"))
-            if (ssLine && ssLine.amount > 0) {
-              const amt = Number(ssLine.amount)
-              await tx.loanMember.update({
-                where: { id: member.id },
-                data: { simpananSukarela: { increment: proofType === "BKM" ? amt : -amt } }
-              })
-              await tx.loanTransaction.create({
-                data: {
-                  memberId: member.id,
-                  date: txDate,
-                  proofNumber: finalProof,
-                  type: "SIMPANAN_SUKARELA",
-                  amount: amt,
-                  description: description || `Setoran Simpanan Sukarela (${finalProof})`,
-                  journalEntryId: entryId
-                }
+          const sumLines = (codes: string[], type: string) =>
+            lines.filter((l: any) => codes.includes(String(l.accountCode).trim()) && l.type === type)
+              .reduce((sum: number, l: any) => sum + Number(l.amount), 0)
+          const bunga = sumLines(["4.1.08.01", "4.1.08.03", "4.1.01.02"], "CREDIT")
+          const admin = sumLines(["4.1.08.02"], "CREDIT")
+          const pokokAngsuran = sumLines(["1.1.02.01", "1.1.02.02"], "CREDIT")
+          const pencairan = sumLines(["1.1.02.01", "1.1.02.02"], "DEBIT")
+          const tarikPokok = Math.max(0, -deltas.simpananPokok)
+          const tarikWajib = Math.max(0, -deltas.simpananWajib)
+          const tarikSukarela = Math.max(0, -deltas.simpananSukarela)
+          const txRows: any[] = []
+          if (pencairan > 0) {
+            txRows.push({ type: "PENCAIRAN_PINJAMAN", amount: pencairan, principalAmount: pencairan })
+          }
+          if (pokokAngsuran > 0 || bunga > 0 || admin > 0) {
+            txRows.push({
+              type: "ANGSURAN",
+              amount: pokokAngsuran + bunga + admin + Math.max(0, deltas.simpananWajib),
+              principalAmount: pokokAngsuran,
+              interestAmount: bunga,
+              adminAmount: admin,
+              savingsAmount: Math.max(0, deltas.simpananWajib)
+            })
+          }
+          if (tarikPokok + tarikWajib + tarikSukarela > 0) {
+            txRows.push({
+              type: "TARIK_SIMPANAN",
+              amount: tarikPokok + tarikWajib + tarikSukarela,
+              principalAmount: tarikPokok,
+              savingsAmount: tarikWajib,
+              interestAmount: tarikSukarela
+            })
+          }
+          for (const [code, field] of Object.entries(USP_SAVINGS_ACCOUNTS)) {
+            const setor = sumLines([code], "CREDIT")
+            if (setor > 0 && !(field === "simpananWajib" && txRows.some((r) => r.type === "ANGSURAN"))) {
+              txRows.push({
+                type: field === "simpananPokok" ? "SIMPANAN_POKOK" : field === "simpananWajib" ? "SIMPANAN_WAJIB" : "SIMPANAN_SUKARELA",
+                amount: setor
               })
             }
-
-            // 3. Simpanan Pokok
-            const spLine = lines.find((l: any) => l.accountCode === "2.1.01.01" && l.type === (proofType === "BKM" ? "CREDIT" : "DEBIT"))
-            if (spLine && spLine.amount > 0) {
-              const amt = Number(spLine.amount)
-              await tx.loanMember.update({
-                where: { id: member.id },
-                data: { simpananPokok: { increment: proofType === "BKM" ? amt : -amt } }
-              })
-              await tx.loanTransaction.create({
-                data: {
-                  memberId: member.id,
-                  date: txDate,
-                  proofNumber: finalProof,
-                  type: "SIMPANAN_POKOK",
-                  amount: amt,
-                  description: description || `Setoran Simpanan Pokok (${finalProof})`,
-                  journalEntryId: entryId
-                }
-              })
-            }
-
-            // 4. Pembayaran Angsuran Pinjaman (BKM: 1.1.02.xx di posisi CREDIT)
-            const angsuranLine = lines.find((l: any) => (l.accountCode === "1.1.02.01" || l.accountCode === "1.1.02.02") && l.type === "CREDIT" && proofType === "BKM")
-            if (angsuranLine && angsuranLine.amount > 0) {
-              const pokok = Number(angsuranLine.amount)
-              const bungaLine = lines.find((l: any) => (l.accountCode === "4.1.08.01" || l.accountCode === "4.1.01.02") && l.type === "CREDIT")
-              const bunga = bungaLine ? Number(bungaLine.amount) : 0
-              const newSisa = Math.max(0, member.sisaPinjaman - pokok)
-
-              await tx.loanMember.update({
-                where: { id: member.id },
-                data: {
-                  sisaPinjaman: newSisa,
-                  statusPinjaman: newSisa <= 0 ? "LUNAS" : "BERJALAN"
-                }
-              })
-              await tx.loanTransaction.create({
-                data: {
-                  memberId: member.id,
-                  date: txDate,
-                  proofNumber: finalProof,
-                  type: "ANGSURAN",
-                  amount: pokok + bunga,
-                  principalAmount: pokok,
-                  interestAmount: bunga,
-                  description: description || `Pembayaran Angsuran Pinjaman (${finalProof})`,
-                  journalEntryId: entryId
-                }
-              })
-            }
-
-            // 5. Pencairan Pinjaman (BKK: 1.1.02.xx di posisi DEBIT)
-            const cairLine = lines.find((l: any) => (l.accountCode === "1.1.02.01" || l.accountCode === "1.1.02.02") && l.type === "DEBIT" && proofType === "BKK")
-            if (cairLine && cairLine.amount > 0) {
-              const cairAmt = Number(cairLine.amount)
-              await tx.loanMember.update({
-                where: { id: member.id },
-                data: {
-                  totalPinjaman: { increment: cairAmt },
-                  sisaPinjaman: { increment: cairAmt },
-                  statusPinjaman: "BERJALAN"
-                }
-              })
-              await tx.loanTransaction.create({
-                data: {
-                  memberId: member.id,
-                  date: txDate,
-                  proofNumber: finalProof,
-                  type: "PENCAIRAN_PINJAMAN",
-                  amount: cairAmt,
-                  principalAmount: cairAmt,
-                  interestAmount: 0,
-                  description: description || `Pencairan Pinjaman (${finalProof})`,
-                  journalEntryId: entryId
-                }
-              })
-            }
+          }
+          for (const row of txRows) {
+            await tx.loanTransaction.create({
+              data: {
+                memberId: member.id,
+                date: txDate,
+                proofNumber: finalProof,
+                description: description || `Transaksi Simpan Pinjam (${finalProof})`,
+                journalEntryId: entryId,
+                principalAmount: 0,
+                interestAmount: 0,
+                adminAmount: 0,
+                savingsAmount: 0,
+                ...row
+              }
+            })
           }
         }
       })
@@ -415,40 +365,64 @@ export async function DELETE(request: Request) {
       }
     }
 
-    // Hapus jurnal transaksi dan aset terkait secara atomik
+    // Hapus jurnal + balik saldo anggota persis dari baris jurnalnya,
+    // atomik. Hanya mutasi anggota yang tertaut jurnal ini (journalEntryId)
+    // yang ikut terhapus; nomor bukti saja tidak cukup karena bisa kembar
+    // dengan mutasi pembantu tanpa jurnal.
     await db.$transaction(async (tx) => {
       if (existing.proofNumber) {
         await tx.fixedAsset.deleteMany({
-          where: { notes: { contains: existing.proofNumber } }
+          where: { notes: { contains: `(${existing.proofNumber})` } }
         })
       }
 
-      // Rollback mutasi simpan pinjam anggota jika ada
-      const linkedLoans = await tx.loanTransaction.findMany({
-        where: { OR: [{ journalEntryId: id }, { proofNumber: existing.proofNumber }] }
-      })
-      for (const lt of linkedLoans) {
-        if (lt.type === "SIMPANAN_WAJIB") {
-          await tx.loanMember.update({ where: { id: lt.memberId }, data: { simpananWajib: { decrement: lt.amount } } })
-        } else if (lt.type === "SIMPANAN_SUKARELA") {
-          await tx.loanMember.update({ where: { id: lt.memberId }, data: { simpananSukarela: { decrement: lt.amount } } })
-        } else if (lt.type === "SIMPANAN_POKOK") {
-          await tx.loanMember.update({ where: { id: lt.memberId }, data: { simpananPokok: { decrement: lt.amount } } })
-        } else if (lt.type === "PENCAIRAN_PINJAMAN") {
-          await tx.loanMember.update({ where: { id: lt.memberId }, data: { totalPinjaman: { decrement: lt.amount }, sisaPinjaman: { decrement: lt.amount } } })
-        } else if (lt.type === "ANGSURAN") {
-          await tx.loanMember.update({ where: { id: lt.memberId }, data: { sisaPinjaman: { increment: lt.principalAmount }, statusPinjaman: "BERJALAN" } })
+      const deltas = memberDeltasFromLines(existing.lines)
+      if (hasMemberDeltas(deltas)) {
+        const linkedLoans = await tx.loanTransaction.findMany({
+          where: { journalEntryId: id },
+          select: { id: true, memberId: true }
+        })
+        const memberIds = [...new Set(linkedLoans.map((l) => l.memberId))]
+        let memberId: string | null = memberIds.length === 1 ? memberIds[0] : null
+        if (!memberId && memberIds.length === 0) {
+          // Jurnal lama tanpa tautan mutasi: hanya boleh bila nama pihak
+          // cocok persis satu anggota, selain itu tolak daripada selisih.
+          const cleanParty = String(existing.payeeOrPayer || "").replace(/^(?:Pak|Bpk|Bapak|Ibu|Bu|Sdr|Sdri)\s+/i, "").trim()
+          const candidates = await tx.loanMember.findMany({ where: { name: { equals: cleanParty } }, select: { id: true } })
+          if (candidates.length === 1) memberId = candidates[0].id
+        }
+        if (!memberId) {
+          throw new Error(
+            "Jurnal ini menyentuh saldo anggota tetapi anggota pemiliknya tidak dapat dipastikan (tautan mutasi tidak ada/lebih dari satu). Penghapusan ditolak agar kartu anggota tidak selisih; perbaiki lewat menu Simpan Pinjam."
+          )
+        }
+        const member = await tx.loanMember.findUnique({ where: { id: memberId } })
+        if (!member) throw new Error("Anggota pemilik jurnal tidak ditemukan; penghapusan ditolak.")
+        const rev = negateDeltas(deltas)
+        const newSisa = member.sisaPinjaman + rev.sisaPinjaman
+        await tx.loanMember.update({
+          where: { id: memberId },
+          data: {
+            simpananPokok: { increment: rev.simpananPokok },
+            simpananWajib: { increment: rev.simpananWajib },
+            simpananSukarela: { increment: rev.simpananSukarela },
+            sisaPinjaman: { increment: rev.sisaPinjaman },
+            totalPinjaman: { increment: rev.totalPinjaman },
+            statusPinjaman: newSisa > 0.001 ? "BERJALAN" : "LUNAS"
+          }
+        })
+        if (linkedLoans.length > 0) {
+          await tx.loanTransaction.deleteMany({ where: { id: { in: linkedLoans.map((l) => l.id) } } })
         }
       }
-      if (linkedLoans.length > 0) {
-        await tx.loanTransaction.deleteMany({
-          where: { id: { in: linkedLoans.map(l => l.id) } }
-        })
-      }
 
-      await tx.journalEntry.delete({
-        where: { id }
+      // Coretan yang menjadi jurnal ini kembali menunggu, bukan menggantung.
+      await tx.coretanInbox.updateMany({
+        where: { journalEntryId: id },
+        data: { status: "MENUNGGU", journalEntryId: null, reviewedBy: null, reviewedAt: null }
       })
+
+      await tx.journalEntry.delete({ where: { id } })
     })
 
     return NextResponse.json({

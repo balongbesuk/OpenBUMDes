@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
 import { postJournalEntry } from "@/lib/ledger"
+import { restrictedImportAccount } from "@/lib/usp-sync"
 
 export async function GET(request: Request) {
   try {
@@ -55,6 +56,9 @@ export async function PATCH(request: Request) {
       attachmentUrl: b.attachmentUrl || item.attachmentUrl,
       note: b.note?.trim() || item.note,
     }
+    if (["approve", "reject"].includes(b.action) && session.role !== "ADMIN") {
+      return NextResponse.json({ success: false, error: "Persetujuan/penolakan coretan hanya untuk Administrator; operator cukup mengisi kotak masuk." }, { status: 403 })
+    }
     if (b.action === "reject" || b.action === "kurang") {
       const data = await db.coretanInbox.update({ where: { id: item.id }, data: { ...merged, status: b.action === "reject" ? "DITOLAK" : "KURANG_DATA", reviewedBy: session.name, reviewedAt: new Date() } })
       return NextResponse.json({ success: true, data })
@@ -68,6 +72,12 @@ export async function PATCH(request: Request) {
     if (missing.length) {
       await db.coretanInbox.update({ where: { id: item.id }, data: { ...merged, status: "KURANG_DATA" } })
       return NextResponse.json({ success: false, error: `Data kurang: ${missing.join(", ")}. Coretan ditandai KURANG_DATA.` }, { status: 400 })
+    }
+    for (const code of [merged.cashAccount, merged.contraAccount!]) {
+      const restricted = restrictedImportAccount(code)
+      if (restricted) {
+        return NextResponse.json({ success: false, error: `Akun ${code} adalah ${restricted}; persetujuan coretan tidak menyinkronkan kartu anggota/register aset. Catat lewat menu Simpan Pinjam/Buku Kas, lalu tolak coretan ini.` }, { status: 400 })
+      }
     }
     const accounts = await db.ledgerAccount.findMany({ where: { code: { in: [merged.cashAccount, merged.contraAccount!] } }, select: { code: true } })
     if (accounts.length !== 2) return NextResponse.json({ success: false, error: "Akun kas/akun lawan tidak terdaftar di COA." }, { status: 400 })

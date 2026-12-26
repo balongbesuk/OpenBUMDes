@@ -93,6 +93,9 @@ export async function POST(request: Request) {
     if (!session) {
       return NextResponse.json({ success: false, error: "Akses ditolak" }, { status: 401 })
     }
+    if (session.role !== "ADMIN" && session.role !== "BENDAHARA") {
+      return NextResponse.json({ success: false, error: "Menambah akun COA hanya untuk Administrator/Bendahara." }, { status: 403 })
+    }
 
     const body = await request.json()
     const { code, name, normal, type } = body

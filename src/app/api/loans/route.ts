@@ -265,6 +265,9 @@ export async function POST(request: Request) {
 
     // 1. CREATE_MEMBER
     if (action === "CREATE_MEMBER") {
+      if (session.role !== "ADMIN") {
+        return NextResponse.json({ success: false, error: "Menambah anggota Simpan Pinjam hanya untuk Administrator." }, { status: 403 })
+      }
       const {
         memberNo,
         name,
@@ -405,6 +408,9 @@ export async function POST(request: Request) {
         "PENCAIRAN_PINJAMAN",
         "ANGSURAN"
       ]
+      if (["TARIK_SIMPANAN", "PENCAIRAN_PINJAMAN"].includes(type) && session.role !== "ADMIN") {
+        return NextResponse.json({ success: false, error: "Penarikan simpanan dan pencairan pinjaman hanya untuk Administrator; operator mencatat setoran dan angsuran." }, { status: 403 })
+      }
       if (!memberId || !type || !ALLOWED_LOAN_TYPES.includes(type)) {
         return NextResponse.json({ success: false, error: "Jenis transaksi tidak valid atau data tidak lengkap" }, { status: 400 })
       }

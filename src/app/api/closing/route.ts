@@ -3,6 +3,7 @@ import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
 import { calculateFinancialReports } from "@/lib/reports"
 import { parseShuSettings, DEFAULT_SHU_RATES } from "@/lib/operasional"
+import { postDepreciationJournal } from "@/lib/depreciation-post"
 
 // Helper function to build a full snapshot of 5 financial reports for a given year
 async function generateYearReportsSnapshot(year: number) {
@@ -89,11 +90,27 @@ export async function POST(request: Request) {
       )
     }
 
-    // 1. Generate snapshot laporan resmi 5 komponen
+    // Validasi persentase SHU sebelum mengubah jurnal apa pun.
+    const rateSum = ["pades", "cadangan", "pengurus", "sosial", "pendidikan"]
+      .reduce((sum, k) => sum + Math.max(0, Number(shuRates[k] ?? (DEFAULT_SHU_RATES as any)[k])), 0)
+    if (Math.abs(rateSum - 100) > 0.01) {
+      return NextResponse.json(
+        { success: false, error: `Total persentase alokasi SHU harus tepat 100% (saat ini ${rateSum}%).` },
+        { status: 400 }
+      )
+    }
+
+    // 1. Posting jurnal penyusutan dulu agar beban tahun ini masuk
+    // laporan dan SHU tidak terlalu tinggi.
+    const depreciation = await db.$transaction((tx) =>
+      postDepreciationJournal(tx, parsedYear, closedBy)
+    )
+
+    // 2. Generate snapshot laporan resmi 5 komponen
     const snapshot = await generateYearReportsSnapshot(parsedYear)
     const { totalRevenue, totalExpense, netProfit } = snapshot.labaRugi
 
-    // 2. Validasi & Hitung Alokasi SHU
+    // 3. Validasi & Hitung Alokasi SHU
     const padesRate = Math.max(0, Number(shuRates.pades ?? DEFAULT_SHU_RATES.pades))
     const cadanganRate = Math.max(0, Number(shuRates.cadangan ?? DEFAULT_SHU_RATES.cadangan))
     const pengurusRate = Math.max(0, Number(shuRates.pengurus ?? DEFAULT_SHU_RATES.pengurus))
@@ -113,7 +130,7 @@ export async function POST(request: Request) {
     const pendidikanAmount = netProfit > 0 ? Math.round((netProfit * pendidikanRate) / 100) : 0
     const cadanganAmount = netProfit > 0 ? Math.max(0, netProfit - (padesAmount + pengurusAmount + sosialAmount + pendidikanAmount)) : 0
 
-    // 3. Buat Jurnal Penutup (Closing Entries) per 31 Desember (midday UTC agar tetap 31 Des di WIB/WITA/WIT)
+    // 4. Buat Jurnal Penutup (Closing Entries) per 31 Desember (midday UTC agar tetap 31 Des di WIB/WITA/WIT)
     const closingDate = new Date(Date.UTC(parsedYear, 11, 31, 12, 0, 0))
     const closingProofNumber = `JP/${parsedYear}/12/0001`
 
@@ -144,7 +161,7 @@ export async function POST(request: Request) {
       closingLines.push({ accountCode: "3.1.03.01", type: "DEBIT", amount: Math.abs(netProfit) })
     }
 
-    // 4. Eksekusi Jurnal Penutup & Simpan Record AnnualClosing secara atomik dalam satu transaksi
+    // 5. Eksekusi Jurnal Penutup & Simpan Record AnnualClosing secara atomik dalam satu transaksi
     const closingRecord = await db.$transaction(async (tx) => {
       const lockCheck = await tx.annualClosing.findUnique({ where: { year: parsedYear } })
       if (lockCheck && lockCheck.isLocked) {
@@ -223,8 +240,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Berhasil melakukan Tutup Buku Akhir Tahun ${parsedYear}. Seluruh saldo nominal telah di-reset dan laba bersih ditransfer ke Laba Ditahan.`,
-      data: closingRecord
+      message: `Berhasil melakukan Tutup Buku Akhir Tahun ${parsedYear}. Jurnal penyusutan ${depreciation.proofNumber} terposting Rp ${depreciation.total.toLocaleString("id-ID")}, saldo nominal telah di-reset dan laba bersih ditransfer ke Laba Ditahan.`,
+      data: { ...closingRecord, depreciation }
     })
   } catch (error: any) {
     console.error("Error executing annual closing:", error)

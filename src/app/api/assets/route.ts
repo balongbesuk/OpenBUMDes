@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
+import { postDepreciationJournal } from "@/lib/depreciation-post"
 
 export async function GET(request: Request) {
   try {
@@ -204,6 +205,9 @@ export async function POST(request: Request) {
     const { action } = body
 
     if (action === "CREATE_ASSET") {
+      if (session.role !== "ADMIN") {
+        return NextResponse.json({ success: false, error: "Mendaftarkan aset tetap hanya untuk Administrator." }, { status: 403 })
+      }
       const {
         code,
         name,
@@ -262,6 +266,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, message: "Aset tetap berhasil didaftarkan ke register.", data: newAsset })
     }
 
+    if (action === "POST_DEPRECIATION") {
+      if (session.role !== "ADMIN") {
+        return NextResponse.json({ success: false, error: "Memposting jurnal penyusutan hanya untuk Administrator." }, { status: 403 })
+      }
+      const year = parseInt(String(body.year || new Date().getUTCFullYear()), 10)
+      const closed = await db.annualClosing.findUnique({ where: { year } })
+      if (closed?.isLocked) {
+        return NextResponse.json({ success: false, error: `Tahun ${year} sudah ditutup buku dan terkunci.` }, { status: 403 })
+      }
+      const result = await db.$transaction((tx) => postDepreciationJournal(tx, year, session.name || session.username))
+      return NextResponse.json({
+        success: true,
+        message: result.total > 0
+          ? `Jurnal penyusutan ${result.proofNumber} terposting Rp ${result.total.toLocaleString("id-ID")}.`
+          : `Penyusutan tahun ${year} sudah terposting penuh; tidak ada selisih jadwal vs jurnal.`,
+        data: result,
+      })
+    }
+
     if (action === "UPDATE_CONDITION") {
       return PATCH(new Request(request.url, { method: "PATCH", headers: request.headers, body: JSON.stringify(body) }))
     }
@@ -277,6 +300,9 @@ export async function PATCH(request: Request) {
     const session = await getUserSession()
     if (!session) {
       return NextResponse.json({ success: false, error: "Akses ditolak" }, { status: 401 })
+    }
+    if (session.role !== "ADMIN") {
+      return NextResponse.json({ success: false, error: "Mengubah register aset tetap hanya untuk Administrator." }, { status: 403 })
     }
 
     const body = await request.json()

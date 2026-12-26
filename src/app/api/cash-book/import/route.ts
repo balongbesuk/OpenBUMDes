@@ -3,12 +3,14 @@ import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
 import { normalizeImportRow, duplicateKey, parseBusinessUnits } from "@/lib/operasional"
 import { postJournalEntry } from "@/lib/ledger"
+import { restrictedImportAccount } from "@/lib/usp-sync"
 
 // POST {rows: [...], dryRun?: boolean} — dryRun = preview+validasi+duplikat, tanpa simpan
 export async function POST(request: Request) {
   try {
     const session = await getUserSession()
     if (!session) return NextResponse.json({ success: false, error: "Akses ditolak. Silakan login terlebih dahulu." }, { status: 401 })
+    if (session.role !== "ADMIN") return NextResponse.json({ success: false, error: "Impor Excel/CSV hanya untuk Administrator; operator mencatat transaksi satu per satu di Buku Kas." }, { status: 403 })
     const body = await request.json()
     const rawRows = Array.isArray(body.rows) ? body.rows : []
     if (!rawRows.length) return NextResponse.json({ success: false, error: "Tidak ada baris untuk diimpor." }, { status: 400 })
@@ -25,6 +27,10 @@ export async function POST(request: Request) {
     for (const r of rows) {
       if (r.cashAccount && !known.has(r.cashAccount)) r.errors.push(`akun kas ${r.cashAccount} tidak ada di COA`)
       if (r.contraAccount && !known.has(r.contraAccount)) r.errors.push(`akun lawan ${r.contraAccount} tidak ada di COA`)
+      for (const code of [r.cashAccount, r.contraAccount]) {
+        const restricted = code ? restrictedImportAccount(code) : null
+        if (restricted) r.errors.push(`akun ${code} adalah ${restricted}; impor tidak menyinkronkan kartu anggota/register aset, catat lewat menu Simpan Pinjam/Buku Kas`)
+      }
       const key = duplicateKey(r)
       ;(r as any).duplicate = existingKeys.has(key) || seen.has(key)
       seen.add(key)

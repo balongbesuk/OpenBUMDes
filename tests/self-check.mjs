@@ -597,3 +597,51 @@ runSelfChecks().catch((err) => {
   assert.throws(() => validateSavingsWithdrawal(saldo, 0, -1, 0, 0), /negatif/)
   console.log("tarik simpanan pokok/wajib/sukarela ok")
 }
+
+// Review Goldfish v1.8.6: secret contoh, rollback saldo, impor terbatas, penyusutan
+{
+  const { isUsableAuthSecret } = loadProdTsModule("src/lib/auth.ts")
+  assert.equal(isUsableAuthSecret("GANTI_DENGAN_SECRET_ACAK_MINIMAL_32_KARAKTER"), false)
+  assert.equal(isUsableAuthSecret("pendek"), false)
+  assert.equal(isUsableAuthSecret("x".repeat(48)), true)
+  const envExample = fs.readFileSync(".env.example", "utf8")
+  assert.ok(envExample.includes("GANTI_DENGAN_SECRET_ACAK"), ".env.example harus placeholder")
+
+  const { memberDeltasFromLines, negateDeltas, restrictedImportAccount } = loadProdTsModule("src/lib/usp-sync.ts")
+  // angsuran: pokok 500rb, jasa 90rb, admin 20rb, tabungan wajib 30rb
+  const angsuran = memberDeltasFromLines([
+    { accountCode: "1.1.01.01", type: "DEBIT", amount: 640000 },
+    { accountCode: "1.1.02.01", type: "CREDIT", amount: 500000 },
+    { accountCode: "4.1.08.01", type: "CREDIT", amount: 90000 },
+    { accountCode: "4.1.08.02", type: "CREDIT", amount: 20000 },
+    { accountCode: "2.1.01.02", type: "CREDIT", amount: 30000 },
+  ])
+  assert.deepEqual([angsuran.sisaPinjaman, angsuran.simpananWajib], [-500000, 30000])
+  const balik = negateDeltas(angsuran)
+  assert.deepEqual([balik.sisaPinjaman, balik.simpananWajib], [500000, -30000])
+  // penarikan ambil semua: hapus jurnal mengembalikan per jenis, bukan mengurangi lagi
+  const tarik = memberDeltasFromLines([
+    { accountCode: "2.1.01.01", type: "DEBIT", amount: 50000 },
+    { accountCode: "2.1.01.02", type: "DEBIT", amount: 210000 },
+    { accountCode: "1.1.01.01", type: "CREDIT", amount: 260000 },
+  ])
+  assert.deepEqual([tarik.simpananPokok, tarik.simpananWajib], [-50000, -210000])
+  assert.deepEqual([negateDeltas(tarik).simpananPokok, negateDeltas(tarik).simpananWajib], [50000, 210000])
+  assert.ok(restrictedImportAccount("2.1.01.02"))
+  assert.ok(restrictedImportAccount("1.1.02.01"))
+  assert.ok(restrictedImportAccount("1.3.07.02"))
+  assert.equal(restrictedImportAccount("4.1.01.01"), null)
+
+  const { accumulatedDepreciation, planDepreciationJournal } = loadProdTsModule("src/lib/depreciation.ts")
+  const aset = { acquisitionDate: "2026-01-15", acquisitionCost: 12000000, salvageValue: 0, usefulLifeYears: 4, deprAccountCode: "1.3.07.02", expAccountCode: "6.1.05.01" }
+  assert.equal(accumulatedDepreciation(aset, 2026), 3000000)
+  assert.equal(accumulatedDepreciation(aset, 2030), 12000000)
+  const rencana = planDepreciationJournal([aset], 2026, {})
+  assert.equal(rencana.total, 3000000)
+  assert.deepEqual(rencana.lines.map((l) => [l.accountCode, l.type, l.amount]), [["6.1.05.01", "DEBIT", 3000000], ["1.3.07.02", "CREDIT", 3000000]])
+  // sudah terposting penuh: tidak dobel
+  assert.equal(planDepreciationJournal([aset], 2026, { "1.3.07.02": 3000000 }).total, 0)
+  // terposting sebagian (saldo awal): hanya selisih
+  assert.equal(planDepreciationJournal([aset], 2026, { "1.3.07.02": 1000000 }).total, 2000000)
+  console.log("goldfish v1.8.6 ok: secret/rollback/impor/penyusutan")
+}

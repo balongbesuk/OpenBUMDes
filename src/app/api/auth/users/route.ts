@@ -8,6 +8,9 @@ export async function GET() {
     if (!session) {
       return NextResponse.json({ success: false, error: "Akses ditolak. Silakan login." }, { status: 401 })
     }
+    if (session.role !== "ADMIN") {
+      return NextResponse.json({ success: false, error: "Daftar pengguna hanya untuk Administrator." }, { status: 403 })
+    }
 
     const users = await db.user.findMany({
       select: {

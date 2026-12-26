@@ -175,7 +175,9 @@ cd /var/www/openbumdes
 # 2. Pasang dependensi & atur environment
 npm install
 cp .env.example .env.local
-# (Opsional: edit .env.local untuk mengganti JWT_SECRET)
+# WAJIB: isi JWT_SECRET di .env.local dengan secret acak sendiri
+# (openssl rand -base64 32) dan SEED_ADMIN_PASSWORD/SEED_OPERATOR_PASSWORD
+# di .env. Aplikasi menolak jalan bila secret masih placeholder/contoh.
 
 # 3. Inisialisasi basis data (hanya untuk instalasi pertama)
 npm run db:setup
@@ -222,7 +224,7 @@ Masing-masing minimal 12 karakter. Seeder berhenti bila keduanya belum diisi. Lo
 | Peran (Role) | Username | Password | Otoritas & Tanggung Jawab |
 |:---|:---:|:---:|:---|
 | **Administrator** | `admin` | dari `SEED_ADMIN_PASSWORD` | **Akses Penuh:** Pengaturan identitas instansi, pejabat penandatangan, manajemen akun user, kunci periode, integrasi Gemini AI, serta backup, restore, dan reset database. |
-| **Operator** | `operator` | dari `SEED_OPERATOR_PASSWORD` | **Kasir & BKU:** Mencatat transaksi kas masuk/keluar, saldo awal kas/bank, cetak kwitansi BKM/BKK, dan meninjau laporan keuangan. |
+| **Operator** | `operator` | dari `SEED_OPERATOR_PASSWORD` | **Kasir & BKU:** Mencatat transaksi kas masuk/keluar, setoran dan angsuran Simpan Pinjam, cetak kwitansi BKM/BKK, dan meninjau laporan keuangan. Impor Excel, persetujuan coretan, tambah anggota, penarikan simpanan, pencairan pinjaman, akun COA, dan register aset hanya Administrator. |
 
 ---
 

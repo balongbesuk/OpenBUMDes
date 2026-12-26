@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.8.6
+- Keamanan instalasi: secret contoh nyata di `.env.example` diganti placeholder; aplikasi menolak jalan bila `AUTH_SECRET`/`JWT_SECRET` masih placeholder/contoh lama/kurang dari 32 karakter, dan token sesi tanpa tanda password ditolak. Daftar pengguna hanya untuk Administrator.
+- Hapus jurnal kini membalik saldo anggota persis dari baris jurnalnya (penarikan simpanan per jenis dan tabungan wajib angsuran ikut kembali, tidak mengurangi dua kali), hanya mutasi yang tertaut jurnal itu yang terhapus, dan penghapusan ditolak bila pemilik saldo tidak dapat dipastikan. Jurnal Simpan Pinjam di Buku Kas wajib cocok tepat satu anggota bernama persis; nama mirip/ambigu ditolak, bukan ditebak.
+- Impor Excel/CSV dan persetujuan coretan menolak akun simpanan/piutang anggota serta akun aset tetap/akumulasi penyusutan dengan pesan jelas (catat lewat menu Simpan Pinjam/Buku Kas) agar kartu anggota dan register aset tidak selisih dari jurnal.
+- Penyusutan aset tetap kini benar-benar diposting: tombol/aksi posting jurnal penyusutan di menu aset (Administrator) dan otomatis saat Tutup Buku sebelum snapshot, sebesar selisih jadwal garis lurus vs yang sudah terposting (tidak dobel bila diulang), sehingga beban dan SHU tahun berjalan benar.
+- Hak operator dipersempit sesuai peran kasir/BKU: impor, persetujuan coretan, tambah anggota, penarikan simpanan, pencairan pinjaman, tambah akun COA, dan register aset hanya Administrator (COA juga Bendahara); AI dibatasi 20 permintaan/menit/pengguna. Operator tetap mencatat kas, setoran, dan angsuran.
+
 ## v1.8.5
 - Penarikan simpanan anggota kini bisa dirinci per jenis: simpanan pokok, wajib, dan sukarela (sebelumnya hanya sukarela), dengan tombol Ambil Semua di Catat Mutasi Simpan Pinjam dan rincian yang sama di pratinjau chat satu form. Anggota yang sudah lunas dan keluar bisa mengambil seluruh simpanannya sampai kartu anggota nol. Validasi saldo per jenis di server (tidak bisa melebihi saldo pokok/wajib/sukarela masing-masing, total harus sama dengan jumlah rincian), jurnal seimbang debit akun simpanan per jenis dan kredit kas, rekonsiliasi buku bantu anggota dengan neraca tetap sama. Cara lama (nominal saja) tetap berarti penarikan sukarela.
 

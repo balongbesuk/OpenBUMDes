@@ -1,8 +1,30 @@
 import crypto from "crypto"
 
+// Hash SHA-256 secret contoh lama yang pernah terbit di .env.example.
+// Nilai aslinya publik, jadi instalasi yang masih memakainya ditolak:
+// operator mana pun bisa memalsukan token admin dengan secret itu.
+const KNOWN_EXAMPLE_SECRET_SHA256 = "e2b2584498ac47896a9ce8e5fe486293a7e9f36ac7afd2b80699b90b60c29f1a"
+
+export function isUsableAuthSecret(value: string | undefined): boolean {
+  if (!value) return false
+  const v = value.trim()
+  if (v.length < 32) return false
+  if (/ganti|placeholder|contoh|example|changeme/i.test(v)) return false
+  const digest = crypto.createHash("sha256").update(v).digest("hex")
+  return digest !== KNOWN_EXAMPLE_SECRET_SHA256
+}
+
 function getAuthSecret(): string {
-  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET
+  const fromEnv = process.env.AUTH_SECRET || process.env.JWT_SECRET
+  if (fromEnv) {
+    if (!isUsableAuthSecret(fromEnv)) {
+      throw new Error(
+        "AUTH_SECRET/JWT_SECRET tidak aman: masih memakai secret contoh dari .env.example, placeholder, atau kurang dari 32 karakter. " +
+          "Buat secret acak sendiri (mis. openssl rand -base64 32), isi di .env.local, lalu restart aplikasi."
+      )
+    }
+    return fromEnv.trim()
+  }
   // Persistent random local secret per installation to prevent shared public secret forgery
   try {
     const fs = require("fs")
@@ -101,7 +123,9 @@ export async function getUserSession() {
       select: { id: true, username: true, name: true, role: true, passwordHash: true }
     })
     if (!user) return null
-    if (payload.pwdSig && user.passwordHash.slice(0, 16) !== payload.pwdSig) {
+    // pwdSig wajib: token tanpa pwdSig tidak pernah diterbitkan login
+    // resmi, jadi token palsu hasil secret bocor tidak bisa lolos.
+    if (!payload.pwdSig || user.passwordHash.slice(0, 16) !== payload.pwdSig) {
       return null // Token revoked because user changed their password
     }
     return {
