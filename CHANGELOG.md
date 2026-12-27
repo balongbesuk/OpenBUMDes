@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.10
+- Chat Gemini satu form: "pengadaan kursi rest area 1jt" kini terdeteksi otomatis sebagai kas keluar (BKK) unit Rest Area, debit Meubelair (1.3.04.01) kredit Kas Tunai, aktivitas investasi — sebelumnya kata "pengadaan/kursi" tidak dikenali parser offline sehingga jatuh ke kas masuk pendapatan jasa. Berlaku untuk pengadaan/beli kursi, meja, lemari, rak (unit mengikuti teks: Rest Area/Lapak), aturan yang sama ditambahkan ke instruksi Gemini, dan hasil Gemini yang keliru untuk pengadaan meubelair diluruskan deterministik sebelum pratinjau.
+
 ## v1.8.9
 - Chat Gemini satu form: pratinjau wajib dikoreksi operator sebelum simpan — tanggal divalidasi nyata dan tidak boleh di masa depan, nominal harus bilangan bulat positif dan jurnal seimbang, total bayar angsuran bisa dikoreksi, rincian tarik simpanan harus sama dengan total. Nama anggota ambigu dipilih operator dari dropdown (tombol calon dihapus, aplikasi tidak menebak). Transaksi tanggal+nominal+uraian mirip yang sudah tercatat diberi peringatan kemungkinan duplikat dan minta konfirmasi sebelum simpan.
 

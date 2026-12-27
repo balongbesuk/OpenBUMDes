@@ -7,6 +7,13 @@ import { detectUspChat } from "./chat-transaksi"
  * Smart Rule-Based NLP Parser untuk Transaksi BUMDes (Kepmendes 136/2022)
  * Bekerja 100% Offline, hemat kuota token, 0ms latency, tanpa butuh API Key.
  */
+// Pengadaan meubelair adalah kas keluar investasi (debit aset), bukan
+// pendapatan — kata "pengadaan kursi/meja" saja cukup, tanpa kata "beli".
+export function isFurnitureProcurement(lower: string) {
+  return /(pengadaan|pembelian|beli)/.test(lower) &&
+    /(kursi|meja|lemari|rak buku|meubelair|furniture|furnitur)/.test(lower)
+}
+
 export function parseTransactionOffline(userText: string, accounts: any[] = []) {
   const text = userText.trim()
   const lower = text.toLowerCase()
@@ -37,7 +44,7 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
     "modal", "penjualan", "hasil", "retribusi", "bagi hasil", "laba"
   ]
   const isBKKKeywords = [
-    "beli", "pembelian", "bayar", "pembayaran", "keluar", "pengeluaran",
+    "beli", "pembelian", "pengadaan", "bayar", "pembayaran", "keluar", "pengeluaran",
     "ongkos", "biaya", "beban", "honor", "gaji", "servis", "perbaikan",
     "listrik", "wifi", "internet", "air", "pdam", "atk", "konsumsi",
     "snack", "pajak", "sewa perlengkapan"
@@ -50,7 +57,7 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
   // Kasus Khusus: Setor PADes / Bagi Hasil SHU ke Desa adalah KAS KELUAR (BKK) bagi BUMDes
   const isPADesPayout = lower.includes("pad") || lower.includes("pades") || lower.includes("bagi shu") || lower.includes("pembagian shu")
 
-  if (isPADesPayout || lower.includes("beli") || lower.includes("bayar") || lower.includes("beban")) {
+  if (isPADesPayout || lower.includes("beli") || lower.includes("pengadaan") || lower.includes("bayar") || lower.includes("beban")) {
     proofType = "BKK"
   } else if (lower.includes("terima") || lower.includes("pemasukan") || lower.includes("setoran")) {
     proofType = "BKM"
@@ -201,6 +208,12 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
     targetAccount = padesAcc ? padesAcc.code : "3.3.01.01"
     cashFlowGroup = "Aktivitas Pendanaan"
     unitName = "Pemerintah Desa"
+  } else if (isFurnitureProcurement(lower)) {
+    // Rekomendasi akun pengadaan kursi/meja: aset Meubelair, bukan pendapatan/beban
+    proofType = "BKK"
+    targetAccount = "1.3.04.01"
+    cashFlowGroup = "Aktivitas Investasi"
+    unitName = lower.includes("rest area") ? "Rest Area" : lower.includes("lapak") ? "Lapak" : "Kantor Umum / Sekretariat"
   } else if (lower.includes("wisata") || lower.includes("pantai") || lower.includes("curug") || lower.includes("homestay") || lower.includes("tiket")) {
     targetAccount = "4.1.03.01"
     unitName = "Unit Wisata & Rekreasi"
@@ -343,6 +356,30 @@ export function getSmartFilteredCOA(accounts: any[], activeAccountCodes: Set<str
 
 // Satu form chat untuk semua: hasil parse (Gemini/offline/scan) diperkaya
 // deteksi mutasi Simpan Pinjam + pencocokan anggota deterministik.
+// Koreksi deterministik hasil Gemini untuk pengadaan meubelair yang jelas:
+// kas keluar, debit Meubelair, kredit kas — AI tidak boleh menjadikannya pendapatan.
+export function applyFurnitureProcurement(result: any, userText: string, accounts: any[] = []) {
+  const lower = (userText || "").toLowerCase()
+  if (!isFurnitureProcurement(lower)) return result
+  const offline = parseTransactionOffline(userText, accounts)
+  const totalAmount = Number(result?.totalAmount) > 0 ? Number(result.totalAmount) : offline.totalAmount
+  const cashAccount = /^1\.1\.01\./.test(result?.cashAccount || "") ? result.cashAccount : offline.cashAccount
+  return {
+    ...result,
+    proofType: "BKK",
+    unitName: offline.unitName,
+    totalAmount,
+    cashAccount,
+    targetAccount: "1.3.04.01",
+    cashFlowGroup: "Aktivitas Investasi",
+    payeeOrPayer: !result?.payeeOrPayer || result.payeeOrPayer === "Masyarakat / Pelanggan" ? offline.payeeOrPayer : result.payeeOrPayer,
+    lines: [
+      { accountCode: "1.3.04.01", type: "DEBIT", amount: totalAmount },
+      { accountCode: cashAccount, type: "CREDIT", amount: totalAmount }
+    ]
+  }
+}
+
 async function enrichUspChat(result: any, userText: string) {
   try {
     const members = await db.loanMember.findMany({
@@ -511,7 +548,9 @@ ATURAN WAJIB:
 ${unitListStr}
     * Selaraskan nilai 'unitName' ke salah satu nama unit usaha aktif di atas yang paling tepat dengan narasi transaksi.
     * Jika transaksi merujuk pada bidang usaha desa yang jelas berbeda (misal: "Unit Wisata", "Unit PAMDes", "Unit Tambak", "Unit Peternakan"), tentukan nama unit baru yang relevan.
-    * Transaksi beban umum induk (ATK, listrik PLN, WiFi, konsumsi rapat, honor pengelola induk) WAJIB gunakan: "Kantor Umum / Sekretariat".`
+    * Transaksi beban umum induk (ATK, listrik PLN, WiFi, konsumsi rapat, honor pengelola induk) WAJIB gunakan: "Kantor Umum / Sekretariat".
+11. ATURAN KHUSUS PENGADAAN ASET/MEUBELAIR:
+    - "Pengadaan/beli kursi, meja, lemari, rak" adalah KAS KELUAR (BKK) aktivitas investasi, BUKAN pendapatan dan BUKAN beban: DEBIT [1.3.04.01] Meubelair, KREDIT kas [1.1.01.xx]. Contoh: "pengadaan kursi rest area 1jt" -> BKK, Unit: Rest Area, DEBIT 1.3.04.01 (1000000), KREDIT 1.1.01.01 (1000000).`
 
   const modelSetting = await db.setting.findUnique({ where: { key: "gemini_model" } })
   const chosenModel = modelSetting?.value?.trim() || "gemini-3.5-flash"
@@ -647,7 +686,7 @@ ${unitListStr}
       if (text) {
         const parsed = JSON.parse(text)
         return enrichUspChat(
-          { ...parsed, engine: "GEMINI_AI", modelUsed: model },
+          applyFurnitureProcurement({ ...parsed, engine: "GEMINI_AI", modelUsed: model }, userText, accounts),
           userText
         )
       }

@@ -27,6 +27,8 @@ function loadProdTsModule(relPath) {
     if (id === "@/lib/auth") return loadProdTsModule("src/lib/auth.ts")
     if (id === "./ledger" || id === "@/lib/ledger") return loadProdTsModule("src/lib/ledger.ts")
     if (id === "./operasional" || id === "@/lib/operasional") return loadProdTsModule("src/lib/operasional.ts")
+    if (id === "./reports" || id === "@/lib/reports") return { calculateFinancialReports: async () => ({}) }
+    if (id === "./chat-transaksi" || id === "@/lib/chat-transaksi") return loadProdTsModule("src/lib/chat-transaksi.ts")
     return require(id)
   }
   const fn = vm.runInThisContext(
@@ -753,4 +755,26 @@ runSelfChecks().catch((err) => {
   const loansSrc = fs.readFileSync("src/app/api/loans/route.ts", "utf8")
   assert.ok(!loansSrc.includes('{ accountCode: { startsWith: "1.1.03" } }'), "rekonsiliasi piutang anggota tidak menghitung 1.1.03")
   console.log("klasifikasi v1.8.8 ok")
+}
+
+// Deteksi pengadaan meubelair: kas keluar investasi, bukan pendapatan
+{
+  const { parseTransactionOffline, applyFurnitureProcurement } = loadProdTsModule("src/lib/gemini.ts")
+  const r = parseTransactionOffline("pengadaan kursi rest area 1jt", [])
+  assert.equal(r.proofType, "BKK")
+  assert.equal(r.unitName, "Rest Area")
+  assert.equal(r.totalAmount, 1000000)
+  assert.equal(r.cashFlowGroup, "Aktivitas Investasi")
+  assert.deepEqual(r.lines, [
+    { accountCode: "1.3.04.01", type: "DEBIT", amount: 1000000 },
+    { accountCode: "1.1.01.01", type: "CREDIT", amount: 1000000 },
+  ])
+  // hasil Gemini yang keliru (pendapatan) diluruskan deterministik
+  const salah = { proofType: "BKM", unitName: "Kantor Umum / Sekretariat", totalAmount: 1000000, cashAccount: "1.1.01.01", targetAccount: "4.1.05.99", payeeOrPayer: "Masyarakat / Pelanggan", lines: [] }
+  const betul = applyFurnitureProcurement(salah, "pengadaan kursi rest area 1jt", [])
+  assert.equal(betul.proofType, "BKK"); assert.equal(betul.unitName, "Rest Area")
+  assert.deepEqual(betul.lines.map(l => [l.accountCode, l.type]), [["1.3.04.01", "DEBIT"], ["1.1.01.01", "CREDIT"]])
+  // sewa kursi (pendapatan) tidak ikut terkoreksi
+  assert.equal(applyFurnitureProcurement(salah, "terima sewa kursi 500rb", []), salah)
+  console.log("pengadaan kursi rest area ok: BKK Meubelair/Kas Tunai")
 }
