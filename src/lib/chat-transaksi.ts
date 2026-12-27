@@ -177,3 +177,63 @@ export function uspMissing(d: Omit<UspChatDraft, "missing">): string[] {
   }
   return missing
 }
+
+// Validasi pratinjau sebelum simpan: tanggal nyata & tidak di masa depan,
+// nominal bulat positif, jurnal seimbang. Mengembalikan daftar galat.
+export function validateChatPreview(p: any, today = new Date()): string[] {
+  const errors: string[] = []
+  const date = String(p?.date || "")
+  const m = date.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) errors.push("tanggal transaksi belum valid (format YYYY-MM-DD)")
+  else {
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3])
+      errors.push("tanggal transaksi tidak ada di kalender")
+    else if (+m[1] < 2000) errors.push("tahun transaksi tidak wajar")
+    else {
+      const t = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()))
+      if (d > t) errors.push("tanggal transaksi di masa depan, periksa lagi")
+    }
+  }
+  if (!String(p?.description || "").trim()) errors.push("uraian transaksi kosong")
+  const badAmount = (v: any) => !Number.isFinite(Number(v)) || Number(v) < 0 || !Number.isInteger(Number(v))
+  if (p?.usp) {
+    const u = p.usp
+    for (const k of ["amount", "principalAmount", "interestAmount", "adminAmount", "savingsAmount", "tarikPokok", "tarikWajib", "tarikSukarela"])
+      if (u[k] !== undefined && badAmount(u[k])) errors.push(`nominal ${k} harus bilangan bulat tidak negatif`)
+    if (u.type === "TARIK_SIMPANAN") {
+      const sum = (Number(u.tarikPokok) || 0) + (Number(u.tarikWajib) || 0) + (Number(u.tarikSukarela) || 0)
+      if (sum > 0 && Number(u.amount) > 0 && sum !== Number(u.amount))
+        errors.push("total tarik simpanan belum sama dengan jumlah rincian pokok/wajib/sukarela")
+    }
+  } else {
+    const lines = Array.isArray(p?.lines) ? p.lines : []
+    if (lines.length < 2) errors.push("baris jurnal kurang dari dua")
+    if (lines.some((l: any) => badAmount(l.amount) || Number(l.amount) <= 0))
+      errors.push("setiap nominal baris jurnal harus bilangan bulat lebih dari nol")
+    const debit = lines.filter((l: any) => l.type === "DEBIT").reduce((s: number, l: any) => s + (Number(l.amount) || 0), 0)
+    const credit = lines.filter((l: any) => l.type === "CREDIT").reduce((s: number, l: any) => s + (Number(l.amount) || 0), 0)
+    if (debit <= 0 || debit !== credit) errors.push("jurnal belum seimbang")
+  }
+  return errors
+}
+
+// Peringatan duplikat: tanggal + nominal sama dan uraian/pihak mirip
+// dengan transaksi yang sudah tercatat.
+export function findDuplicateEntries(p: any, entries: any[]): any[] {
+  const amount = p?.usp
+    ? p.usp.type === "ANGSURAN"
+      ? (Number(p.usp.principalAmount) || 0) + (Number(p.usp.interestAmount) || 0) + (Number(p.usp.adminAmount) || 0) + (Number(p.usp.savingsAmount) || 0)
+      : Number(p.usp.amount) || 0
+    : (p?.lines || []).filter((l: any) => l.type === "DEBIT").reduce((s: number, l: any) => s + (Number(l.amount) || 0), 0)
+  if (!p?.date || amount <= 0) return []
+  const words = (s: string) => new Set(norm(s).split(" ").filter((w) => w.length >= 4))
+  const mine = words(`${p.description || ""} ${p.payeeOrPayer || ""} ${p.usp?.memberName || ""}`)
+  return (entries || []).filter((e: any) => {
+    const eDate = String(e.date || "").slice(0, 10)
+    const eAmount = (e.lines || []).filter((l: any) => l.type === "DEBIT").reduce((s: number, l: any) => s + (Number(l.amount) || 0), 0)
+    if (eDate !== p.date || eAmount !== amount) return false
+    const theirs = words(`${e.description || ""} ${e.payeeOrPayer || ""}`)
+    return [...mine].some((w) => theirs.has(w))
+  }).slice(0, 3)
+}

@@ -72,6 +72,7 @@ import { CANONICAL_ACCOUNT_NAMES } from "@/lib/ledger"
 import { HandCoins } from "lucide-react"
 import { showAppAlert, showAppConfirm, showAppToast } from "@/components/ui/AppDialog"
 import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
+import { validateChatPreview, findDuplicateEntries } from "@/lib/chat-transaksi"
 
 const TAB_TITLES: Record<string, string> = {
   dashboard: "Dashboard Kesehatan",
@@ -491,6 +492,19 @@ export default function StislaApp() {
   // Save AI Generated Transaction
   const handleSaveAiTransaction = async () => {
     if (!aiResult) return
+    const previewErrors = validateChatPreview(aiResult)
+    if (previewErrors.length > 0) {
+      showAppAlert("Pratinjau belum bisa disimpan:\n- " + previewErrors.join("\n- "), { type: "warning" })
+      return
+    }
+    const duplicates = findDuplicateEntries(aiResult, entries)
+    if (duplicates.length > 0) {
+      const ok = await showAppConfirm(
+        "Transaksi mirip sudah tercatat (" + duplicates.map((d: any) => `${d.proofNumber || ""} ${d.description || ""}`).join("; ") + "). Tetap simpan sebagai transaksi baru?",
+        { title: "Kemungkinan Duplikat", type: "warning", confirmText: "Ya, Tetap Simpan" }
+      )
+      if (!ok) return
+    }
     // Mutasi Simpan Pinjam dari chat disimpan lewat jalur yang sama dengan
     // form Bayar Angsuran (buku bantu anggota + jurnal seimbang).
     if (aiResult.usp) {
@@ -2051,19 +2065,7 @@ export default function StislaApp() {
                               </div>
                             </div>
                             {u.candidates?.length > 0 && !u.memberId && (
-                              <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                                <span className="text-[11px] font-bold text-amber-700">Nama mirip, pilih yang benar:</span>
-                                {u.candidates.map((c: any) => (
-                                  <button
-                                    key={c.id}
-                                    type="button"
-                                    onClick={() => setUsp({ memberId: c.id })}
-                                    className="px-2 py-1 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold cursor-pointer"
-                                  >
-                                    {c.memberNo} {c.name}
-                                  </button>
-                                ))}
-                              </div>
+                              <div className="mt-2 text-[11px] font-bold text-amber-700">Nama mirip beberapa anggota — pilih yang benar dari dropdown Anggota di atas, aplikasi tidak menebak.</div>
                             )}
                             {u.type === "ANGSURAN" ? (
                               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
@@ -2071,6 +2073,7 @@ export default function StislaApp() {
                                 {numField("Bunga/Jasa", "interestAmount")}
                                 {numField("Administrasi", "adminAmount")}
                                 {numField("Tabungan Wajib", "savingsAmount")}
+                                {numField("Total Bayar", "amount")}
                               </div>
                             ) : u.type === "TARIK_SIMPANAN" ? (
                               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
@@ -2220,20 +2223,16 @@ export default function StislaApp() {
                                       <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
                                       <span>Nama mirip terdeteksi di Daftar Anggota USP:</span>
                                     </div>
-                                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                                    <select
+                                      defaultValue=""
+                                      onChange={(e) => { const cand = candidateMembers.find((c: any) => c.id === e.target.value); if (cand) setAiResult({ ...aiResult, payeeOrPayer: cand.name, unitName: "Unit Simpan Pinjam (USP)" }) }}
+                                      className="mt-1.5 w-full sm:w-72 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 cursor-pointer"
+                                    >
+                                      <option value="">— Pilih anggota yang benar —</option>
                                       {candidateMembers.map((cand: any) => (
-                                        <button
-                                          key={cand.id}
-                                          type="button"
-                                          onClick={() => setAiResult({ ...aiResult, payeeOrPayer: cand.name, unitName: "Unit Simpan Pinjam (USP)" })}
-                                          className="px-2 py-0.5 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold transition-all flex items-center gap-1 cursor-pointer"
-                                        >
-                                          <span>+</span>
-                                          <span className="font-mono text-[9px] text-amber-600">{cand.memberNo}</span>
-                                          <span>{cand.name}</span>
-                                        </button>
+                                        <option key={cand.id} value={cand.id}>{cand.memberNo} — {cand.name}</option>
                                       ))}
-                                    </div>
+                                    </select>
                                   </div>
                                 ) : (
                                   isUspTx && rawParty && (
@@ -2407,6 +2406,12 @@ export default function StislaApp() {
                           </div>
                         )
                       })()}
+                      {findDuplicateEntries(aiResult, entries).length > 0 && (
+                        <div className="mb-2 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 text-[11px] text-amber-800 flex items-start gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                          <span>Kemungkinan duplikat: transaksi tanggal &amp; nominal sama sudah tercatat ({findDuplicateEntries(aiResult, entries).map((d: any) => d.proofNumber || d.description).join(", ")}). Periksa sebelum simpan.</span>
+                        </div>
+                      )}
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() => setAiResult(null)}

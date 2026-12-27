@@ -581,6 +581,23 @@ runSelfChecks().catch((err) => {
   console.log("chat satu form ok: angsuran/setor/pinjaman/umum/ambigu/kurang")
 }
 
+
+// Validasi pratinjau chat + peringatan duplikat
+{
+  const { validateChatPreview, findDuplicateEntries } = loadProdTsModule("src/lib/chat-transaksi.ts")
+  const today = new Date(2026, 11, 27)
+  const ok = { date: "2026-12-14", description: "Maintenance listrik", lines: [{type:"DEBIT",amount:2350000},{type:"CREDIT",amount:2350000}] }
+  assert.deepEqual(validateChatPreview(ok, today), [])
+  assert.ok(validateChatPreview({...ok, date:"2026-02-30"}, today).some(x=>x.includes("kalender")))
+  assert.ok(validateChatPreview({...ok, date:"2027-01-01"}, today).some(x=>x.includes("masa depan")))
+  assert.ok(validateChatPreview({...ok, lines:[{type:"DEBIT",amount:100.5},{type:"CREDIT",amount:100.5}]}, today).length>0)
+  assert.ok(validateChatPreview({...ok, lines:[{type:"DEBIT",amount:100},{type:"CREDIT",amount:90}]}, today).some(x=>x.includes("seimbang")))
+  const entries=[{date:"2026-12-14",description:"Maintenance listrik lapak",proofNumber:"BKK/1",lines:[{type:"DEBIT",amount:2350000}]}]
+  assert.equal(findDuplicateEntries({...ok,payeeOrPayer:"Dodik"},entries).length,1)
+  assert.equal(findDuplicateEntries({...ok,date:"2026-12-15"},entries).length,0)
+  console.log("validasi pratinjau + duplikat ok")
+}
+
 // Penarikan simpanan pokok/wajib/sukarela (anggota lunas ambil semua)
 {
   const { validateSavingsWithdrawal } = loadProdTsModule("src/lib/ledger.ts")

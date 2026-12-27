@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.9
+- Chat Gemini satu form: pratinjau wajib dikoreksi operator sebelum simpan — tanggal divalidasi nyata dan tidak boleh di masa depan, nominal harus bilangan bulat positif dan jurnal seimbang, total bayar angsuran bisa dikoreksi, rincian tarik simpanan harus sama dengan total. Nama anggota ambigu dipilih operator dari dropdown (tombol calon dihapus, aplikasi tidak menebak). Transaksi tanggal+nominal+uraian mirip yang sudah tercatat diberi peringatan kemungkinan duplikat dan minta konfirmasi sebelum simpan.
+
 ## v1.8.8
 - Klasifikasi neraca dirinci per kode akun jurnal apa adanya: piutang pinjaman masyarakat (1.1.02.01), poktan/kelompok (1.1.02.02), piutang usaha (1.1.03.01), piutang lainnya (1.1.03.99), dan penyisihan (1.1.04.xx) tampil terpisah; kewajiban selain simpanan anggota dirinci per kode (mis. 2.1.05.01 utang pihak ketiga jk. pendek), tidak dilump "lainnya", tidak digeser jadi simpanan wajib atau utang jangka panjang. Kode neraca sama dengan kode jurnal.
 - Label akun standar dibetulkan di semua tampilan (neraca, neraca saldo, buku besar, buku pembantu, jurnal, kwitansi): 1.1.03.01 "Piutang Usaha" (bukan "Cadangan Piutang"), 1.1.04.01 "Penyisihan Piutang Usaha Tak Tertagih" (bukan persediaan), 1.1.02.01 "Piutang Pinjaman Masyarakat" (bukan deposito), 2.1.01.01–03 simpanan pokok/wajib/sukarela (bukan utang usaha), 2.1.05.01 utang pihak ketiga jk. pendek, 2.2.01.01 utang ke bank.
