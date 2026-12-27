@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.14
+- Halaman /scan (Mobile AI Scanner) disamakan dengan Catat Transaksi Otomatis Chat Gemini AI: Gemini tetap jalur utama lewat endpoint yang sama dan pratinjau kini menampilkan label hasil Gemini atau "Hasil Cadangan Offline" beserta alasan kegagalannya (sebelumnya selalu berlabel hasil AI), nominal tampil format Rupiah Indonesia dan tetap bisa dikoreksi, tanggal/nominal/jurnal divalidasi sebelum simpan (tanggal nyata, tidak di masa depan, nominal bulat positif, seimbang), transaksi mirip yang sudah tercatat diberi peringatan kemungkinan duplikat, nama anggota ambigu dipilih operator dari dropdown (tombol calon dihapus), dan mutasi Simpan Pinjam yang terdeteksi dari nota/teks kini disimpan lewat jalur mutasi anggota (buku bantu + jurnal) dengan panel jenis mutasi, dropdown anggota, dan rincian angsuran/tarik simpanan — sebelumnya tersimpan sebagai jurnal umum saja sehingga kartu anggota tidak ikut berubah. Pilihan sumber kas/bank memuat semua rekening kas, dan login langsung di /scan kini ikut memuat pengaturan serta daftar anggota.
+
 ## v1.8.13
 - Chat Gemini: nominal pratinjau kini tampil format Rupiah Indonesia (mis. Rp1.000.000, bukan 1000000) pada baris jurnal debit/kredit dan rincian mutasi Simpan Pinjam (pokok/bunga/administrasi/tabungan/total dan tarik simpanan). Kolom tetap bisa dikoreksi operator; ketikan/paste angka dibaca kembali sebagai nilai numerik yang sama untuk validasi dan simpan.
 

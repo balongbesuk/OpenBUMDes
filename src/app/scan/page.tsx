@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import { getLocalDateString } from "@/lib/utils"
+import { getLocalDateString, formatNominalRupiah, parseNominalRupiah } from "@/lib/utils"
+import { validateChatPreview, findDuplicateEntries } from "@/lib/chat-transaksi"
 import { uploadBuktiDataUrl } from "@/lib/upload-bukti"
 import { parseBusinessUnits, normalizeUnitName } from "@/lib/operasional"
 import {
@@ -100,6 +101,8 @@ export default function MobileScanPage() {
     amount: string
     contraAccount: string
     unitName: string; cashFlowGroup?: string
+    engine?: string; modelUsed?: string; fallbackReason?: string
+    usp?: any; uspMembers?: any[]
   } | null>(null)
 
   // Chart of Accounts & Context Data
@@ -149,8 +152,7 @@ export default function MobileScanPage() {
       if (json.success && Array.isArray(json.data)) {
         // Sertakan semua akun Kepmendes 136 (Beban 6.x, HPP 5.x, Pendapatan 4.x, Aset 1.x, Hutang 2.x, Modal 3.x)
         // Cukup kecualikan kas tunai/bank primer (1.1.01) karena otomatis menjadi pasangan kas
-        const relevant = json.data.filter((a: any) => !a.code.startsWith("1.1.01"))
-        setAccounts(relevant.length > 0 ? relevant : json.data)
+        setAccounts(json.data)
       }
     } catch { }
   }
@@ -187,6 +189,7 @@ export default function MobileScanPage() {
         setCurrentUser(json.user)
         loadAccounts()
         loadRecentEntries()
+        loadSettingsAndLoans()
       } else {
         setLoginError(json.error || "Username atau password salah")
       }
@@ -293,7 +296,9 @@ export default function MobileScanPage() {
         amount: String(d.totalAmount || "0"),
         contraAccount: contra,
         unitName: normalizeUnitName(d.unitName, parseBusinessUnits(settings.business_units)),
-        cashFlowGroup: d.cashFlowGroup || undefined
+        cashFlowGroup: d.cashFlowGroup || undefined,
+        engine: d.engine, modelUsed: d.modelUsed, fallbackReason: d.fallbackReason,
+        usp: d.usp || null, uspMembers: d.uspMembers || []
       })
     } catch (err: any) {
       setErrorMessage(err.message || "Gagal memproses dengan AI")
@@ -302,12 +307,31 @@ export default function MobileScanPage() {
     }
   }
 
-  // Save to Cash Book (Buku Kas Umum)
+  // Save to Cash Book (Buku Kas Umum) / mutasi Simpan Pinjam.
+  // Validasi, peringatan duplikat, dan jalur simpan sama dengan
+  // Catat Transaksi Otomatis Chat Gemini AI di Buku Kas & Jurnal.
   const handleSaveToCashBook = async () => {
     if (!parsedData) return
-    const amt = parseFloat(String(parsedData.amount).replace(/[^0-9]/g, ""))
-    if (isNaN(amt) || amt <= 0) {
-      setErrorMessage("Nominal transaksi harus lebih dari 0.")
+    const amt = parseNominalRupiah(String(parsedData.amount))
+    const cashCode = selectedCashCode || "1.1.01.01"
+    const isOut = parsedData.proofType === "BKK"
+    const lines = isOut
+      ? [
+        { accountCode: parsedData.contraAccount, type: "DEBIT", amount: amt },
+        { accountCode: cashCode, type: "CREDIT", amount: amt, cashFlowGroup: parsedData.cashFlowGroup || null }
+      ]
+      : [
+        { accountCode: cashCode, type: "DEBIT", amount: amt, cashFlowGroup: parsedData.cashFlowGroup || null },
+        { accountCode: parsedData.contraAccount, type: "CREDIT", amount: amt }
+      ]
+    const preview = { ...parsedData, lines }
+    const previewErrors = validateChatPreview(preview)
+    if (previewErrors.length > 0) {
+      setErrorMessage("Pratinjau belum bisa disimpan: " + previewErrors.join("; "))
+      return
+    }
+    if (parsedData.usp && (!parsedData.usp.type || !parsedData.usp.memberId)) {
+      setErrorMessage("Lengkapi dulu jenis mutasi dan anggota Simpan Pinjam pada pratinjau.")
       return
     }
 
@@ -316,19 +340,58 @@ export default function MobileScanPage() {
     setSuccessMessage("")
 
     try {
-      const cashCode = selectedCashCode || "1.1.01.01"
-      const isOut = parsedData.proofType === "BKK"
+      // Peringatan duplikat dari transaksi bulan tanggal pratinjau.
+      const [y, m] = String(parsedData.date).split("-")
+      const dupRes = await fetch(`/api/cash-book?month=${Number(m)}&year=${y}`).then((r) => r.json()).catch(() => null)
+      const duplicates = findDuplicateEntries(preview, dupRes?.success && Array.isArray(dupRes.data) ? dupRes.data : [])
+      if (duplicates.length > 0 && !window.confirm(
+        "Transaksi mirip sudah tercatat (" + duplicates.map((d: any) => `${d.proofNumber || ""} ${d.description || ""}`).join("; ") + "). Tetap simpan sebagai transaksi baru?"
+      )) {
+        setSaving(false)
+        return
+      }
 
-      // Double-entry lines
-      const lines = isOut
-        ? [
-          { accountCode: parsedData.contraAccount, type: "DEBIT", amount: amt },
-          { accountCode: cashCode, type: "CREDIT", amount: amt, cashFlowGroup: parsedData.cashFlowGroup || null }
-        ]
-        : [
-          { accountCode: cashCode, type: "DEBIT", amount: amt, cashFlowGroup: parsedData.cashFlowGroup || null },
-          { accountCode: parsedData.contraAccount, type: "CREDIT", amount: amt }
-        ]
+      // Mutasi Simpan Pinjam disimpan lewat jalur yang sama dengan chat:
+      // buku bantu anggota + jurnal seimbang, bukan jurnal umum saja.
+      if (parsedData.usp) {
+        const u = parsedData.usp
+        const sum = (Number(u.principalAmount) || 0) + (Number(u.interestAmount) || 0) + (Number(u.adminAmount) || 0) + (Number(u.savingsAmount) || 0)
+        if (u.type === "ANGSURAN" ? sum <= 0 : !(Number(u.amount) > 0)) {
+          setErrorMessage("Nominal/rincian mutasi Simpan Pinjam belum lengkap.")
+          setSaving(false)
+          return
+        }
+        const res = await fetch("/api/loans", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "ADD_TRANSACTION",
+            memberId: u.memberId,
+            type: u.type,
+            date: parsedData.date || getLocalDateString(),
+            amount: u.type === "ANGSURAN" ? sum : Number(u.amount),
+            principalAmount: Number(u.principalAmount) || 0,
+            interestAmount: Number(u.interestAmount) || 0,
+            adminAmount: Number(u.adminAmount) || 0,
+            savingsAmount: Number(u.savingsAmount) || 0,
+            tarikPokok: Number(u.tarikPokok) || 0,
+            tarikWajib: Number(u.tarikWajib) || 0,
+            tarikSukarela: Number(u.tarikSukarela) || 0,
+            description: parsedData.description,
+            autoPostJournal: true
+          })
+        })
+        const json = await res.json()
+        if (!json.success) throw new Error(json.error || "Gagal menyimpan mutasi Simpan Pinjam")
+        setSuccessMessage("Mutasi Simpan Pinjam berhasil dicatat (buku bantu anggota + jurnal)!")
+        setParsedData(null)
+        setImagePreview(null)
+        setTextPrompt("")
+        setExtraPrompt("")
+        loadRecentEntries()
+        loadSettingsAndLoans()
+        return
+      }
 
       // Foto nota disimpan sebagai lampiran bukti (bukan hanya dibaca AI lalu dibuang)
       const attachmentUrl = inputMode === "camera" ? await uploadBuktiDataUrl(imagePreview) : null
@@ -739,7 +802,9 @@ export default function MobileScanPage() {
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                  Hasil Bacaan AI (Verifikasi)
+                  {parsedData.engine === "GEMINI_AI"
+                    ? `Hasil Analisis Gemini AI (${parsedData.modelUsed || "Cloud"})`
+                    : `Hasil Cadangan Offline${parsedData.fallbackReason ? ` — ${parsedData.fallbackReason}` : ""}`}
                 </h3>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-400">
@@ -794,8 +859,9 @@ export default function MobileScanPage() {
                     id="scan-tx-amount"
                     type="text"
                     inputMode="numeric"
-                    value={parsedData.amount}
-                    onChange={(e) => setParsedData({ ...parsedData, amount: e.target.value })}
+                    value={formatNominalRupiah(parseNominalRupiah(String(parsedData.amount)))}
+                    placeholder="Rp0"
+                    onChange={(e) => setParsedData({ ...parsedData, amount: String(parseNominalRupiah(e.target.value)) })}
                     className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs font-mono font-bold text-emerald-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
@@ -815,8 +881,113 @@ export default function MobileScanPage() {
                 />
               </div>
 
+
+              {/* Mutasi Simpan Pinjam terdeteksi: sama dengan pratinjau chat */}
+              {parsedData.usp && (() => {
+                const u = parsedData.usp
+                const members = parsedData.uspMembers?.length ? parsedData.uspMembers : loanMembers
+                const setUsp = (patch: any) => setParsedData({ ...parsedData, usp: { ...u, ...patch } })
+                const sum = (Number(u.principalAmount) || 0) + (Number(u.interestAmount) || 0) + (Number(u.adminAmount) || 0) + (Number(u.savingsAmount) || 0)
+                const missing: string[] = []
+                if (!u.type) missing.push("jenis mutasi")
+                if (!u.memberId) missing.push(u.candidates?.length > 1 ? "anggota yang dimaksud (nama mirip beberapa orang)" : "anggota Simpan Pinjam")
+                if (u.type === "ANGSURAN" && sum <= 0) missing.push("rincian angsuran (pokok/bunga/administrasi/tabungan wajib)")
+                if (u.type === "ANGSURAN" && sum > 0 && Number(u.amount) > 0 && sum !== Number(u.amount))
+                  missing.push(`rincian belum sama dengan total (${formatNominalRupiah(sum)} vs ${formatNominalRupiah(Number(u.amount))})`)
+                if (u.type && u.type !== "ANGSURAN" && !(Number(u.amount) > 0)) missing.push("nominal")
+                const numField = (label: string, key: string) => (
+                  <div key={key}>
+                    <label className="text-[10px] text-slate-400 font-semibold block mb-1">{label}</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={formatNominalRupiah(u[key] || 0)}
+                      placeholder="Rp0"
+                      onChange={(e) => setUsp({ [key]: parseNominalRupiah(e.target.value) })}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs font-mono font-bold text-right text-emerald-400 focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                )
+                return (
+                  <div className="bg-emerald-950/50 border border-emerald-600/60 rounded-xl p-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-emerald-300">Terdeteksi: Mutasi Simpan Pinjam</span>
+                      <button
+                        type="button"
+                        onClick={() => setParsedData({ ...parsedData, usp: null })}
+                        className="text-[10px] font-semibold text-slate-400 underline"
+                      >
+                        Bukan, ini transaksi umum
+                      </button>
+                    </div>
+                    <div>
+                      <label htmlFor="scan-usp-type" className="text-[10px] text-slate-400 font-semibold block mb-1">Jenis Mutasi</label>
+                      <select
+                        id="scan-usp-type"
+                        value={u.type || ""}
+                        onChange={(e) => setUsp({ type: e.target.value })}
+                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"
+                      >
+                        <option value="">— Pilih jenis mutasi —</option>
+                        <option value="ANGSURAN">Pembayaran Angsuran Pinjaman</option>
+                        <option value="SIMPANAN_WAJIB">Setor Simpanan Wajib</option>
+                        <option value="SIMPANAN_POKOK">Setor Simpanan Pokok</option>
+                        <option value="SIMPANAN_SUKARELA">Setor Simpanan Sukarela</option>
+                        <option value="TARIK_SIMPANAN">Tarik Simpanan (Pokok/Wajib/Sukarela)</option>
+                        <option value="PENCAIRAN_PINJAMAN">Pencairan Pinjaman Baru</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="scan-usp-member" className="text-[10px] text-slate-400 font-semibold block mb-1">
+                        Anggota{u.memberName ? ` (tertulis: ${u.memberName})` : ""}
+                      </label>
+                      <select
+                        id="scan-usp-member"
+                        value={u.memberId || ""}
+                        onChange={(e) => setUsp({ memberId: e.target.value })}
+                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"
+                      >
+                        <option value="">— Pilih anggota —</option>
+                        {members.map((m: any) => (
+                          <option key={m.id} value={m.id}>
+                            {m.memberNo} — {m.name} (sisa pinjaman {formatNominalRupiah(m.sisaPinjaman || 0) || "Rp0"})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {u.candidates?.length > 0 && !u.memberId && (
+                      <div className="text-[10px] font-bold text-amber-300">Nama mirip beberapa anggota — pilih yang benar dari dropdown Anggota di atas, aplikasi tidak menebak.</div>
+                    )}
+                    {u.type === "ANGSURAN" ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {numField("Pokok", "principalAmount")}
+                        {numField("Bunga/Jasa", "interestAmount")}
+                        {numField("Administrasi", "adminAmount")}
+                        {numField("Tabungan Wajib", "savingsAmount")}
+                        {numField("Total Bayar", "amount")}
+                      </div>
+                    ) : u.type === "TARIK_SIMPANAN" ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {numField("Tarik Pokok", "tarikPokok")}
+                        {numField("Tarik Wajib", "tarikWajib")}
+                        {numField("Tarik Sukarela", "tarikSukarela")}
+                        {numField("Total Nominal", "amount")}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">{numField("Nominal", "amount")}</div>
+                    )}
+                    {missing.length > 0 && (
+                      <div className="bg-amber-950/60 border border-amber-600/70 rounded-lg px-2.5 py-2 text-[10px] text-amber-200 flex items-start gap-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>Lengkapi dulu: {missing.join(", ")}. Aplikasi tidak menebak.</span>
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
+
               {/* Deteksi Otomatis Anggota USP (0 Token Cost) */}
-              {(() => {
+              {!parsedData.usp && (() => {
                 const rawParty = (parsedData.payeeOrPayer || "").trim()
                 const cleanName = rawParty.replace(/^(pak|bpk|bapak|ibu|bu|sdr|sdri)\.?\s+/i, "").trim().toLowerCase()
                 const isUspTx =
@@ -876,20 +1047,24 @@ export default function MobileScanPage() {
                       <div className="bg-amber-950/60 border border-amber-600/70 rounded-xl p-2.5 text-amber-200">
                         <div className="font-bold text-[10px] flex items-center gap-1 mb-1 text-amber-300">
                           <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Nama mirip di Daftar Anggota USP:</span>
+                          <span>Nama mirip beberapa anggota — pilih yang benar, aplikasi tidak menebak:</span>
                         </div>
-                        <div className="flex flex-wrap gap-1">
+                        <select
+                          aria-label="Pilih anggota yang dimaksud"
+                          value=""
+                          onChange={(e) => {
+                            const cand = loanMembers.find((m: any) => m.id === e.target.value)
+                            if (cand) setParsedData({ ...parsedData, payeeOrPayer: cand.name, unitName: "SIMPAN PINJAM" })
+                          }}
+                          className="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-amber-400"
+                        >
+                          <option value="">— Pilih anggota —</option>
                           {candidateMembers.map((cand: any) => (
-                            <button
-                              key={cand.id}
-                              type="button"
-                              onClick={() => setParsedData({ ...parsedData, payeeOrPayer: cand.name, unitName: "SIMPAN PINJAM" })}
-                              className="px-2 py-0.5 rounded bg-slate-900 border border-amber-500/50 text-amber-200 text-[10px] font-semibold hover:bg-amber-900/40"
-                            >
-                              + {cand.memberNo} {cand.name}
-                            </button>
+                            <option key={cand.id} value={cand.id}>
+                              {cand.memberNo} — {cand.name}
+                            </option>
                           ))}
-                        </div>
+                        </select>
                       </div>
                     ) : null}
                   </div>
@@ -921,7 +1096,7 @@ export default function MobileScanPage() {
                   onChange={(e) => setParsedData({ ...parsedData, contraAccount: e.target.value })}
                   className="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
                 >
-                  {accounts.map((acc) => (
+                  {accounts.filter((acc) => !acc.code.startsWith("1.1.01")).map((acc) => (
                     <option key={acc.code} value={acc.code}>
                       {acc.code} - {acc.name}
                     </option>
@@ -1015,7 +1190,7 @@ export default function MobileScanPage() {
                         </span>
                       </div>
                       <span className="font-mono text-emerald-300 font-bold shrink-0">
-                        Rp {Number(parsedData.amount || 0).toLocaleString("id-ID")}
+                        {formatNominalRupiah(parseNominalRupiah(String(parsedData.amount))) || "Rp0"}
                       </span>
                     </div>
                     <div className="text-[11px] flex justify-between items-center bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800 pl-3">
@@ -1030,7 +1205,7 @@ export default function MobileScanPage() {
                         </span>
                       </div>
                       <span className="font-mono text-rose-300 font-bold shrink-0">
-                        Rp {Number(parsedData.amount || 0).toLocaleString("id-ID")}
+                        {formatNominalRupiah(parseNominalRupiah(String(parsedData.amount))) || "Rp0"}
                       </span>
                     </div>
                   </div>

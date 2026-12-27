@@ -600,6 +600,17 @@ runSelfChecks().catch((err) => {
   console.log("validasi pratinjau + duplikat ok")
 }
 
+// Halaman /scan sejajar chat: Gemini utama + label cadangan, Rupiah,
+// validasi, duplikat, dropdown anggota, simpan USP lewat /api/loans
+{
+  const scan = fs.readFileSync(path.resolve(process.cwd(), "src/app/scan/page.tsx"), "utf8")
+  for (const needle of ["Hasil Cadangan Offline", "fallbackReason", "formatNominalRupiah", "parseNominalRupiah",
+    "validateChatPreview", "findDuplicateEntries", "ADD_TRANSACTION", "scan-usp-member", "loadSettingsAndLoans()"])
+    assert.ok(scan.includes(needle), `/scan belum sejajar chat: ${needle}`)
+  assert.ok(!scan.includes("+ {cand.memberNo}"), "/scan tombol calon anggota harus diganti dropdown")
+  console.log("halaman /scan sejajar chat ok")
+}
+
 // Penarikan simpanan pokok/wajib/sukarela (anggota lunas ambil semua)
 {
   const { validateSavingsWithdrawal } = loadProdTsModule("src/lib/ledger.ts")
