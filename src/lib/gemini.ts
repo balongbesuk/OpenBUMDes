@@ -660,8 +660,8 @@ ${unitListStr}
       },
       uspType: {
         type: Type.STRING,
-        enum: ["", "ANGSURAN", "SIMPANAN_POKOK", "SIMPANAN_WAJIB", "SIMPANAN_SUKARELA", "TARIK_SIMPANAN", "PENCAIRAN_PINJAMAN"],
-        description: "Jenis mutasi Simpan Pinjam bila intent USP, kosong bila UMUM/belum jelas"
+        enum: ["BUKAN_USP", "ANGSURAN", "SIMPANAN_POKOK", "SIMPANAN_WAJIB", "SIMPANAN_SUKARELA", "TARIK_SIMPANAN", "PENCAIRAN_PINJAMAN"],
+        description: "Jenis mutasi Simpan Pinjam bila intent USP, BUKAN_USP bila UMUM/belum jelas"
       },
       memberName: {
         type: Type.STRING,

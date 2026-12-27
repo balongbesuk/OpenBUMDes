@@ -113,7 +113,7 @@ export function detectUspChat(
   members: { id: string; memberNo: string; name: string }[]
 ): UspChatDraft | null {
   const lower = (text || "").toLowerCase()
-  const geminiType: string = parsed?.uspType || ""
+  const geminiType: string = parsed?.uspType && parsed.uspType !== "BUKAN_USP" ? parsed.uspType : ""
   const isUspText =
     /angsuran|cicilan|simpanan|tabungan|simpan pinjam|\busp\b|pinjaman|pinjam/.test(lower)
   const isUspGemini = parsed?.intent === "USP" || Boolean(geminiType)

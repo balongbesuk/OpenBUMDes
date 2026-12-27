@@ -805,3 +805,17 @@ runSelfChecks().catch((err) => {
   assert.ok(src.includes('"perbaikan listrik lapak 1jt"'), "contoh persis ada di instruksi Gemini")
   console.log("perbaikan listrik lapak ok: BKK Beban Pemeliharaan/Kas Tunai unit Lapak, Gemini jalur utama")
 }
+
+// Schema Gemini: enum tidak boleh kosong (400 INVALID_ARGUMENT uspType)
+{
+  const src = fs.readFileSync("src/lib/gemini.ts", "utf8")
+  assert.ok(!/enum:\s*\[[^\]]*""/.test(src), "enum schema Gemini tidak boleh berisi string kosong")
+  assert.ok(src.includes('"BUKAN_USP"'), "uspType UMUM memakai BUKAN_USP")
+  const { detectUspChat } = loadProdTsModule("src/lib/chat-transaksi.ts")
+  assert.equal(detectUspChat("perbaikan keran air rest area 1jt", { intent: "UMUM", uspType: "BUKAN_USP" }, []), null)
+  const { parseTransactionOffline } = loadProdTsModule("src/lib/gemini.ts")
+  const r = parseTransactionOffline("perbaikan keran air rest area 1jt", [])
+  assert.equal(r.proofType, "BKK"); assert.equal(r.unitName, "Rest Area"); assert.equal(r.totalAmount, 1000000)
+  assert.deepEqual(r.lines.map(l => [l.accountCode, l.type]), [["6.1.03.01", "DEBIT"], ["1.1.01.01", "CREDIT"]])
+  console.log("schema Gemini ok: enum uspType tidak kosong, perbaikan keran air Rest Area BKK beban pemeliharaan")
+}

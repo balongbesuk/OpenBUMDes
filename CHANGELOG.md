@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.12
+- Chat Gemini: schema respons diperbaiki — nilai kosong pada enum `uspType` membuat Gemini menolak permintaan (400 INVALID_ARGUMENT: enum[0] cannot be empty) sehingga semua transaksi jatuh ke cadangan offline. Transaksi umum kini memakai `BUKAN_USP` dan dinormalkan di aplikasi; Gemini jalan lagi sebagai jalur utama, mis. "perbaikan keran air rest area 1jt" menjadi kas keluar (BKK) unit Rest Area, debit Beban Pemeliharaan dan Perbaikan (6.1.03.01) kredit Kas Tunai.
+
 ## v1.8.11
 - Chat transaksi: Gemini AI kini tegas jadi jalur utama — hasil Gemini yang valid dan seimbang selalu dipakai, model berikutnya dicoba bila satu model gagal/hasilnya tidak valid, dan parser offline hanya cadangan bila semua model Gemini gagal, dengan alasan kegagalan ditampilkan di pratinjau (tidak lagi diam-diam berlabel hemat token). Instruksi Gemini dioptimalkan: jenis transaksi ditentukan kata kerja, kata tempat (lapak/kios/gedung/rest area) hanya menunjukkan unit — "perbaikan listrik lapak 1jt" menjadi kas keluar (BKK) unit Lapak, debit Beban Pemeliharaan dan Perbaikan (6.1.03.01) kredit Kas Tunai, bukan pendapatan sewa; contoh persisnya masuk instruksi dan hasil Gemini yang keliru untuk perbaikan diluruskan sebelum pratinjau. Parser offline cadangan memakai aturan yang sama.
 
