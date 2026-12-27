@@ -19,6 +19,17 @@ export function formatRupiah(amount: number): string {
   }).format(amount)
 }
 
+// Nominal pratinjau chat: tampil Rp1.000.000, nilai tersimpan tetap angka.
+export function formatNominalRupiah(amount: number): string {
+  const n = Math.floor(Number(amount) || 0)
+  return n > 0 ? `Rp${n.toLocaleString("id-ID")}` : ""
+}
+
+export function parseNominalRupiah(value: string): number {
+  const digits = value.replace(/\D/g, "")
+  return digits ? Math.min(parseInt(digits, 10), Number.MAX_SAFE_INTEGER) : 0
+}
+
 export function angkaKeKata(n: number): string {
   const satuan = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"]
   const num = Math.floor(Math.abs(n))

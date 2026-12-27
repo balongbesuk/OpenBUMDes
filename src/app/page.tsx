@@ -48,7 +48,7 @@ import {
   FileSpreadsheet,
   Camera
 } from "lucide-react"
-import { formatRupiah, safePrintElement, getLocalDateString } from "@/lib/utils"
+import { formatRupiah, formatNominalRupiah, parseNominalRupiah, safePrintElement, getLocalDateString } from "@/lib/utils"
 import KwitansiModal from "@/components/KwitansiModal"
 import AddCoaModal from "@/components/AddCoaModal"
 import EditCoaModal from "@/components/EditCoaModal"
@@ -2008,12 +2008,12 @@ export default function StislaApp() {
                           <div key={key}>
                             <label className="text-[11px] font-bold text-slate-600 block mb-1">{label}:</label>
                             <input
-                              type="number"
+                              type="text"
                               inputMode="numeric"
-                              min={0}
-                              value={u[key] || 0}
-                              onChange={(e) => setUsp({ [key]: Math.max(0, parseFloat(e.target.value) || 0) })}
-                              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#047857]"
+                              value={formatNominalRupiah(u[key] || 0)}
+                              onChange={(e) => setUsp({ [key]: parseNominalRupiah(e.target.value) })}
+                              placeholder="Rp0"
+                              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-semibold text-right text-slate-800 focus:outline-none focus:border-[#047857]"
                             />
                           </div>
                         )
@@ -2326,22 +2326,20 @@ export default function StislaApp() {
                                       </button>
 
                                       {/* Input Nominal Baris */}
-                                      <div className="flex items-center gap-1">
-                                        <span className="text-[11px] font-mono text-slate-400">Rp</span>
-                                        <input
-                                          type="number"
-                                          value={line.amount}
-                                          onChange={(e) => {
-                                            const val = Math.max(0, parseFloat(e.target.value) || 0)
-                                            const updated = [...aiResult.lines]
-                                            updated[idx] = { ...updated[idx], amount: val }
-                                            setAiResult({ ...aiResult, lines: updated })
-                                          }}
-                                          className={`w-28 sm:w-32 text-right font-mono font-bold text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-[#047857] focus:bg-white ${
-                                            isCredit ? "text-rose-600" : "text-emerald-700"
-                                          }`}
-                                        />
-                                      </div>
+                                      <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={formatNominalRupiah(line.amount)}
+                                        onChange={(e) => {
+                                          const updated = [...aiResult.lines]
+                                          updated[idx] = { ...updated[idx], amount: parseNominalRupiah(e.target.value) }
+                                          setAiResult({ ...aiResult, lines: updated })
+                                        }}
+                                        placeholder="Rp0"
+                                        className={`w-32 sm:w-36 text-right font-mono font-bold text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-[#047857] focus:bg-white ${
+                                          isCredit ? "text-rose-600" : "text-emerald-700"
+                                        }`}
+                                      />
 
                                       {/* Tombol Hapus Baris */}
                                       {aiResult.lines.length > 2 && (

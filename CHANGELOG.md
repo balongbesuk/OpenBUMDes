@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.13
+- Chat Gemini: nominal pratinjau kini tampil format Rupiah Indonesia (mis. Rp1.000.000, bukan 1000000) pada baris jurnal debit/kredit dan rincian mutasi Simpan Pinjam (pokok/bunga/administrasi/tabungan/total dan tarik simpanan). Kolom tetap bisa dikoreksi operator; ketikan/paste angka dibaca kembali sebagai nilai numerik yang sama untuk validasi dan simpan.
+
 ## v1.8.12
 - Chat Gemini: schema respons diperbaiki — nilai kosong pada enum `uspType` membuat Gemini menolak permintaan (400 INVALID_ARGUMENT: enum[0] cannot be empty) sehingga semua transaksi jatuh ke cadangan offline. Transaksi umum kini memakai `BUKAN_USP` dan dinormalkan di aplikasi; Gemini jalan lagi sebagai jalur utama, mis. "perbaikan keran air rest area 1jt" menjadi kas keluar (BKK) unit Rest Area, debit Beban Pemeliharaan dan Perbaikan (6.1.03.01) kredit Kas Tunai.
 

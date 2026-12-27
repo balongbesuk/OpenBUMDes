@@ -819,3 +819,18 @@ runSelfChecks().catch((err) => {
   assert.deepEqual(r.lines.map(l => [l.accountCode, l.type]), [["6.1.03.01", "DEBIT"], ["1.1.01.01", "CREDIT"]])
   console.log("schema Gemini ok: enum uspType tidak kosong, perbaikan keran air Rest Area BKK beban pemeliharaan")
 }
+
+// Format nominal pratinjau chat Rupiah Indonesia
+{
+  const { formatNominalRupiah, parseNominalRupiah } = loadProdTsModule("src/lib/utils.ts")
+  assert.equal(formatNominalRupiah(1000000), "Rp1.000.000")
+  assert.equal(formatNominalRupiah(2350000), "Rp2.350.000")
+  assert.equal(formatNominalRupiah(0), "")
+  assert.equal(parseNominalRupiah("Rp1.000.000"), 1000000)
+  assert.equal(parseNominalRupiah("1000000"), 1000000)
+  assert.equal(parseNominalRupiah(""), 0)
+  const page = fs.readFileSync("src/app/page.tsx", "utf8")
+  assert.ok(page.includes("value={formatNominalRupiah(line.amount)}"), "nominal baris jurnal pratinjau terformat Rupiah")
+  assert.ok(page.includes("value={formatNominalRupiah(u[key] || 0)}"), "nominal rincian USP pratinjau terformat Rupiah")
+  console.log("format nominal pratinjau ok: Rp1.000.000, parse balik ke angka")
+}
