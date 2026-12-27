@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserSession } from "@/lib/auth"
 import { aggregateUnitReport, parseBusinessUnits } from "@/lib/operasional"
+import { buildUnitSummary } from "@/lib/cek-pembukuan"
 
 export async function GET(request: Request) {
   try {
@@ -31,6 +32,24 @@ export async function GET(request: Request) {
     for (const row of report.rows) {
       if (/SIMPAN PINJAM|\bUSP\b/i.test(row.unit)) row.uspBalance = uspBalance
     }
-    return NextResponse.json({ success: true, data: { year, units, ...report } })
+    // Ringkasan satu halaman untuk direktur: bulan berjalan (atau Desember
+    // untuk tahun lampau) dibandingkan bulan sebelumnya.
+    const now = new Date()
+    const month = year === now.getUTCFullYear() ? now.getUTCMonth() : 11
+    const inMonth = (list: any[], y: number, m: number) =>
+      list.filter((e) => { const d = new Date(e.date); return d.getUTCFullYear() === y && d.getUTCMonth() === m })
+    let prevEntries: any[] = []
+    if (month === 0) {
+      prevEntries = await db.journalEntry.findMany({
+        where: { date: { gte: new Date(Date.UTC(year - 1, 11, 1)), lte: new Date(Date.UTC(year - 1, 11, 31, 23, 59, 59, 999)) } },
+        include: { lines: true },
+      })
+    }
+    const ringkas = buildUnitSummary(
+      report.rows,
+      aggregateUnitReport(inMonth(entries, year, month), units).rows,
+      aggregateUnitReport(month === 0 ? prevEntries : inMonth(entries, year, month - 1), units).rows
+    )
+    return NextResponse.json({ success: true, data: { year, units, ...report, ringkas: { month: month + 1, ...ringkas } } })
   } catch (e: any) { return NextResponse.json({ success: false, error: e.message }, { status: 500 }) }
 }

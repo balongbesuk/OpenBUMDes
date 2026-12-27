@@ -27,6 +27,7 @@ import {
 import { formatRupiah, safePrintElement, getLocalDateString } from "@/lib/utils"
 import ReportHeader from "@/components/ReportHeader"
 import PenyisihanPiutang from "@/components/PenyisihanPiutang"
+import PeringatanAnggotaPanel from "@/components/PeringatanAnggotaPanel"
 import { showAppAlert, showAppConfirm, showAppToast } from "@/components/ui/AppDialog"
 
 interface SimpanPinjamTabProps {
@@ -374,6 +375,7 @@ export default function SimpanPinjamTab({ settings = {}, currentUser }: SimpanPi
 
   return (
     <div className="space-y-6">
+      <PeringatanAnggotaPanel />
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
         <div className="flex items-center gap-4">

@@ -1,6 +1,7 @@
 "use client"
 import React, { useEffect, useRef, useState } from "react"
 import { formatRupiah } from "@/lib/utils"
+import LaporanUnitRingkas from "@/components/LaporanUnitRingkas"
 
 const btnCls = "px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] disabled:opacity-50 text-white font-bold text-xs"
 const btnGhost = "px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 font-bold text-xs text-slate-700"
@@ -65,7 +66,7 @@ function Rincian({ r }: { r: any }) {
 }
 
 export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYear: string; settings?: Record<string, string>; coaList?: any[]; onRefresh: () => void }) {
-  const [section, setSection] = useState<"unit" | "impor">("unit")
+  const [section, setSection] = useState<"unit" | "ringkas" | "impor">("unit")
   const [msg, setMsg] = useState<{ type: string; text: string } | null>(null)
   const [unitData, setUnitData] = useState<any>(null)
   const [loading, setLoading] = useState(false)
@@ -114,7 +115,7 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {([["unit", "Laporan per Unit"], ["impor", "Impor Excel"]] as const).map(([key, label]) => (
+        {([["unit", "Laporan per Unit"], ["ringkas", "Ringkasan Direktur"], ["impor", "Impor Excel"]] as const).map(([key, label]) => (
           <button key={key} onClick={() => setSection(key)} className={section === key ? btnCls : btnGhost}>{label}</button>
         ))}
         <button onClick={load} disabled={loading} className={btnGhost}>{loading ? "Memuat..." : "Muat Ulang"}</button>
@@ -158,6 +159,8 @@ export default function OperasionalTab({ selectedYear, onRefresh }: { selectedYe
         </div>
       )}
 
+
+      {section === "ringkas" && <LaporanUnitRingkas year={selectedYear} ringkas={unitData?.ringkas} />}
 
       {section === "impor" && (
         <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">

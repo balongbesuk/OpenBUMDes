@@ -28,6 +28,7 @@ import {
 import { formatRupiah } from "@/lib/utils"
 import { parseShuSettings, shuSettingsPayload } from "@/lib/operasional"
 import LpjPrintModal from "@/components/LpjPrintModal"
+import CekPembukuanPanel from "@/components/CekPembukuanPanel"
 
 interface ClosingTabProps {
   selectedYear: string
@@ -565,6 +566,7 @@ export default function ClosingTab({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Kolom Kiri: Form Eksekusi Tutup Buku */}
           <div className="lg:col-span-2 space-y-5">
+            <CekPembukuanPanel year={closingYear} />
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
                 <Lock className="w-4 h-4 text-rose-600" />

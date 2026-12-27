@@ -29,6 +29,8 @@ function loadProdTsModule(relPath) {
     if (id === "./operasional" || id === "@/lib/operasional") return loadProdTsModule("src/lib/operasional.ts")
     if (id === "./reports" || id === "@/lib/reports") return { calculateFinancialReports: async () => ({}) }
     if (id === "./chat-transaksi" || id === "@/lib/chat-transaksi") return loadProdTsModule("src/lib/chat-transaksi.ts")
+    if (id === "./depreciation" || id === "@/lib/depreciation") return loadProdTsModule("src/lib/depreciation.ts")
+    if (id === "./cek-pembukuan" || id === "@/lib/cek-pembukuan") return loadProdTsModule("src/lib/cek-pembukuan.ts")
     return require(id)
   }
   const fn = vm.runInThisContext(
@@ -844,4 +846,66 @@ runSelfChecks().catch((err) => {
   assert.ok(page.includes("value={formatNominalRupiah(line.amount)}"), "nominal baris jurnal pratinjau terformat Rupiah")
   assert.ok(page.includes("value={formatNominalRupiah(u[key] || 0)}"), "nominal rincian USP pratinjau terformat Rupiah")
   console.log("format nominal pratinjau ok: Rp1.000.000, parse balik ke angka")
+}
+
+// Cek pembukuan otomatis, peringatan anggota, ringkasan unit 1 halaman
+{
+  const { buildBookCheck, buildMemberWarnings, buildUnitSummary } = loadProdTsModule("src/lib/cek-pembukuan.ts")
+  const entry = (proofNumber, date, lines, verificationStatus = "SIGNED_UPLOADED") => ({ proofNumber, date, lines, verificationStatus })
+  const line = (accountCode, type, amount) => ({ accountCode, type, amount })
+  const members = [
+    { id: "m1", memberNo: "ANG-001", name: "Lama", sisaPinjaman: 1000000, simpananPokok: 50000, simpananWajib: 150000, simpananSukarela: 0, kolektibilitas: "LANCAR", statusPinjaman: "BERJALAN", status: "ACTIVE", transactions: [{ type: "ANGSURAN_POKOK", date: "2026-08-01" }] },
+    { id: "m2", memberNo: "ANG-002", name: "Lunas", sisaPinjaman: 0, simpananPokok: 50000, simpananWajib: 100000, simpananSukarela: 0, kolektibilitas: "LANCAR", statusPinjaman: "LUNAS", status: "ACTIVE", transactions: [] },
+  ]
+  const entries = [
+    entry("SA/2026/01/0001", "2026-01-01", [line("1.1.01.01", "DEBIT", 5000000), line("1.1.02.01", "DEBIT", 1000000), line("2.1.01.01", "CREDIT", 100000), line("2.1.01.02", "CREDIT", 250000), line("3.1.01.01", "CREDIT", 5650000)]),
+    entry("BKK/2026/12/0001", "2026-12-14", [line("6.1.03.01", "DEBIT", 350000), line("1.1.01.01", "CREDIT", 350000)], "DRAFT"),
+  ]
+  const cek = buildBookCheck({ year: 2026, entries, members, assets: [], now: new Date("2026-12-27") })
+  const byId = Object.fromEntries(cek.checks.map(c => [c.id, c]))
+  assert.equal(byId["jurnal-seimbang"].status, "ok")
+  assert.equal(byId["kas-bank"].status, "ok")
+  assert.equal(byId["piutang-anggota"].status, "ok")
+  assert.equal(byId["simpanan-anggota"].status, "ok")
+  assert.equal(byId["penyisihan"].status, "warn") // target 0,5% x 1jt belum terjurnal
+  assert.equal(byId["penyisihan"].amount, 5000)
+  assert.equal(byId["tanda-tangan"].status, "warn")
+  assert.equal(cek.summary.siapTutupBuku, true)
+  // selisih piutang + kas negatif + jurnal timpang = merah, belum siap
+  const rusak = buildBookCheck({ year: 2026, members, assets: [], now: new Date("2026-12-27"), entries: [
+    entry("BKK/2026/12/0002", "2026-12-14", [line("6.1.03.01", "DEBIT", 9000000), line("1.1.01.01", "CREDIT", 8000000)]),
+  ] })
+  assert.equal(rusak.summary.siapTutupBuku, false)
+  assert.ok(rusak.checks.some(c => c.id === "jurnal-seimbang" && c.status === "error"))
+  assert.ok(rusak.checks.some(c => c.id === "kas-bank" && c.status === "error"))
+  assert.ok(rusak.checks.some(c => c.id === "piutang-anggota" && c.status === "error"))
+
+  const peringatan = buildMemberWarnings([
+    ...members,
+    { id: "m3", memberNo: "ANG-003", name: "Besar Macet", sisaPinjaman: 15000000, simpananPokok: 0, simpananWajib: 0, simpananSukarela: 0, kolektibilitas: "DIRAGUKAN", statusPinjaman: "BERJALAN", status: "ACTIVE", transactions: [{ type: "PENCAIRAN_PINJAMAN", date: "2026-01-02" }] },
+    { id: "m4", memberNo: "ANG-004", name: "Rajin", sisaPinjaman: 500000, simpananPokok: 0, simpananWajib: 0, simpananSukarela: 0, kolektibilitas: "LANCAR", statusPinjaman: "BERJALAN", status: "ACTIVE", transactions: [{ type: "ANGSURAN_POKOK", date: "2026-12-20" }] },
+  ], { now: new Date("2026-12-27") })
+  assert.equal(peringatan.ringkasan.mendekatiMacet, 1)
+  assert.equal(peringatan.ringkasan.lamaTidakBayar, 1)
+  assert.equal(peringatan.ringkasan.pinjamanBesar, 1)
+  assert.equal(peringatan.ringkasan.simpananBisaDitarik, 1)
+  assert.equal(peringatan.warnings[0].name, "Besar Macet") // tingkat tinggi dulu
+  assert.ok(!peringatan.warnings.some(w => w.name === "Rajin"))
+
+  const ringkas = buildUnitSummary(
+    [{ unit: "Lapak", pendapatan: 2000000, beban: 500000, laba: 1500000, kasMasuk: 2000000, kasKeluar: 500000, jumlahTransaksi: 3 },
+     { unit: "Simpan Pinjam", pendapatan: 300000, beban: 0, laba: 300000, kasMasuk: 300000, kasKeluar: 0, jumlahTransaksi: 1, uspBalance: { piutang: 125000000, tabungan: 17620000 } }],
+    [{ unit: "Lapak", pendapatan: 400000, beban: 100000, laba: 300000 }],
+    [{ unit: "Lapak", pendapatan: 200000, beban: 100000, laba: 100000 }]
+  )
+  assert.equal(ringkas.units[0].kasBersih, 1500000)
+  assert.equal(ringkas.units[0].selisihLabaBulan, 200000)
+  assert.equal(ringkas.units[0].piutang, null)
+  assert.equal(ringkas.units[1].piutang, 125000000)
+  assert.equal(ringkas.total.laba, 1800000)
+  // UI terpasang di menu masing-masing
+  assert.ok(fs.readFileSync("src/components/ClosingTab.tsx", "utf8").includes("CekPembukuanPanel"))
+  assert.ok(fs.readFileSync("src/components/SimpanPinjamTab.tsx", "utf8").includes("PeringatanAnggotaPanel"))
+  assert.ok(fs.readFileSync("src/components/OperasionalTab.tsx", "utf8").includes("Ringkasan Direktur"))
+  console.log("cek pembukuan + peringatan anggota + ringkasan unit ok")
 }
