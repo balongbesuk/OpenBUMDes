@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.8.11
+- Chat transaksi: Gemini AI kini tegas jadi jalur utama — hasil Gemini yang valid dan seimbang selalu dipakai, model berikutnya dicoba bila satu model gagal/hasilnya tidak valid, dan parser offline hanya cadangan bila semua model Gemini gagal, dengan alasan kegagalan ditampilkan di pratinjau (tidak lagi diam-diam berlabel hemat token). Instruksi Gemini dioptimalkan: jenis transaksi ditentukan kata kerja, kata tempat (lapak/kios/gedung/rest area) hanya menunjukkan unit — "perbaikan listrik lapak 1jt" menjadi kas keluar (BKK) unit Lapak, debit Beban Pemeliharaan dan Perbaikan (6.1.03.01) kredit Kas Tunai, bukan pendapatan sewa; contoh persisnya masuk instruksi dan hasil Gemini yang keliru untuk perbaikan diluruskan sebelum pratinjau. Parser offline cadangan memakai aturan yang sama.
+
 ## v1.8.10
 - Chat Gemini satu form: "pengadaan kursi rest area 1jt" kini terdeteksi otomatis sebagai kas keluar (BKK) unit Rest Area, debit Meubelair (1.3.04.01) kredit Kas Tunai, aktivitas investasi — sebelumnya kata "pengadaan/kursi" tidak dikenali parser offline sehingga jatuh ke kas masuk pendapatan jasa. Berlaku untuk pengadaan/beli kursi, meja, lemari, rak (unit mengikuti teks: Rest Area/Lapak), aturan yang sama ditambahkan ke instruksi Gemini, dan hasil Gemini yang keliru untuk pengadaan meubelair diluruskan deterministik sebelum pratinjau.
 

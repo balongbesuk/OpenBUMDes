@@ -1850,7 +1850,7 @@ export default function StislaApp() {
                           ) : (
                             <>
                               <Zap className="w-4 h-4 text-emerald-600" />
-                              Hasil Analisis Cerdas Standar Kepmendes 136 (Hemat Token / Offline)
+                              Hasil Cadangan Offline{aiResult.fallbackReason ? ` — ${aiResult.fallbackReason}` : ""}
                             </>
                           )}
                         </span>

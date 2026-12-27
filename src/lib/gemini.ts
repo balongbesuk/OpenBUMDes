@@ -14,6 +14,20 @@ export function isFurnitureProcurement(lower: string) {
     /(kursi|meja|lemari|rak buku|meubelair|furniture|furnitur)/.test(lower)
 }
 
+// Perbaikan/pemeliharaan adalah kas keluar beban, kata tempat (lapak/kios/
+// gedung/rest area) hanya menunjukkan unit — bukan pendapatan sewa.
+export function isMaintenanceExpense(lower: string) {
+  return /(perbaikan|pemeliharaan|maintenance|renovasi|servis)/.test(lower) &&
+    !/(terima|penerimaan|setoran|dibayar penyewa)/.test(lower)
+}
+
+export function unitFromText(lower: string) {
+  if (lower.includes("rest area")) return "Rest Area"
+  if (lower.includes("lapak")) return "Lapak"
+  if (lower.includes("gedung")) return "Gedung"
+  return "Kantor Umum / Sekretariat"
+}
+
 export function parseTransactionOffline(userText: string, accounts: any[] = []) {
   const text = userText.trim()
   const lower = text.toLowerCase()
@@ -213,7 +227,11 @@ export function parseTransactionOffline(userText: string, accounts: any[] = []) 
     proofType = "BKK"
     targetAccount = "1.3.04.01"
     cashFlowGroup = "Aktivitas Investasi"
-    unitName = lower.includes("rest area") ? "Rest Area" : lower.includes("lapak") ? "Lapak" : "Kantor Umum / Sekretariat"
+    unitName = unitFromText(lower)
+  } else if (isMaintenanceExpense(lower)) {
+    proofType = "BKK"
+    targetAccount = "6.1.03.01" // Beban Pemeliharaan dan Perbaikan
+    unitName = unitFromText(lower)
   } else if (lower.includes("wisata") || lower.includes("pantai") || lower.includes("curug") || lower.includes("homestay") || lower.includes("tiket")) {
     targetAccount = "4.1.03.01"
     unitName = "Unit Wisata & Rekreasi"
@@ -380,6 +398,32 @@ export function applyFurnitureProcurement(result: any, userText: string, account
   }
 }
 
+// Jaring pengaman hasil Gemini untuk perbaikan yang jelas: BKK, debit Beban
+// Pemeliharaan, kredit kas, unit mengikuti teks. Uraian/pihak/nominal dari
+// Gemini tetap dipakai; pendapatan sewa tidak ikut terkoreksi.
+export function applyMaintenanceCorrection(result: any, userText: string, accounts: any[] = []) {
+  const lower = (userText || "").toLowerCase()
+  if (!isMaintenanceExpense(lower)) return result
+  const offline = parseTransactionOffline(userText, accounts)
+  const totalAmount = Number(result?.totalAmount) > 0 ? Number(result.totalAmount) : offline.totalAmount
+  const cashAccount = /^1\.1\.01\./.test(result?.cashAccount || "") ? result.cashAccount : offline.cashAccount
+  const unitName = offline.unitName !== "Kantor Umum / Sekretariat" ? offline.unitName : (result?.unitName || offline.unitName)
+  return {
+    ...result,
+    proofType: "BKK",
+    unitName,
+    totalAmount,
+    cashAccount,
+    targetAccount: "6.1.03.01",
+    cashFlowGroup: "Aktivitas Operasi",
+    payeeOrPayer: !result?.payeeOrPayer || result.payeeOrPayer === "Masyarakat / Pelanggan" ? offline.payeeOrPayer : result.payeeOrPayer,
+    lines: [
+      { accountCode: "6.1.03.01", type: "DEBIT", amount: totalAmount },
+      { accountCode: cashAccount, type: "CREDIT", amount: totalAmount }
+    ]
+  }
+}
+
 async function enrichUspChat(result: any, userText: string) {
   try {
     const members = await db.loanMember.findMany({
@@ -408,7 +452,7 @@ export async function parseTransactionWithGemini(userText: string, imageBase64?:
     if (imageBase64) {
       throw new Error("Pemindaian nota/struk foto membutuhkan Google Gemini AI aktif. Silakan masukkan API Key di menu Pengaturan.")
     }
-    return enrichUspChat(parseTransactionOffline(userText, accounts), userText)
+    return enrichUspChat({ ...parseTransactionOffline(userText, accounts), fallbackReason: "API Key Gemini belum diisi" }, userText)
   }
 
   // 1. Ambil statistik akun yang pernah dipakai di database secara otomatis
@@ -511,7 +555,7 @@ ${exampleContext}
 
 ATURAN WAJIB:
 0. Tentukan intent: "USP" hanya untuk mutasi anggota Simpan Pinjam (angsuran, setor/tarik simpanan, pencairan pinjaman) beserta uspType, memberName persis seperti tertulis, dan komponen pokok/bunga/administrasi/tabungan wajib apa adanya (0 bila tidak disebut, jangan mengarang rincian). Selain itu "UMUM".
-1. Tentukan jenis transaksi: Kas Masuk (BKM) atau Kas Keluar (BKK).
+1. Tentukan jenis transaksi: Kas Masuk (BKM) atau Kas Keluar (BKK) dari KATA KERJA-nya (perbaikan/bayar/beli/pengadaan = keluar; terima/setoran dari penyewa/pelanggan = masuk). Kata tempat/unit (lapak, kios, gedung, rest area, toko) hanya menunjukkan unit penanggung jawab, BUKAN penentu pendapatan — "perbaikan listrik lapak" bukan pendapatan sewa.
 2. Jika BKM: Akun kas (1.1.01.xx) di posisi DEBIT, akun lawan di posisi KREDIT.
 3. Jika BKK: Akun beban/perlengkapan/aset/pengurang ekuitas di posisi DEBIT, akun kas (1.1.01.xx) di posisi KREDIT.
 4. ATURAN KHUSUS SETOR PADES / BAGI HASIL SHU KE DESA:
@@ -549,7 +593,12 @@ ${unitListStr}
     * Selaraskan nilai 'unitName' ke salah satu nama unit usaha aktif di atas yang paling tepat dengan narasi transaksi.
     * Jika transaksi merujuk pada bidang usaha desa yang jelas berbeda (misal: "Unit Wisata", "Unit PAMDes", "Unit Tambak", "Unit Peternakan"), tentukan nama unit baru yang relevan.
     * Transaksi beban umum induk (ATK, listrik PLN, WiFi, konsumsi rapat, honor pengelola induk) WAJIB gunakan: "Kantor Umum / Sekretariat".
-11. ATURAN KHUSUS PENGADAAN ASET/MEUBELAIR:
+11. ATURAN KHUSUS PERBAIKAN/PEMELIHARAAN:
+    - "Perbaikan/pemeliharaan/maintenance/renovasi/servis ..." adalah KAS KELUAR (BKK) aktivitas operasi: DEBIT [6.1.03.01] Beban Pemeliharaan dan Perbaikan, KREDIT kas [1.1.01.xx] (default 1.1.01.01 Kas Tunai bila tidak disebut bank/transfer). DILARANG menjadikannya pendapatan sewa (4.1.04.xx) hanya karena menyebut lapak/kios/gedung.
+    - unitName mengikuti tempat yang disebut, diselaraskan ke daftar unit aktif di atas (mis. "lapak" -> unit Lapak pada daftar, "rest area" -> Rest Area); bila tidak disebut tempat, "Kantor Umum / Sekretariat".
+    - Contoh: "perbaikan listrik lapak 1jt" -> BKK, Unit: Lapak, Total: 1000000, DEBIT 6.1.03.01 (1000000), KREDIT 1.1.01.01 (1000000).
+    - Sebaliknya "terima sewa lapak dari penyewa 500rb" adalah BKM pendapatan sewa, karena ada penerimaan dari penyewa.
+12. ATURAN KHUSUS PENGADAAN ASET/MEUBELAIR:
     - "Pengadaan/beli kursi, meja, lemari, rak" adalah KAS KELUAR (BKK) aktivitas investasi, BUKAN pendapatan dan BUKAN beban: DEBIT [1.3.04.01] Meubelair, KREDIT kas [1.1.01.xx]. Contoh: "pengadaan kursi rest area 1jt" -> BKK, Unit: Rest Area, DEBIT 1.3.04.01 (1000000), KREDIT 1.1.01.01 (1000000).`
 
   const modelSetting = await db.setting.findUnique({ where: { key: "gemini_model" } })
@@ -661,6 +710,9 @@ ${unitListStr}
   const promptText = userText?.trim() || "Analisis foto bukti transaksi/nota/kuitansi ini. Ekstrak tanggal transaksi, nama toko/penerima/penyetor, rincian barang, total nominal, dan susun jurnal akuntansinya sesuai standar Kepmendesa 136/2022."
   contentParts.push({ text: promptText })
 
+  // Gemini adalah jalur utama: parser offline HANYA dipakai bila semua
+  // model Gemini gagal/tidak valid, dan alasannya ditampilkan ke operator.
+  let lastGeminiError = ""
   for (const model of candidateModels) {
     try {
       const config: any = {
@@ -683,15 +735,23 @@ ${unitListStr}
       })
 
       const text = response.text
-      if (text) {
-        const parsed = JSON.parse(text)
-        return enrichUspChat(
-          applyFurnitureProcurement({ ...parsed, engine: "GEMINI_AI", modelUsed: model }, userText, accounts),
-          userText
-        )
+      if (!text) throw new Error("respons kosong")
+      const parsed = JSON.parse(text)
+      const debit = (parsed.lines || []).filter((l: any) => l.type === "DEBIT").reduce((sum: number, l: any) => sum + (Number(l.amount) || 0), 0)
+      const credit = (parsed.lines || []).filter((l: any) => l.type === "CREDIT").reduce((sum: number, l: any) => sum + (Number(l.amount) || 0), 0)
+      if (!["BKM", "BKK"].includes(parsed.proofType) || !(Number(parsed.totalAmount) > 0) || !parsed.lines?.length || Math.abs(debit - credit) > 0.01) {
+        throw new Error("hasil tidak valid/tidak seimbang")
       }
+      return enrichUspChat(
+        applyMaintenanceCorrection(
+          applyFurnitureProcurement({ ...parsed, engine: "GEMINI_AI", modelUsed: model }, userText, accounts),
+          userText, accounts
+        ),
+        userText
+      )
     } catch (err: any) {
-      console.warn(`Model ${model} gagal, mencoba cadangan atau offline rule:`, err?.message || err)
+      lastGeminiError = err?.message || String(err)
+      console.warn(`Model ${model} gagal, mencoba model Gemini berikutnya:`, lastGeminiError)
     }
   }
 
@@ -700,9 +760,12 @@ ${unitListStr}
     throw new Error("Gagal memproses gambar melalui AI. Periksa koneksi internet atau kuota API Key Anda.")
   }
 
-  console.log("Semua model AI gagal/offline, beralih ke Offline Rule-Based Engine.")
+  console.log("Semua model Gemini gagal, beralih ke parser offline cadangan:", lastGeminiError)
   const offlineResult = parseTransactionOffline(userText, accounts)
-  return enrichUspChat({ ...offlineResult, engine: "OFFLINE_RULES" }, userText)
+  return enrichUspChat(
+    { ...offlineResult, engine: "OFFLINE_RULES", fallbackReason: `Gemini gagal (${lastGeminiError || "tidak ada respons"})` },
+    userText
+  )
 }
 
 /**

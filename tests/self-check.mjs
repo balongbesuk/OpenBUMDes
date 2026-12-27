@@ -778,3 +778,30 @@ runSelfChecks().catch((err) => {
   assert.equal(applyFurnitureProcurement(salah, "terima sewa kursi 500rb", []), salah)
   console.log("pengadaan kursi rest area ok: BKK Meubelair/Kas Tunai")
 }
+
+// Gemini jalur utama; perbaikan listrik lapak = BKK beban pemeliharaan unit Lapak
+{
+  const { parseTransactionOffline, applyMaintenanceCorrection } = loadProdTsModule("src/lib/gemini.ts")
+  const r = parseTransactionOffline("perbaikan listrik lapak 1jt", [])
+  assert.equal(r.proofType, "BKK")
+  assert.equal(r.unitName, "Lapak")
+  assert.equal(r.totalAmount, 1000000)
+  assert.deepEqual(r.lines, [
+    { accountCode: "6.1.03.01", type: "DEBIT", amount: 1000000 },
+    { accountCode: "1.1.01.01", type: "CREDIT", amount: 1000000 },
+  ])
+  // hasil Gemini keliru (pendapatan sewa, unit persewaan) diluruskan, uraian AI dipertahankan
+  const salah = { proofType: "BKK", description: "Perbaikan listrik lapak", unitName: "Unit Persewaan & Properti", totalAmount: 1000000, cashAccount: "1.1.01.01", targetAccount: "4.1.04.02", payeeOrPayer: "Pihak Ketiga", lines: [{ accountCode: "4.1.04.02", type: "DEBIT", amount: 1000000 }, { accountCode: "1.1.01.01", type: "CREDIT", amount: 1000000 }] }
+  const betul = applyMaintenanceCorrection(salah, "perbaikan listrik lapak 1jt", [])
+  assert.equal(betul.proofType, "BKK"); assert.equal(betul.unitName, "Lapak")
+  assert.equal(betul.description, "Perbaikan listrik lapak")
+  assert.deepEqual(betul.lines.map(l => [l.accountCode, l.type]), [["6.1.03.01", "DEBIT"], ["1.1.01.01", "CREDIT"]])
+  // terima sewa lapak tetap pendapatan, tidak terkoreksi
+  assert.equal(applyMaintenanceCorrection(salah, "terima sewa lapak 500rb", []), salah)
+  // urutan jalur: Gemini dicoba sebelum offline, offline membawa alasan
+  const src = fs.readFileSync("src/lib/gemini.ts", "utf8")
+  assert.ok(src.indexOf("ai.models.generateContent") < src.indexOf("Semua model Gemini gagal"), "Gemini dicoba sebelum fallback offline")
+  assert.ok(src.includes("fallbackReason"), "alasan fallback offline ditampilkan")
+  assert.ok(src.includes('"perbaikan listrik lapak 1jt"'), "contoh persis ada di instruksi Gemini")
+  console.log("perbaikan listrik lapak ok: BKK Beban Pemeliharaan/Kas Tunai unit Lapak, Gemini jalur utama")
+}
